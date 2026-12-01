@@ -299,7 +299,7 @@ html.noel .ntb::before{content:'';position:absolute;width:30px;height:23px;left:
 .kstk{margin:2px 2px 10px;color:var(--nhat);font-size:13.5px}.kstk b{color:var(--muc)}.kstk .ok{color:#2F7A4B}.kstk .bad{color:#B3261E}
 .ksds{display:grid;gap:10px}@media (min-width:1000px){.ksds{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 .ks{background:#fff;border:1px solid var(--nga);border-radius:14px;overflow:hidden}.ks.mo{border-color:#D9C9B3}
-.ksh{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:10px;align-items:center;text-align:left;border:0;background:none;padding:12px 14px;font:inherit;color:inherit;cursor:pointer}
+.ksh{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:10px;align-items:center;text-align:left;border:0;background:none;padding:12px 14px 4px;font:inherit;color:inherit;cursor:pointer}.ksma{font-size:12px;font-weight:600;color:var(--nhat);background:var(--kem);border-radius:999px;padding:2px 9px}.kslc{padding:0 14px 12px;display:grid;gap:4px}.kslh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:14px}.kslh span{color:var(--muc)}.kstel{color:var(--son);font-weight:700;text-decoration:none;font-variant-numeric:tabular-nums}.kslh .kszl{font-size:12.5px;border:1px solid var(--nga);border-radius:999px;padding:1px 9px;text-decoration:none;color:#0068FF;font-weight:600}.kslc .ksdc{font-size:13.5px;color:var(--nhat);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.kschua{color:#A89C8F!important;font-style:italic}.kstong{font-size:14px;color:var(--nhat)}.kstong b{color:var(--muc)}.kstong i{font-style:normal;color:#2F7A4B}.ksl .kscc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ksl{display:flex;flex-direction:column;gap:2px;min-width:0}.ksl b{font-size:16px}.ksl small{color:var(--nhat);font-size:13px}.kscc{font-size:13.5px}.ksdc{font-size:12.5px;color:var(--nhat)}
 .ksr{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:2px}.ksr b{font-size:16px;font-variant-numeric:tabular-nums}.ksr small{font-size:12.5px;color:var(--nhat)}.ksr i{font-style:normal;color:#2F7A4B}
 .kstag{background:var(--nga);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}.ksv{color:var(--nhat);font-size:12px}
@@ -1258,6 +1258,12 @@ const KS = { mode: 'kh', loc: 'all', mo: new Set(), tim: '' };
 const trTien = (v) => (Math.round((v || 0) / 1000) / 1000).toLocaleString('vi-VN', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' tr';
 const ngayGd = (s) => { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? +m[3] * 10000 + +m[2] * 100 + +m[1] : 0; };
 const telLink = (s) => { const so = String(s || '').replace(/[^\d+]/g, ''); return so.length >= 8 ? `<a href="tel:${so}">${esc(s)}</a> <a class="kszl" href="https://zalo.me/${so.replace(/^\+84/, '0')}" target="_blank" rel="noopener">Zalo</a>` : esc(s); };
+/* 01/12 17:36 anh Nix: nhìn vào thẻ là thấy tên, số điện thoại, địa chỉ để liên hệ nhanh */
+function ksLienHe(lh, sdt, dc) {
+  const so = String(sdt || '').replace(/[^\d+]/g, '');
+  const dong1 = so.length >= 8 ? `<div class="kslh">${lh ? `<span>${esc(lh)}</span>` : ''}<a class="kstel" href="tel:${so}">📞 ${esc(sdt)}</a><a class="kszl" href="https://zalo.me/${so.replace(/^\+84/, '0')}" target="_blank" rel="noopener">Zalo</a></div>` : `<div class="kslh">${lh ? `<span>${esc(lh)}</span>` : ''}<span class="kschua">chưa có SĐT</span></div>`;
+  return dong1 + (dc ? `<div class="ksdc">📍 ${esc(dc)}</div>` : '<div class="ksdc kschua">📍 chưa có địa chỉ</div>');
+}
 function ksDong(L) { const r = L.filter((x) => x[1]); return r.length ? `<dl class="ksdl">${r.map((x) => `<dt>${x[0]}</dt><dd>${x[2] ? x[1] : esc(x[1])}</dd>`).join('')}</dl>` : ''; }
 function khDon(k) {
   const m = String(k.ma).toUpperCase(), cac = nd(k.cacMa || '');
@@ -1269,7 +1275,8 @@ function khSo(k) {
   return { ds, chay, bid, dt: chay.reduce((a, o) => a + (o.dt || 0), 0), pt: chay.reduce((a, o) => a + Math.max(0, o.phaiThu || 0), 0) };
 }
 function vKhach(k) {
-  const z = khSo(k), id = 'kh:' + k.ma, mo = KS.mo.has(id), dauPhu = [k.ten && k.ten !== k.ma ? k.ten : '', k.lh].filter(Boolean).join(' · ');
+  const z = khSo(k), id = 'kh:' + k.ma, mo = KS.mo.has(id), ten = k.ma === 'AK' ? 'AK' : k.ten || k.ma;
+  const dc = k.dcGiao || (/^khong xuat/.test(nd(k.dcHd)) ? '' : k.dcHd);
   const dem = [z.chay.length ? z.chay.length + ' đơn Run/Done' : '', z.bid.length ? z.bid.length + ' báo giá' : ''].filter(Boolean).join(' · ') || 'chưa có đơn';
   const tim = nd([k.ma, k.ten, k.phap, k.lh, k.sdt, k.mst, k.mail, k.cacMa].join(' '));
   let than = '';
@@ -1277,12 +1284,12 @@ function vKhach(k) {
     const thu = [];
     z.ds.forEach((o) => gdCua(o).forEach((g) => { if (g[1] === 'T') thu.push({ g, o }); }));
     thu.sort((a, b) => ngayGd(b.g[0]) - ngayGd(a.g[0]));
-    than = `<div class="ksb">${k.thieu ? `<div class="ksthieu">Còn thiếu: ${esc(k.thieu)}</div>` : ''}
-      ${ksDong([['Tên pháp lý', k.phap], ['Loại', k.loai], ['MST', k.mst], ['Người liên hệ', k.lh], ['SĐT', k.sdt ? telLink(k.sdt) : '', 1], ['Email / Zalo', k.mail], ['Địa chỉ xuất HĐ', k.dcHd], ['Địa chỉ giao hàng', k.dcGiao], ['Xuất hóa đơn', k.hd], ['Nguồn khách', k.nguon]])}
+    than = `<div class="ksb"><div class="kstong">${z.dt ? `Doanh thu <b>${trTien(z.dt)}</b> · ` : ''}${dem}${z.pt > 0 ? ` · <i>phải thu ${trTien(z.pt)}</i>` : ''}</div>${k.thieu ? `<div class="ksthieu">Còn thiếu: ${esc(k.thieu)}</div>` : ''}
+      ${ksDong([['Mã khách', k.ma], ['Tên pháp lý', k.phap], ['Loại', k.loai], ['MST', k.mst], ['Người liên hệ', k.lh], ['SĐT', k.sdt ? telLink(k.sdt) : '', 1], ['Email / Zalo', k.mail], ['Địa chỉ xuất HĐ', k.dcHd], ['Địa chỉ giao hàng', k.dcGiao], ['Xuất hóa đơn', k.hd], ['Nguồn khách', k.nguon]])}
       ${z.ds.length ? `<div class="hlab">Đơn hàng</div>${z.ds.map((o) => `<button class="ksdon" data-open="${esc(o.ma)}"><i class="ksdot t-${o.tt === 'Bid' ? 'bid' : o.tt === 'Failed' ? 'fail' : o.tt === 'Done' ? 'done' : 'run'}"></i><span><b>${esc(o.ma)}</b>${o.sp ? ' · ' + esc(o.sp) : ''}<small>${esc(o.tt)}${o.dt ? ' · doanh thu ' + trTien(o.dt) : ''}${o.daThu ? ' · đã thu ' + trTien(o.daThu) : ''}${o.phaiThu > 0 && DANG(o) ? ' · phải thu ' + trTien(o.phaiThu) : ''}</small></span><em>Mở ›</em></button>`).join('')}` : ''}
       ${thu.length ? `<div class="hlab">Tiền khách trả gần nhất</div>${thu.slice(0, 5).map(({ g, o }) => `<div class="ksgd"><span>${esc(g[4] || g[2] || 'Thu')}<small>${esc(g[0])} · ${esc(o.ma)}${g[3] ? ' · ' + esc(g[3]) : ''}</small></span><b class="${g[5] < 0 ? 'am' : ''}">${g[5] < 0 ? '−' : '+'}${soVN(Math.abs(g[5]))}</b></div>`).join('')}` : ''}</div>`;
   }
-  return `<div class="ks${mo ? ' mo' : ''}" data-tim="${esc(tim)}"><button class="ksh" data-ksmo="${esc(id)}" aria-expanded="${mo}"><span class="ksl"><b>${esc(k.ma)}</b>${dauPhu ? `<small>${esc(dauPhu)}</small>` : ''}</span><span class="ksr"><b>${z.dt ? trTien(z.dt) : ''}</b><small>${dem}${z.pt > 0 ? ` · <i>phải thu ${trTien(z.pt)}</i>` : ''}</small></span><span class="ksv" aria-hidden="true">${mo ? '▴' : '▾'}</span></button>${than}</div>`;
+  return `<div class="ks${mo ? ' mo' : ''}" data-tim="${esc(tim)}"><button class="ksh" data-ksmo="${esc(id)}" aria-expanded="${mo}"><span class="ksl"><b>${esc(ten)}</b></span>${ten !== k.ma ? `<span class="ksma">${esc(k.ma)}</span>` : ''}<span class="ksv" aria-hidden="true">${mo ? '▴' : '▾'}</span></button><div class="kslc">${ksLienHe(k.lh, k.sdt, dc)}</div>${than}</div>`;
 }
 function nhomNcc(n) {
   const f = nd(n.loai + ' ' + (n.loai ? '' : n.cc)) + ' ';
@@ -1306,11 +1313,11 @@ function vNcc(n) {
   if (mo) {
     const chi = nccChi(n), tong = chi.reduce((a, x) => a + x.g[5], 0), soDon = new Set(chi.map((x) => x.ma)).size;
     than = `<div class="ksb">${n.thieu ? `<div class="ksthieu">Còn thiếu: ${esc(n.thieu)}</div>` : ''}
-      <div class="hlab">Sản phẩm, dịch vụ</div>${ksDong([['Loại', n.loai], ['Cung cấp', n.cc], ['Giá / ghi chú', n.gia]])}
+      <div class="hlab">Sản phẩm, dịch vụ</div>${ksDong([['Mã NCC', n.ma], ['Loại', n.loai], ['Cung cấp', n.cc], ['Giá / ghi chú', n.gia]])}
       <div class="hlab">Liên hệ</div>${ksDong([['Người liên hệ', n.lh], ['SĐT', n.sdt ? telLink(n.sdt) : '', 1], ['Email / Zalo', n.mail], ['Địa chỉ', n.dc], ['Thanh toán', n.tt], ['Xuất hóa đơn', n.hd]]) || '<p class="mut">Chưa có thông tin liên hệ.</p>'}
       ${chi.length ? `<div class="hlab">Đã chi theo đơn · ${soDon} đơn · ${vnd(tong)}</div>${chi.slice(0, 6).map(({ g, ma }) => `<div class="ksgd"><span>${esc(g[4] || g[2] || 'Chi')}<small>${esc(g[0])} · ${esc(ma)}</small></span><b class="am">−${soVN(Math.abs(g[5]))}</b></div>`).join('')}` : ''}</div>`;
   }
-  return `<div class="ks${mo ? ' mo' : ''}" data-tim="${esc(tim)}" data-nhom="${nh}" data-thieudc="${n.dc ? 0 : 1}"><button class="ksh" data-ksmo="${esc(id)}" aria-expanded="${mo}"><span class="ksl"><b>${esc(n.ma || n.ten)}</b>${n.ten && n.ten !== n.ma ? `<small>${esc(n.ten)}</small>` : ''}${n.cc ? `<span class="kscc">${esc(n.cc)}</span>` : ''}${n.dc ? `<span class="ksdc">📍 ${esc(n.dc)}</span>` : ''}</span><span class="ksr"><span class="kstag">${esc(n.loai || TEN_NHOM[nh])}</span></span><span class="ksv" aria-hidden="true">${mo ? '▴' : '▾'}</span></button>${than}</div>`;
+  return `<div class="ks${mo ? ' mo' : ''}" data-tim="${esc(tim)}" data-nhom="${nh}" data-thieudc="${n.dc ? 0 : 1}"><button class="ksh" data-ksmo="${esc(id)}" aria-expanded="${mo}"><span class="ksl"><b>${esc(n.ten || n.ma)}</b>${n.cc ? `<small class="kscc">${esc(n.cc)}</small>` : ''}</span><span class="kstag">${esc(n.loai || TEN_NHOM[nh])}</span><span class="ksv" aria-hidden="true">${mo ? '▴' : '▾'}</span></button><div class="kslc">${ksLienHe(n.lh, n.sdt, n.dc)}</div>${than}</div>`;
 }
 function vKhSup() {
   const d = S.data || {}, kh = d.khach || [], nc = d.ncc || [];
@@ -1341,7 +1348,7 @@ document.addEventListener('click', (e) => {
   const h = e.target.closest('[data-ksmo]'); if (h) { const id = h.dataset.ksmo; KS.mo.has(id) ? KS.mo.delete(id) : KS.mo.add(id); const y = window.scrollY; render(); ksLoc(); window.scrollTo(0, y); }
 });
 noelBat();
-const APP_VER = '2026-12-01.16'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.17'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
