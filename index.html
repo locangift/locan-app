@@ -361,7 +361,8 @@ const S = { data: null, view: (store.get('la-view') === 'lg' ? 'td' : store.get(
 const meRe = () => { const n = (S.data && S.data.nguoi || '').toLowerCase(); return n.includes('tâm') ? /tâm/i : n.includes('trung') ? /trung/i : /nix/i; };
 const initials = (ai) => /tâm/i.test(ai) ? 'T' : /trung/i.test(ai) ? 'Tr' : /nix/i.test(ai) ? 'N' : '?';
 /* Quy trình 4 giai đoạn (26/11/2026): Bid → Run → Giao hàng → Done; Failed */
-const TT_LIST = ['Run', 'Giao hàng', 'Bid', 'Done', 'Failed'];
+/* 01/12 23:15 anh Nix: bỏ nút lọc Giao hàng; đơn đã giao chờ thu tiền / duyệt Done tính chung vào Run */
+const TT_LIST = ['Run', 'Bid', 'Done', 'Failed'];
 const ttCls = (o) => o.tt === 'Run' ? 't-run' : o.tt === 'Giao hàng' ? 't-gh' : o.tt === 'Bid' ? 't-ok' : 't-idle';
 const dangLam = () => S.data.orders.filter((o) => o.tt === 'Run' || o.tt === 'Giao hàng').sort((a, b) => rank(a) - rank(b));
 function due(o) {
@@ -392,7 +393,7 @@ function rank(o) {
 }
 /* Đơn Bid: mới nhận ở trên (anh Nix 27/11/2026) */
 const moiTruoc = (l) => l.map((o, i) => [o, i]).sort((a, b) => (b[0].nhan || '').localeCompare(a[0].nhan || '') || b[1] - a[1]).map((x) => x[0]);
-const ordersBy = (tt) => { const Ld = locDac(tt); if (Ld) return Ld.sort((a, b) => rank(a) - rank(b)); const L = S.data.orders.filter((o) => o.tt === tt); return (tt === 'Bid' ? moiTruoc(L) : L).sort((a, b) => rank(a) - rank(b)); };
+const ordersBy = (tt) => { const Ld = locDac(tt); if (Ld) return Ld.sort((a, b) => rank(a) - rank(b)); const L = S.data.orders.filter((o) => o.tt === tt || (tt === 'Run' && o.tt === 'Giao hàng')); return (tt === 'Bid' ? moiTruoc(L) : L).sort((a, b) => rank(a) - rank(b)); };
 function ring(p, late) { const C = 2 * Math.PI * 22, d = (p / 100 * C).toFixed(1); return `<div class="ring"><svg width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="Tiến độ ${p} phần trăm"><circle cx="28" cy="28" r="22" fill="none" stroke="#EDE4D6" stroke-width="6"/><circle cx="28" cy="28" r="22" fill="none" stroke="${late ? '#B3261E' : '#8E2A1E'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${d} ${C.toFixed(1)}" transform="rotate(-90 28 28)"/></svg><span>${p}%</span></div>`; }
 
 /* 01/12 22:56 anh Nix: thẻ đơn ở trang chủ ghi mốc kế tiếp: chưa giao thì hạn giao hàng, giao rồi thì hạn thu tiền,
@@ -418,7 +419,7 @@ function card(o, lyDo) {
 }
 
 function vTongQuan() {
-  const c = { Run: 0, 'Giao hàng': 0, Bid: 0, Done: 0, Failed: 0 }; S.data.orders.forEach((o) => { c[o.tt] = (c[o.tt] || 0) + 1; });
+  const c = { Run: 0, Bid: 0, Done: 0, Failed: 0 }; S.data.orders.forEach((o) => { const k = o.tt === 'Giao hàng' ? 'Run' : o.tt; c[k] = (c[k] || 0) + 1; });
   const ls = ordersBy(S.fil);
   return `<div class="chips" role="group" aria-label="Lọc trạng thái">${TT_LIST.map((k) => `<button class="chip" data-fil="${k}" aria-pressed="${S.fil === k}">${k} · ${c[k] || 0}</button>`).join('')}</div>
   <div class="row"><h2>${TEN_LOC[S.fil] ? TEN_LOC[S.fil] + ` <button class="xloc" data-fil="Run" aria-label="Bỏ lọc">✕</button>` : S.fil === 'Run' ? 'Đơn đang chạy' : S.fil === 'Giao hàng' ? 'Đơn đã giao, chờ thu và duyệt Done' : S.fil === 'Bid' ? 'Đơn đang báo giá' : S.fil === 'Done' ? 'Đơn đã xong' : 'Đơn không thành'}</h2>${(() => { /* 30/11 anh Nix: tổng doanh thu dự kiến của nhóm đơn, ghi tr */ const t = ls.reduce((a, o) => a + (o.dt || 0), 0), v = t / 1e6; return t ? `<b class="tongtr">${trGon(t)}</b>` : ''; })()}</div>
@@ -1476,7 +1477,7 @@ async function hsNen() {
 }
 /* 01/12 23:03 anh Nix: bỏ tính năng quẹt để đi lại trang */
 noelBat();
-const APP_VER = '2026-12-01.33'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.34'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -2521,7 +2522,7 @@ document.addEventListener('click', (e) => {
   if (t.dataset.open) { S.open = t.dataset.open; TQ_GON.delete(S.open); }
   else if (t.hasAttribute('data-close')) { TQ_GON.clear(); S.open = null; }
   else if (t.dataset.view) { S.view = t.dataset.view; S.open = null; store.set('la-view', S.view); window.scrollTo(0, 0); }
-  else if (t.dataset.fil) { S.fil = t.dataset.fil; S.view = 'tq'; }
+  else if (t.dataset.fil) { S.fil = t.dataset.fil === 'Giao hàng' ? 'Run' : t.dataset.fil; S.view = 'tq'; }
   else if (t.hasAttribute('data-reload')) { lamMoiTatCa(); return; }
   render();
 });
