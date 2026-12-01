@@ -1165,7 +1165,7 @@ function render() {
   document.querySelectorAll('[data-reload]').forEach((b) => b.classList.toggle('spin', !!S.busy));
 }
 
-const APP_VER = '2026-12-01.12'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.13'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -1271,7 +1271,7 @@ function vMDS() {
   const ten = (LOAI.find((l) => l[0] === MDS.k) || [, ''])[1];
   return `<div class="mdsb" role="dialog" aria-label="${esc(ten)}"><div class="hh2"><b>${esc(ten)} (${L.length})</b><button class="mdsx" data-mdsx>Đóng</button></div>${L.length ? L.map(rowFile).join('') : '<div class="mut" style="padding:10px 0">Không còn file nào.</div>'}<button class="upb" data-qup="${MDS.k}" style="margin-top:12px">＋ Gửi thêm file</button></div>`;
 }
-function moMDS(k) { MDS.k = k; let el = document.getElementById('mds'); if (!el) { el = document.createElement('div'); el.id = 'mds'; el.className = 'mds'; document.body.appendChild(el); } el.classList.toggle('giua', String(k).startsWith('__')); /* 01/12 anh Nix: khung Báo giá, DTKP nằm giữa màn hình */ el.innerHTML = vMDS(); el.hidden = false; }
+function moMDS(k) { MDS.k = k; let el = document.getElementById('mds'); if (!el) { el = document.createElement('div'); el.id = 'mds'; el.className = 'mds'; document.body.appendChild(el); } el.classList.add('giua'); /* 01/12 anh Nix: mọi khung nổi (danh sách file, Báo giá, DTKP) nằm giữa màn hình */ el.innerHTML = vMDS(); el.hidden = false; }
 function dongMDS() { MDS.k = ''; const el = document.getElementById('mds'); if (el) el.hidden = true; }
 document.addEventListener('click', (e) => { const el = document.getElementById('mds'); if (!el || el.hidden) return; if (e.target === el || e.target.closest('[data-mdsx]')) dongMDS(); });
 function paintHS() { const o = S.open && S.data && S.data.orders.find((x) => x.ma === S.open); if (o && TQ_MO.has(o.ma)) { const t = document.getElementById('ttdon'); if (t) t.innerHTML = vTT(o); } const q = document.getElementById('qt'); if (q && o) q.innerHTML = vQT(o); const m = document.getElementById('mds'); if (m && !m.hidden) { if (S.open && MDS.k) m.innerHTML = vMDS(); else dongMDS(); } }
