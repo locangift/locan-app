@@ -313,7 +313,7 @@ nav.tabs .tab{white-space:nowrap}.stats.st4{grid-template-columns:repeat(5,minma
 @media (max-width:999px){.stats.st4{grid-template-columns:repeat(4,minmax(0,1fr))}.stats.st4 .stcho{grid-column:1/-1;justify-content:flex-start}.stats.st4 .st:not(.stcho){flex-direction:column;align-items:flex-start;gap:0}.stats.st4 .st:not(.stcho) span{white-space:normal}}
 .xloc{border:0;background:var(--nga);border-radius:999px;width:26px;height:26px;font-size:13px;color:var(--muc);cursor:pointer;vertical-align:middle;margin-left:6px}.ord .om small.lydo{display:block;color:var(--bad);font-size:12.5px;margin-top:2px;white-space:normal;overflow:visible;text-overflow:clip}
 .odt{flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:64px;text-align:right}.odt b{font-family:Spectral,Georgia,serif;font-size:22px;color:var(--son);line-height:1.1;font-variant-numeric:tabular-nums}.odt small{font-size:11.5px;color:var(--nhat)}/* 01/12 23:05-23:07 anh Nix: nút ghi chú nổi hình tròn, hình cây viết, nền màu mờ */.ntb{width:64px;height:64px;min-height:0;padding:0;border-radius:50%;justify-content:center;background:rgba(142,42,30,.42);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid rgba(142,42,30,.35);opacity:1;box-shadow:none}.ntb svg{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}.ntb.keo{background:rgba(142,42,30,.8)}.ntb.ntb-ngt{background:rgba(255,255,255,.72);border:1.5px solid rgba(160,185,205,.8);overflow:visible}.ntb.ntb-ngt.keo{background:rgba(255,255,255,.9)}.ntb.ntb-ngt svg.ngt{filter:none;position:absolute;inset:-1.5px}
-.ntb.ntb-ngt::before{content:'';position:absolute;width:36px;height:24px;left:13px;top:-19px;transform:rotate(-8deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 24'%3E%3Crect x='8' y='1' width='20' height='17' rx='2' fill='%232E2A26'/%3E%3Crect x='8' y='12' width='20' height='4' fill='%23B3261E'/%3E%3Crect x='1' y='17' width='34' height='5' rx='2.5' fill='%232E2A26'/%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}.odt .cghi{margin-top:6px;display:inline-flex;align-items:center;gap:4px;min-width:40px;height:32px;padding:0 10px;border-radius:999px;background:var(--kem);border:1px solid var(--nga);color:var(--son);justify-content:center}.odt .cghi i{font-style:normal;font-size:12.5px;font-weight:700}.ctrang{padding:14px 16px}.ctrang .tqct{border:0;margin:0;padding:0}</style>
+.ntb.ntb-ngt::before{content:'';position:absolute;width:36px;height:24px;left:13px;top:-19px;transform:rotate(-8deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 24'%3E%3Crect x='8' y='1' width='20' height='17' rx='2' fill='%232E2A26'/%3E%3Crect x='8' y='12' width='20' height='4' fill='%23B3261E'/%3E%3Crect x='1' y='17' width='34' height='5' rx='2.5' fill='%232E2A26'/%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}.odt .cghi{margin-top:6px;display:inline-flex;align-items:center;gap:4px;min-width:40px;height:32px;padding:0 10px;border-radius:999px;background:var(--kem);border:1px solid var(--nga);color:var(--son);justify-content:center}.odt .cghi i{font-style:normal;font-size:12.5px;font-weight:700}.ctrang{padding:14px 16px}.ctrang .tqct{border:0;margin:0;padding:0}#vuot{position:fixed;top:50%;z-index:96;width:44px;height:44px;border-radius:50%;background:var(--son);color:var(--kem);display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;padding-bottom:3px;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .15s}#vuot.trai{left:0}#vuot.phai{right:0}#vuot.du{background:var(--kem);color:var(--son)}</style>
 </head>
 <body>
 <div id="app"><div class="load">Đang mở…</div></div>
@@ -1230,6 +1230,7 @@ function render() {
   if (o) { vuaChu(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(vuaChu); }
   paintNoteBtn();
   document.querySelectorAll('[data-reload]').forEach((b) => b.classList.toggle('spin', !!S.busy));
+  navGhi(cuY);
 }
 
 /* ---------- 01/12 12:02 anh Nix: theme Giáng sinh ----------
@@ -1482,9 +1483,78 @@ async function hsNen() {
     store.set('la-hsnen', String(Date.now()));
   } finally { HS_NEN.chay = false; }
 }
-/* 01/12 23:03 anh Nix: bỏ tính năng quẹt để đi lại trang */
+/* ---------- 01/12 23:29 anh Nix: quẹt phải về đúng 1 trang trước, quẹt trái tiến tới trang đã xem (như Google) ----------
+   Lần này app KHÔNG ghi gì vào lịch sử của trình duyệt (2 lần trước bị lùi 2 trang vì iPhone tự lùi theo lịch sử đó
+   cùng lúc với app). App tự giữ danh sách trang đã xem: tab, mở đơn, lọc, trang Chi tiết đơn.
+   Bấm nút ‹ để quay về trang ngay trước đó cũng tính là lùi 1 trang, nên quẹt trái vẫn tiến tới lại được. */
+const NAV = { ds: [], i: -1, ve: false };
+const navSnap = () => ({ v: S.view, o: S.open || null, f: S.fil || '', km: KS.mode, ct: !$('#pov').hidden && POV.mode === 'ct' ? 1 : 0 });
+const navKey = (x) => [x.v, x.o, x.f, x.km, x.ct].join('|');
+function navGhi(yCu) {
+  if (!S.data || NAV.ve) return;
+  const cur = navSnap(), k = navKey(cur), top = NAV.ds[NAV.i];
+  if (top && top.k === k) return;
+  if (top && yCu != null) top.y = yCu;
+  const truoc = NAV.ds[NAV.i - 1];
+  if (truoc && truoc.k === k) { NAV.i--; return; } /* vừa quay về đúng trang trước (nút ‹, Đóng): coi như lùi 1 trang */
+  NAV.ds = NAV.ds.slice(0, NAV.i + 1); NAV.ds.push(Object.assign({ k }, cur));
+  if (NAV.ds.length > 60) NAV.ds.shift();
+  NAV.i = NAV.ds.length - 1;
+}
+function navDen(st) {
+  NAV.ve = true;
+  try {
+    if (!$('#pov').hidden) dongP();
+    S.view = st.v || 'tq'; if (st.f) S.fil = st.f; if (st.km) KS.mode = st.km;
+    S.open = st.o && S.data.orders.some((x) => x.ma === st.o) ? st.o : null;
+    render();
+    if (st.ct && S.open) moP('ct');
+  } finally { NAV.ve = false; }
+  if (st.y != null && !st.ct) requestAnimationFrame(() => window.scrollTo(0, st.y));
+}
+function navLui() { if (NAV.i <= 0) return false; NAV.ds[NAV.i].y = window.scrollY; NAV.i--; navDen(NAV.ds[NAV.i]); return true; }
+function navToi() { if (NAV.i >= NAV.ds.length - 1) return false; NAV.ds[NAV.i].y = window.scrollY; NAV.i++; navDen(NAV.ds[NAV.i]); return true; }
+const VUOT = { x: 0, y: 0, t: 0, on: false, el: null };
+function cuonNgang(el) { for (let n = el; n && n !== document.body; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 4) { const ox = getComputedStyle(n).overflowX; if (ox === 'auto' || ox === 'scroll') return true; } } return false; }
+const khungMo = () => (!$('#pov').hidden && POV.mode !== 'ct') || !!document.querySelector('#mds:not([hidden])');
+const coLui = () => khungMo() || NAV.i > 0;
+const coToi = () => !khungMo() && NAV.i < NAV.ds.length - 1;
+function vuotHien(dx) {
+  let el = VUOT.el; if (!el) { el = VUOT.el = document.createElement('div'); el.id = 'vuot'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
+  const lui = dx > 0, duoc = lui ? coLui() : coToi(), p = Math.min(1, Math.abs(dx) / 80);
+  el.className = (lui ? 'trai' : 'phai') + (p >= 1 && duoc ? ' du' : '');
+  el.textContent = lui ? '‹' : '›';
+  el.style.opacity = duoc ? String(0.25 + p * 0.75) : '0';
+  el.style.transform = `translate(${lui ? -40 + p * 56 : 40 - p * 56}px, -50%)`;
+}
+function vuotAn() { if (VUOT.el) VUOT.el.style.opacity = '0'; }
+document.addEventListener('touchstart', (e) => {
+  VUOT.on = false;
+  if (e.touches.length !== 1 || !S.data) return;
+  const t = e.touches[0];
+  /* iPhone chỉ tự lùi bằng cử chỉ mép khi trình duyệt có lịch sử; khi đó nhường mép trái cho máy */
+  if (history.length > 1 && t.clientX < 20) return;
+  if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable], .ntb, #upl') || cuonNgang(e.target)) return;
+  Object.assign(VUOT, { x: t.clientX, y: t.clientY, t: Date.now(), on: true });
+}, { passive: true });
+document.addEventListener('touchmove', (e) => {
+  if (!VUOT.on) return; const t = e.touches[0], dx = t.clientX - VUOT.x, dy = t.clientY - VUOT.y;
+  if (Math.abs(dy) > 36 && Math.abs(dy) > Math.abs(dx)) { VUOT.on = false; vuotAn(); return; }
+  if (Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.5) vuotHien(dx);
+}, { passive: true });
+document.addEventListener('touchend', (e) => {
+  if (!VUOT.on) return; VUOT.on = false; vuotAn();
+  const t = e.changedTouches[0], dx = t.clientX - VUOT.x, dy = t.clientY - VUOT.y;
+  if (Math.abs(dx) < 80 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - VUOT.t > 700) return;
+  if (dx > 0) {
+    if (!$('#pov').hidden && POV.mode !== 'ct') { dongP(); return; }
+    const m = document.querySelector('#mds:not([hidden]) [data-mdsx]'); if (m) { m.click(); return; }
+    navLui();
+  } else if (!khungMo()) navToi();
+}, { passive: true });
+document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-01.38'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.39'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -1908,9 +1978,9 @@ function donOpts() {
     return l.length ? `<optgroup label="${ten}">${l.map((o) => `<option value="${esc(o.ma)}" ${o.ma === HOP.ma ? 'selected' : ''}>${esc(o.ma)}</option>`).join('')}</optgroup>` : '';
   }).join('');
 }
-function moP(mode) { POV.mode = mode; $('#pov').hidden = false; paintHopBtn(); if (mode === 'hop') vHop(); else if (mode === 'note') vNote(); else if (mode === 'ct') vCtTrang(); else vTB(); paintNoteBtn(); }
+function moP(mode) { POV.mode = mode; $('#pov').hidden = false; paintHopBtn(); if (mode === 'hop') vHop(); else if (mode === 'note') vNote(); else if (mode === 'ct') vCtTrang(); else vTB(); paintNoteBtn(); if (mode === 'ct') navGhi(window.scrollY); }
 document.addEventListener('click', (e) => { if (e.target.closest('[data-pback]')) dongP(); });
-function dongP() { if (POV.mode === 'tb') store.set('la-tb-xem', String(Date.now())); POV.mode = ''; $('#pov').hidden = true; paintHopBtn(); paintBell(); paintNoteBtn(); }
+function dongP() { if (POV.mode === 'tb') store.set('la-tb-xem', String(Date.now())); const laCt = POV.mode === 'ct'; POV.mode = ''; $('#pov').hidden = true; paintHopBtn(); paintBell(); paintNoteBtn(); if (laCt) navGhi(null); }
 const doanDonFile = (ten) => { const c = doanDon(ntext(ten)); return c.length && (c.length === 1 || c[0].sc - c[1].sc >= 2) ? c[0].o.ma : ''; };
 const hopMa = (x) => { const m = HOP.don[x.key]; return m && S.data.orders.some((o) => o.ma === m) ? m : ''; };
 function vHop() {
