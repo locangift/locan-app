@@ -313,7 +313,7 @@ nav.tabs .tab{white-space:nowrap}.stats.st4{grid-template-columns:repeat(5,minma
 @media (max-width:999px){.stats.st4{grid-template-columns:repeat(4,minmax(0,1fr))}.stats.st4 .stcho{grid-column:1/-1;justify-content:flex-start}.stats.st4 .st:not(.stcho){flex-direction:column;align-items:flex-start;gap:0}.stats.st4 .st:not(.stcho) span{white-space:normal}}
 .xloc{border:0;background:var(--nga);border-radius:999px;width:26px;height:26px;font-size:13px;color:var(--muc);cursor:pointer;vertical-align:middle;margin-left:6px}.ord .om small.lydo{display:block;color:var(--bad);font-size:12.5px;margin-top:2px;white-space:normal;overflow:visible;text-overflow:clip}
 .odt{flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:64px;text-align:right}.odt b{font-family:Spectral,Georgia,serif;font-size:22px;color:var(--son);line-height:1.1;font-variant-numeric:tabular-nums}.odt small{font-size:11.5px;color:var(--nhat)}/* 01/12 23:05-23:07 anh Nix: nút ghi chú nổi hình tròn, hình cây viết, nền màu mờ */.ntb{width:64px;height:64px;min-height:0;padding:0;border-radius:50%;justify-content:center;background:rgba(142,42,30,.42);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid rgba(142,42,30,.35);opacity:1;box-shadow:none}.ntb svg{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}.ntb.keo{background:rgba(142,42,30,.8)}.ntb.ntb-ngt{background:rgba(255,255,255,.72);border:1.5px solid rgba(160,185,205,.8);overflow:visible}.ntb.ntb-ngt.keo{background:rgba(255,255,255,.9)}.ntb.ntb-ngt svg.ngt{filter:none;position:absolute;inset:-1.5px}
-.ntb.ntb-ngt::before{content:'';position:absolute;width:36px;height:24px;left:13px;top:-19px;transform:rotate(-8deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 24'%3E%3Crect x='8' y='1' width='20' height='17' rx='2' fill='%232E2A26'/%3E%3Crect x='8' y='12' width='20' height='4' fill='%23B3261E'/%3E%3Crect x='1' y='17' width='34' height='5' rx='2.5' fill='%232E2A26'/%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}</style>
+.ntb.ntb-ngt::before{content:'';position:absolute;width:36px;height:24px;left:13px;top:-19px;transform:rotate(-8deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 24'%3E%3Crect x='8' y='1' width='20' height='17' rx='2' fill='%232E2A26'/%3E%3Crect x='8' y='12' width='20' height='4' fill='%23B3261E'/%3E%3Crect x='1' y='17' width='34' height='5' rx='2.5' fill='%232E2A26'/%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}.odt .cghi{margin-top:6px;display:inline-flex;align-items:center;gap:4px;min-width:40px;height:32px;padding:0 10px;border-radius:999px;background:var(--kem);border:1px solid var(--nga);color:var(--son);justify-content:center}.odt .cghi i{font-style:normal;font-size:12.5px;font-weight:700}</style>
 </head>
 <body>
 <div id="app"><div class="load">Đang mở…</div></div>
@@ -412,10 +412,13 @@ function mocDon(o) {
   return { dong: 'Thu tiền ' + (o.hanThu ? dm(o.hanThu) : '· chưa hẹn ngày') + (o.phaiThu > 0 ? ' · còn ' + trGon(o.phaiThu) : ''), tag: nhan(o.hanThu) || (o.thuTre ? ['Trễ thu', 't-bad'] : null) };
 }
 const trGon = (v) => { if (!v) return '0'; const k = duoiTr(v); if (k) return k; const x = v / 1e6; return (x >= 10 ? Math.round(x) : soVN(Math.round(x * 10) / 10)) + 'tr'; };
+/* 01/12 23:16 anh Nix: icon ghi chú dưới doanh thu trên thẻ đơn = ghi chú nhanh cho đúng đơn đó (không mở đơn) */
+document.addEventListener('click', (e) => { const g = e.target.closest && e.target.closest('[data-cardghi]'); if (!g) return; e.preventDefault(); e.stopPropagation(); moNote(g.dataset.cardghi); }, true);
+document.addEventListener('keydown', (e) => { const g = e.target.closest && e.target.closest('[data-cardghi]'); if (!g || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); e.stopPropagation(); moNote(g.dataset.cardghi); }, true);
 function card(o, lyDo) {
   const cho = o.cur && o.tt === 'Run' ? `<span class="tag">Chờ ${esc(o.cur.ai)}</span>` : '';
   const m = mocDon(o);
-  return `<button class="ord" data-open="${esc(o.ma)}">${thumb(o)}<span class="om"><b>${esc(o.ma)}</b><small>${esc(m.dong)}</small>${lyDo ? `<small class="lydo">${esc(lyDo)}</small>` : ''}<span class="tags">${m.tag ? `<span class="tag ${m.tag[1]}">${esc(m.tag[0])}</span>` : ''}${cho}</span></span><span class="odt"><b>${o.dt > 0 ? trGon(o.dt) : '–'}</b><small>doanh thu</small></span></button>`;
+  return `<button class="ord" data-open="${esc(o.ma)}">${thumb(o)}<span class="om"><b>${esc(o.ma)}</b><small>${esc(m.dong)}</small>${lyDo ? `<small class="lydo">${esc(lyDo)}</small>` : ''}<span class="tags">${m.tag ? `<span class="tag ${m.tag[1]}">${esc(m.tag[0])}</span>` : ''}${cho}</span></span><span class="odt"><b>${o.dt > 0 ? trGon(o.dt) : '–'}</b>${(() => { const n = notesCua(o.ma).length; return `<span class="cghi" role="button" tabindex="0" data-cardghi="${esc(o.ma)}" aria-label="Ghi chú nhanh cho đơn ${esc(o.ma)}" title="Ghi chú nhanh cho đơn này"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="M14.5 5.5l3 3"/></svg>${n ? `<i>${n}</i>` : ''}</span>`; })()}</span></button>`;
 }
 
 function vTongQuan() {
@@ -1477,7 +1480,7 @@ async function hsNen() {
 }
 /* 01/12 23:03 anh Nix: bỏ tính năng quẹt để đi lại trang */
 noelBat();
-const APP_VER = '2026-12-01.34'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.35'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
