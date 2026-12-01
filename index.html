@@ -374,10 +374,22 @@ function due(o) {
   if (d < 0) return ['Quá hạn giao', 't-bad'];
   return ['Còn ' + d + ' ngày · ' + dm(o.han), d <= 5 ? 't-warn' : 't-ok'];
 }
-function rank(o) { const t = S.data.today; if (o.tre) return -1000 - o.treNgay; if (o.han && !o.giaoXong) return days(o.han, t); return 500; }
+/* 01/12 22:59 anh Nix: Tổng quan xếp đơn trễ (trễ nhiều nhất) rồi đơn gần hạn lên đầu, theo mốc kế tiếp của đơn:
+   chưa giao thì hạn giao hàng, giao rồi thì hạn thu tiền. Đơn chưa có hạn xếp sau, đơn đã thu đủ xuống cuối. */
+function mocNgay(o) {
+  if (o.tt === 'Failed') return null;
+  const s8 = (o.steps || []).find((x) => x.so === 8), daGiao = o.giaoXong || (s8 && s8.tt === 'Xong') || /^(Giao hàng|Done)$/.test(o.tt);
+  if (!daGiao) return [o.han, s8 && s8.hx].filter(Boolean).sort()[0] || null;
+  return o.phaiThu > 0 ? o.hanThu || null : null;
+}
+function rank(o) {
+  const n = mocNgay(o); if (n) return days(n, S.data.today);
+  if (o.phaiThu > 0 && o.thuTre) return -1;
+  return !(o.phaiThu > 0) && o.daThu > 0 ? 20000 : 10000;
+}
 /* Đơn Bid: mới nhận ở trên (anh Nix 27/11/2026) */
 const moiTruoc = (l) => l.map((o, i) => [o, i]).sort((a, b) => (b[0].nhan || '').localeCompare(a[0].nhan || '') || b[1] - a[1]).map((x) => x[0]);
-const ordersBy = (tt) => { const Ld = locDac(tt); if (Ld) return Ld.sort((a, b) => rank(a) - rank(b)); const L = S.data.orders.filter((o) => o.tt === tt); return tt === 'Bid' ? moiTruoc(L) : L.sort((a, b) => rank(a) - rank(b)); };
+const ordersBy = (tt) => { const Ld = locDac(tt); if (Ld) return Ld.sort((a, b) => rank(a) - rank(b)); const L = S.data.orders.filter((o) => o.tt === tt); return (tt === 'Bid' ? moiTruoc(L) : L).sort((a, b) => rank(a) - rank(b)); };
 function ring(p, late) { const C = 2 * Math.PI * 22, d = (p / 100 * C).toFixed(1); return `<div class="ring"><svg width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="Tiến độ ${p} phần trăm"><circle cx="28" cy="28" r="22" fill="none" stroke="#EDE4D6" stroke-width="6"/><circle cx="28" cy="28" r="22" fill="none" stroke="${late ? '#B3261E' : '#8E2A1E'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${d} ${C.toFixed(1)}" transform="rotate(-90 28 28)"/></svg><span>${p}%</span></div>`; }
 
 /* 01/12 22:56 anh Nix: thẻ đơn ở trang chủ ghi mốc kế tiếp: chưa giao thì hạn giao hàng, giao rồi thì hạn thu tiền,
@@ -1450,39 +1462,61 @@ async function hsNen() {
     store.set('la-hsnen', String(Date.now()));
   } finally { HS_NEN.chay = false; }
 }
-/* ---------- 01/12 22:45 anh Nix: quẹt để đi lại như trình duyệt ----------
-   Mỗi lần đổi trang (tab, mở đơn, lọc) app ghi 1 mục lịch sử. Quẹt phải (kéo ngón tay sang phải) = quay lại trang trước;
-   quẹt trái = tiến tới trang sau. Đang mở khung Ghi chú / Thông báo / danh sách file thì quẹt phải là đóng khung.
-   Trong trình duyệt, cử chỉ bắt đầu sát mép màn hình để dành cho trình duyệt. */
-const NAV = { ve: false, top: 0, pop: 0 };
-/* 01/12 22:51: chỉ lùi đúng 1 trang. Có 1 mục "chặn" ở đáy lịch sử để không lùi ra khỏi app (trang đăng nhập);
-   bỏ cử chỉ bắt đầu sát mép (44px) vì iPhone tự lùi trang bằng cử chỉ mép, tránh lùi 2 lần. */
+/* ---------- 01/12 22:45 anh Nix: quẹt để đi lại như trình duyệt (sửa 22:58: chỉ đi 1 trang mỗi lần quẹt) ----------
+   App tự giữ danh sách các trang đã xem (không dùng nhiều mục lịch sử của trình duyệt), nên mỗi lần quẹt chỉ đi đúng 1 trang.
+   Lịch sử trình duyệt chỉ có 1 mục "chặn": cử chỉ lùi của iPhone, nút Back của Android cũng chỉ lùi 1 trang trong app,
+   không lùi ra trang đăng nhập. Nếu cùng 1 cú quẹt mà cả iPhone lẫn app đều bắt thì chỉ tính 1 lần. */
+const NAV = { ve: false, ds: [], i: -1, pop: 0, lui: 0, gac: false };
 const navSnap = () => ({ v: S.view, o: S.open || null, f: S.fil || '', km: KS.mode });
 const navKey = (x) => [x.v, x.o, x.f, x.km].join('|');
+function navGac() {
+  if (NAV.gac) return; NAV.gac = true;
+  const st = history.state;
+  if (!(st && st.la && st.mo)) { history.replaceState({ la: 1, chan: 1 }, ''); history.pushState({ la: 1, mo: 1 }, ''); }
+}
 function navGhi(yCu) {
   if (!S.data) return;
-  const st = history.state, cur = navSnap(), k = navKey(cur);
+  navGac();
   if (NAV.ve) { NAV.ve = false; return; }
-  if (!st || !st.la || st.chan) { if (!st || !st.la) history.replaceState({ la: 1, chan: 1 }, ''); NAV.top = 1; history.pushState(Object.assign({ la: 1, i: 1, k }, cur), ''); return; }
-  if (st.k === k) return;
-  history.replaceState(Object.assign({}, st, { y: yCu }), '');
-  const i = (st.i || 0) + 1; NAV.top = i;
-  history.pushState(Object.assign({ la: 1, i, k }, cur), '');
+  const cur = navSnap(), k = navKey(cur), top = NAV.ds[NAV.i];
+  if (top && top.k === k) return;
+  if (top) top.y = yCu;
+  NAV.ds = NAV.ds.slice(0, NAV.i + 1); NAV.ds.push(Object.assign({ k }, cur));
+  if (NAV.ds.length > 60) NAV.ds.shift();
+  NAV.i = NAV.ds.length - 1;
 }
-window.addEventListener('popstate', (e) => {
-  NAV.pop = Date.now();
-  const st = e.state; if (!S.data) return;
-  if (!st || !st.la || st.chan) { const cur = navSnap(); history.pushState(Object.assign({ la: 1, i: 1, k: navKey(cur) }, cur), ''); NAV.top = 1; return; }
+function navDen(st) {
   if (!$('#pov').hidden) dongP();
   S.view = st.v || 'tq'; if (st.f) S.fil = st.f; if (st.km) KS.mode = st.km;
   S.open = st.o && S.data.orders.some((x) => x.ma === st.o) ? st.o : null;
   NAV.ve = true; render(); NAV.ve = false;
   if (st.y != null) requestAnimationFrame(() => window.scrollTo(0, st.y));
+}
+function navLui() {
+  NAV.lui = Date.now();
+  if (!$('#pov').hidden) { dongP(); return true; }
+  const m = document.querySelector('#mds:not([hidden]) [data-mdsx]'); if (m) { m.click(); return true; }
+  if (NAV.i <= 0) return false;
+  const top = NAV.ds[NAV.i]; if (top) top.y = window.scrollY;
+  NAV.i--; navDen(NAV.ds[NAV.i]); return true;
+}
+function navToi() {
+  if (NAV.i >= NAV.ds.length - 1) return false;
+  const top = NAV.ds[NAV.i]; if (top) top.y = window.scrollY;
+  NAV.i++; navDen(NAV.ds[NAV.i]); return true;
+}
+window.addEventListener('popstate', (e) => {
+  const st = e.state; if (!st || !st.la) return;
+  if (st.chan) {
+    NAV.pop = Date.now();
+    history.pushState({ la: 1, mo: 1 }, '');
+    if (S.data && Date.now() - NAV.lui > 900) navLui(); /* app vừa tự lùi theo cú quẹt này thì không lùi thêm */
+  }
 });
 const VUOT = { x: 0, y: 0, t: 0, on: false, el: null };
 function cuonNgang(el) { for (let n = el; n && n !== document.body; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 4) { const ox = getComputedStyle(n).overflowX; if (ox === 'auto' || ox === 'scroll') return true; } } return false; }
-const coLui = () => !$('#pov').hidden || !!document.querySelector('#mds:not([hidden])') || (history.state && history.state.la && history.state.i > 1);
-const coToi = () => history.state && history.state.la && history.state.i < NAV.top;
+const coLui = () => !$('#pov').hidden || !!document.querySelector('#mds:not([hidden])') || NAV.i > 0;
+const coToi = () => NAV.i < NAV.ds.length - 1;
 function vuotHien(dx) {
   let el = VUOT.el; if (!el) { el = VUOT.el = document.createElement('div'); el.id = 'vuot'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
   const lui = dx > 0, duoc = lui ? coLui() : coToi(), p = Math.min(1, Math.abs(dx) / 90);
@@ -1491,12 +1525,11 @@ function vuotHien(dx) {
   el.style.opacity = duoc ? String(0.25 + p * 0.75) : '0';
   el.style.transform = `translate(${lui ? -40 + p * 56 : 40 - p * 56}px, -50%)`;
 }
-function vuotAn() { if (VUOT.el) { VUOT.el.style.opacity = '0'; } }
+function vuotAn() { if (VUOT.el) VUOT.el.style.opacity = '0'; }
 document.addEventListener('touchstart', (e) => {
   VUOT.on = false;
   if (e.touches.length !== 1 || !S.data) return;
   const t = e.touches[0];
-  if (t.clientX < 44 || t.clientX > innerWidth - 44) return;
   if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable], .ntb, #upl, #tuyet') || cuonNgang(e.target)) return;
   Object.assign(VUOT, { x: t.clientX, y: t.clientY, t: Date.now(), on: true });
 }, { passive: true });
@@ -1509,19 +1542,12 @@ document.addEventListener('touchend', (e) => {
   if (!VUOT.on) return; VUOT.on = false; vuotAn();
   const t = e.changedTouches[0], dx = t.clientX - VUOT.x, dy = t.clientY - VUOT.y;
   if (Math.abs(dx) < 90 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - VUOT.t > 800) return;
-  const t0 = VUOT.t;
-  setTimeout(() => {
-    if (NAV.pop > t0) return; /* máy đã tự chuyển trang theo cử chỉ của hệ thống: không chuyển thêm */
-    if (dx > 0) {
-      if (!$('#pov').hidden) { dongP(); return; }
-      const m = document.querySelector('#mds:not([hidden]) [data-mdsx]'); if (m) { m.click(); return; }
-      if (history.state && history.state.la && history.state.i > 1) history.back();
-    } else if (coToi()) history.forward();
-  }, 120);
+  if (NAV.pop > VUOT.t) return; /* iPhone đã tự lùi theo cú quẹt này */
+  if (dx > 0) navLui(); else navToi();
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-01.24'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.26'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -2559,7 +2585,7 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-open],[data-close],[data-view],[data-fil],[data-reload]');
   if (!t) return;
   if (t.dataset.open) { S.open = t.dataset.open; TQ_GON.delete(S.open); }
-  else if (t.hasAttribute('data-close')) { TQ_GON.clear(); if (history.state && history.state.la && history.state.i > 1 && history.state.o) { history.back(); return; } S.open = null; }
+  else if (t.hasAttribute('data-close')) { TQ_GON.clear(); if (NAV.i > 0 && navLui()) return; S.open = null; }
   else if (t.dataset.view) { S.view = t.dataset.view; S.open = null; store.set('la-view', S.view); window.scrollTo(0, 0); }
   else if (t.dataset.fil) { S.fil = t.dataset.fil; S.view = 'tq'; }
   else if (t.hasAttribute('data-reload')) { lamMoiTatCa(); return; }
