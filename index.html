@@ -275,6 +275,12 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--son)
   .ccl,.ccr{display:block;min-width:0}.ccl{position:sticky;top:calc(env(safe-area-inset-top) + 110px)}
   .sh.shd{padding-left:max(24px,calc(50vw - 660px));padding-right:max(24px,calc(50vw - 660px))}
   .tabs{padding-left:max(10px,calc(50vw - 360px));padding-right:max(10px,calc(50vw - 360px))}
+  /* 01/12 10:54 anh Nix: khung đầu gọn lại; bỏ chữ LỘC ẤN + lời chào; chuông, làm mới nằm cùng hàng ô tìm đơn, bên phải */
+  header{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:12px max(24px,calc(50vw - 660px)) 12px}
+  header .hr{display:contents}header .hr>div:first-child{display:none}
+  header .hbtns{grid-column:2;grid-row:1}header .sbtn{grid-column:1;grid-row:1;margin:0;max-width:none;padding:9px 14px}
+  header .stats{grid-column:1/-1;margin:10px 0 0;max-width:none}
+  header .st{flex-direction:row;align-items:baseline;gap:8px;padding:6px 12px}header .st b{font-size:20px}
 }
 </style>
 </head>
@@ -1004,7 +1010,7 @@ function render() {
   document.querySelectorAll('[data-reload]').forEach((b) => b.classList.toggle('spin', !!S.busy));
 }
 
-const APP_VER = '2026-12-01.1'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.2'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
