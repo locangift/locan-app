@@ -285,6 +285,14 @@ header .st{flex-direction:row;align-items:baseline;gap:6px;padding:6px 10px}head
   /* 01/12 10:54 anh Nix: khung đầu gọn lại; bỏ chữ LỘC ẤN + lời chào; chuông, làm mới nằm cùng hàng ô tìm đơn, bên phải */
   header{padding:12px max(24px,calc(50vw - 660px)) 12px}
 }
+#tuyet{position:fixed;inset:0;width:100vw;height:100vh;z-index:43;pointer-events:none}#tuyet[hidden]{display:none}
+html.noel header::after,html.noel .sh.shd::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:9px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='9' viewBox='0 0 60 9'%3E%3Cpath d='M0 0h60v3c-4 0-5 5-9 5s-4-4-8-4-5 3-9 3-4-5-9-5-5 6-10 6S5 3 0 3Z' fill='%23fff'/%3E%3C/svg%3E") repeat-x;background-size:60px 9px;filter:drop-shadow(0 1.5px 0 rgba(46,42,38,.12))}
+html.noel header{box-shadow:inset 0 -2px 0 #fff}
+.thw{position:relative;display:inline-flex;flex:none}.thw .nhat{position:absolute;width:32px;height:25px;left:-11px;top:-13px;transform:rotate(-20deg);filter:drop-shadow(0 1.5px 0 rgba(0,0,0,.2));pointer-events:none}
+html.noel .ntb::before{content:'';position:absolute;width:30px;height:23px;left:-8px;top:-14px;transform:rotate(-18deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 46'%3E%3Cpath d='M6 34C8 18 20 5 36 5c11 0 18 8 19 17l-6 3c-2-8-6-11-10-10-8 2-11 12-10 19Z' fill='%23C0392B'/%3E%3Ccircle cx='53' cy='25' r='6' fill='%23fff'/%3E%3Crect x='2' y='31' width='34' height='11' rx='5.5' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 1.5px 0 rgba(0,0,0,.25));pointer-events:none}
+.ncanh{margin:26px auto 8px;max-width:460px;text-align:center}.ncanh svg{display:block;width:100%;height:auto}.ncanh .ngc{filter:drop-shadow(0 2px 0 rgba(46,42,38,.16))}
+.ncanh p{margin:10px 0 4px;font-family:Spectral,Georgia,serif;font-size:17px;color:var(--son)}
+.ntuyet{border:0;background:none;color:var(--nhat);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:8px 12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1127,7 +1135,7 @@ window.addEventListener('resize', vuaChu);
 function vChiTiet(o) {
   const [dl, dc] = due(o), t = S.data.today;
   const bar = (lab, a, b, col) => `<div style="margin-top:8px"><div class="lt" style="display:flex;justify-content:space-between;font-size:12.5px"><span style="font-weight:600">${lab}</span><span><b>${tr(a)}</b> / ${tr(b)}</span></div><div class="trk" style="height:12px;margin-top:3px"><i style="width:${b ? Math.min(100, Math.round(a / b * 100)) : 0}%;background:${col}"></i></div></div>`;
-  return `<div class="sh shd"><button class="back" data-close aria-label="Quay lại"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>${thumb(o, 's44')}<div class="shm"><b class="ser" data-fit>${esc(o.ma)}</b><span class="shs">${tomTatSp(o.sp) ? `<i>${esc(tomTatSp(o.sp))}</i>` : ''}<em class="tag ${ttCls(o)}">${esc(o.tt)}</em></span></div><button class="ib ${S.busy ? 'spin' : ''}" data-reload aria-label="Làm mới" style="margin-left:auto;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div>
+  return `<div class="sh shd"><button class="back" data-close aria-label="Quay lại"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>${noelNon(thumb(o, 's44'))}<div class="shm"><b class="ser" data-fit>${esc(o.ma)}</b><span class="shs">${tomTatSp(o.sp) ? `<i>${esc(tomTatSp(o.sp))}</i>` : ''}<em class="tag ${ttCls(o)}">${esc(o.tt)}</em></span></div><button class="ib ${S.busy ? 'spin' : ''}" data-reload aria-label="Làm mới" style="margin-left:auto;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div>
   <main class="ctd" style="padding-bottom:40px"><div class="ccl">
   <div class="card" id="ttdon">${vTT(o)}</div>
   <div class="card" id="tien">${vTien(o)}</div></div><div class="ccr">
@@ -1153,7 +1161,7 @@ function render() {
   app.innerHTML = `<header><div class="hr"><div><div class="brand">LỘC ẤN</div><div class="sub">Chào ${esc(d.nguoi)} · số liệu lúc ${esc(d.docLuc || '')}</div></div><div class="hbtns"><button class="ib" data-tb aria-label="Thông báo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9"/><path d="M10.2 20.5a2 2 0 0 0 3.6 0"/></svg><i class="dot" ${tbDaBat() || tbChuaXem() ? 'hidden' : ''}></i><b class="bdg" ${tbChuaXem() ? '' : 'hidden'}>${tbChuaXem() > 9 ? '9+' : tbChuaXem()}</b></button><button class="ib ${S.busy ? 'spin' : ''}" data-reload aria-label="Làm mới số liệu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div></div>
   <button class="sbtn" data-search><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="sbt">Tìm đơn hàng, khách, sản phẩm…</span></button>
   ${S.view === 'tq' ? `<div class="stats"><button class="st" data-fil="Run"><b>${run.length}</b><span>đang chạy</span></button><button class="st ${late ? 'hot' : ''}" data-fil="Run"><b>${late}</b><span>bước trễ</span></button><button class="st" data-view="td"><b>${mine}</b><span>chờ ${esc(d.nguoi)}</span></button></div>` : ''}</header>
-  <main>${S.err ? `<div class="err" style="margin-bottom:10px">${esc(S.err)}</div>` : ''}${V()}</main>
+  <main>${S.err ? `<div class="err" style="margin-bottom:10px">${esc(S.err)}</div>` : ''}${V()}${noelCanh()}</main>
   <nav class="tabs" aria-label="Mục">${tabs.map((t) => `<button class="tab" data-view="${t[0]}" ${S.view === t[0] ? 'aria-current="page"' : ''}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svgTab[t[0]]}</svg>${t[1]}</button>`).join('')}</nav>
   ${o ? `<div class="sbbar"></div><div class="sheet" role="dialog" aria-label="${esc(o.ma)}" data-ma="${esc(o.ma)}">${vChiTiet(o)}</div>` : ''}`;
   app.classList.toggle('co-don', !!o);
@@ -1165,7 +1173,74 @@ function render() {
   document.querySelectorAll('[data-reload]').forEach((b) => b.classList.toggle('spin', !!S.busy));
 }
 
-const APP_VER = '2026-12-01.13'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+/* ---------- 01/12 12:02 anh Nix: theme Giáng sinh ----------
+   Phong cách giấy cắt (hợp nghề in): mảng màu phẳng, bóng lệch 2px như giấy chồng lớp; nhũ vàng như ép kim.
+   Tự bật trong tháng 12, sang 01/01 tự về giao diện thường. Tuyết rơi tắt được (nhớ trên máy); máy bật "giảm chuyển động" thì tuyết đứng yên. */
+const NOEL = { on: false, tuyet: true, cv: null, ctx: null, ds: [], raf: 0, w: 0, h: 0, dpr: 1 };
+const NOEL_HAT = `<svg class="nhat" viewBox="0 0 60 46" aria-hidden="true"><path d="M6 34C8 18 20 5 36 5c11 0 18 8 19 17l-6 3c-2-8-6-11-10-10-8 2-11 12-10 19Z" fill="#B3261E"/><path d="M36 5c11 0 18 8 19 17l-6 3c-1-6-4-9-7-10 1-4-2-8-6-10Z" fill="#8E1F17"/><circle cx="53" cy="25" r="6" fill="#fff"/><rect x="2" y="31" width="34" height="11" rx="5.5" fill="#fff"/></svg>`;
+const NOEL_CAY = `<g class="ngc"><rect x="44" y="110" width="12" height="16" rx="2" fill="#6B4A2E"/><path d="M50 56 94 114H6Z" fill="#1F4D3A"/><path d="M50 30 84 80H16Z" fill="#255A44"/><path d="M50 10 74 48H26Z" fill="#2E6B4F"/><path d="M27 72q23 14 47-6M18 104q32 14 66-8M33 42q17 9 34-3" fill="none" stroke="#C9A24A" stroke-width="2" stroke-linecap="round"/><circle cx="41" cy="40" r="3.4" fill="#B3261E"/><circle cx="60" cy="62" r="3.8" fill="#C9A24A"/><circle cx="34" cy="74" r="3.8" fill="#B3261E"/><circle cx="67" cy="93" r="4.2" fill="#B3261E"/><circle cx="29" cy="102" r="4" fill="#C9A24A"/><circle cx="52" cy="98" r="3.6" fill="#fff"/><polygon points="50.0,2.0 52.2,7.9 58.6,8.2 53.6,12.2 55.3,18.3 50.0,14.8 44.7,18.3 46.4,12.2 41.4,8.2 47.8,7.9" fill="#C9A24A"/></g>`;
+const NOEL_ONG = `<g class="ngc"><path d="M20 112c-2-32 6-50 25-50s27 18 25 50Z" fill="#B3261E"/><rect x="20" y="88" width="50" height="8" fill="#2E2A26"/><rect x="40" y="86" width="10" height="12" rx="2" fill="none" stroke="#C9A24A" stroke-width="2.5"/><rect x="18" y="106" width="54" height="8" rx="4" fill="#fff"/><circle cx="16" cy="86" r="6" fill="#2E2A26"/><circle cx="74" cy="84" r="6" fill="#2E2A26"/><circle cx="45" cy="42" r="14" fill="#F2C9A8"/><path d="M28 42c0 24 10 32 17 32s17-8 17-32c-4 8-10 10-17 10s-13-2-17-10Z" fill="#fff"/><path d="M36 51c4-4 8-2 9 0 1-2 5-4 9 0-4 4-8 2-9 1-1 1-5 3-9-1Z" fill="#EFEAE4"/><circle cx="40" cy="40" r="1.8" fill="#2E2A26"/><circle cx="50" cy="40" r="1.8" fill="#2E2A26"/><circle cx="45" cy="46" r="2.6" fill="#E58C7A"/><path d="M28 32c2-16 12-24 24-22 10 2 16 12 18 20h-6c-2-6-6-10-10-10-6 2-4 10-4 12Z" fill="#B3261E"/><rect x="26" y="28" width="38" height="8" rx="4" fill="#fff"/><circle cx="69" cy="32" r="5" fill="#fff"/></g>`;
+const NOEL_NGT = `<g class="ngc"><path d="M24 50 8 38M56 50l16-10M12 41l-5-1M68 42l4-4" stroke="#6B4A2E" stroke-width="2.5" stroke-linecap="round"/><circle cx="40" cy="84" r="24" fill="#fff" stroke="#D5DEE5" stroke-width="1.5"/><circle cx="40" cy="52" r="17" fill="#fff" stroke="#D5DEE5" stroke-width="1.5"/><circle cx="40" cy="26" r="13" fill="#fff" stroke="#D5DEE5" stroke-width="1.5"/><circle cx="35" cy="23" r="1.8" fill="#2E2A26"/><circle cx="45" cy="23" r="1.8" fill="#2E2A26"/><path d="M40 27l12 2-12 2Z" fill="#E07A2E"/><rect x="26" y="35" width="28" height="6" rx="3" fill="#B3261E"/><rect x="44" y="38" width="7" height="15" rx="2" fill="#B3261E"/><circle cx="40" cy="50" r="2" fill="#2E2A26"/><circle cx="40" cy="58" r="2" fill="#2E2A26"/><circle cx="40" cy="78" r="2" fill="#2E2A26"/><rect x="29" y="3" width="22" height="12" rx="1.5" fill="#2E2A26"/><rect x="24" y="13" width="32" height="4" rx="2" fill="#2E2A26"/><rect x="29" y="10" width="22" height="3" fill="#C9A24A"/></g>`;
+const NOEL_GAY = `<g class="ngc"><path d="M10 88V24c0-16 18-16 18-2" fill="none" stroke="#E2D9CC" stroke-width="9" stroke-linecap="round"/><path d="M10 88V24c0-16 18-16 18-2" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M10 88V24c0-16 18-16 18-2" fill="none" stroke="#B3261E" stroke-width="7" stroke-dasharray="5 6"/></g>`;
+const NOEL_QUA = `<g class="ngc"><rect x="0" y="14" width="34" height="28" rx="2" fill="#8E2A1E"/><rect x="0" y="10" width="34" height="8" rx="2" fill="#A3332A"/><rect x="14" y="10" width="6" height="32" fill="#C9A24A"/><path d="M17 10c-8-10-16-4-8 0ZM17 10c8-10 16-4 8 0Z" fill="none" stroke="#C9A24A" stroke-width="3"/><rect x="30" y="24" width="24" height="18" rx="2" fill="#1F4D3A"/><rect x="30" y="21" width="24" height="6" rx="2" fill="#2E6B4F"/><rect x="40" y="21" width="5" height="21" fill="#C9A24A"/></g>`;
+function noelCanh() {
+  if (!NOEL.on) return '';
+  return `<section class="ncanh" aria-label="Trang trí Giáng sinh"><svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Cây thông, gậy kẹo, ông già Noel, hộp quà và người tuyết trên tuyết">
+    <g transform="translate(10 3)">${NOEL_CAY}</g><g transform="translate(118 72) scale(.62)">${NOEL_GAY}</g><g transform="translate(138 14)">${NOEL_ONG}</g>
+    <g transform="translate(226 84)">${NOEL_QUA}</g><g transform="translate(280 24) scale(.94)">${NOEL_NGT}</g>
+    <path d="M2 150c6-14 22-20 42-22 26-3 50 0 76-5 40-7 80 5 120-1 34-5 62-4 88 0 18 3 26 14 30 28Z" fill="#fff" stroke="#DCE5EB" stroke-width="1.5"/></svg>
+    <p>Giáng sinh an lành, cuối năm chốt đơn đều tay.</p><button class="ntuyet" data-tuyet>${NOEL.tuyet ? 'Tắt tuyết rơi' : 'Bật tuyết rơi'}</button></section>`;
+}
+function noelNon(html) { return NOEL.on ? `<span class="thw">${html}${NOEL_HAT}</span>` : html; }
+function noelBat() {
+  const q = new URLSearchParams(location.search).get('noel'), d = new Date();
+  NOEL.on = q === '1' || (q !== '0' && d.getMonth() === 11);
+  NOEL.tuyet = store.get('la-tuyet') !== 'tat';
+  document.documentElement.classList.toggle('noel', NOEL.on);
+  if (NOEL.on && NOEL.tuyet) tuyetChay(); else tuyetDung();
+}
+function tuyetChay() {
+  if (!NOEL.cv) {
+    const c = document.createElement('canvas'); c.id = 'tuyet'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c);
+    NOEL.cv = c; NOEL.ctx = c.getContext('2d');
+    window.addEventListener('resize', tuyetCo);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(NOEL.raf); else if (NOEL.on && NOEL.tuyet) tuyetVe(); });
+  }
+  NOEL.cv.hidden = false; tuyetCo();
+  const n = Math.round(Math.min(56, Math.max(26, NOEL.w * NOEL.h / 16000)));
+  NOEL.ds = Array.from({ length: n }, () => tuyetMoi(true));
+  cancelAnimationFrame(NOEL.raf);
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { tuyetKhung(0); return; }
+  tuyetVe();
+}
+function tuyetDung() { cancelAnimationFrame(NOEL.raf); if (NOEL.cv) NOEL.cv.hidden = true; }
+function tuyetCo() { const c = NOEL.cv; if (!c) return; NOEL.dpr = Math.min(2, window.devicePixelRatio || 1); NOEL.w = innerWidth; NOEL.h = innerHeight; c.width = NOEL.w * NOEL.dpr; c.height = NOEL.h * NOEL.dpr; NOEL.ctx.setTransform(NOEL.dpr, 0, 0, NOEL.dpr, 0, 0); }
+function tuyetMoi(dau) {
+  const tinh = Math.random() < 0.3;
+  return { x: Math.random() * NOEL.w, y: dau ? Math.random() * NOEL.h : -12, r: tinh ? 3.5 + Math.random() * 3 : 1.1 + Math.random() * 1.6, tinh, v: 0.25 + Math.random() * 0.55, pha: Math.random() * 6.28, xoay: Math.random() * 6.28, vx: 0.004 + Math.random() * 0.01 };
+}
+function tuyetKhung(t) {
+  const g = NOEL.ctx; g.clearRect(0, 0, NOEL.w, NOEL.h);
+  g.lineCap = 'round';
+  NOEL.ds.forEach((f, i) => {
+    if (t) { f.y += f.v; f.pha += f.vx; f.x += Math.sin(f.pha) * 0.35; f.xoay += 0.004; if (f.y > NOEL.h + 10) NOEL.ds[i] = tuyetMoi(false); }
+    if (f.tinh) {
+      g.save(); g.translate(f.x, f.y); g.rotate(f.xoay);
+      g.strokeStyle = 'rgba(120,150,175,.45)'; g.lineWidth = 2.6; g.beginPath();
+      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; g.moveTo(0, 0); g.lineTo(Math.cos(a) * f.r, Math.sin(a) * f.r); }
+      g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 1.3; g.stroke(); g.restore();
+    } else { g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.283); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 0.8; g.strokeStyle = 'rgba(120,150,175,.5)'; g.stroke(); }
+  });
+}
+function tuyetVe() { cancelAnimationFrame(NOEL.raf); const b = (t) => { tuyetKhung(t); NOEL.raf = requestAnimationFrame(b); }; NOEL.raf = requestAnimationFrame(b); }
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tuyet]'); if (!b) return;
+  NOEL.tuyet = !NOEL.tuyet; store.set('la-tuyet', NOEL.tuyet ? null : 'tat');
+  if (NOEL.tuyet) tuyetChay(); else tuyetDung();
+  b.textContent = NOEL.tuyet ? 'Tắt tuyết rơi' : 'Bật tuyết rơi';
+});
+noelBat();
+const APP_VER = '2026-12-01.14'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
