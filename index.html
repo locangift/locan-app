@@ -153,7 +153,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--son)
 .sr .tags{margin-top:4px}
 /* Hồ sơ OneDrive */
 .dkh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}.dkh>span{font-size:11px;font-weight:700;color:var(--nhat);text-transform:uppercase;letter-spacing:.05em}.dkh>span small{display:block;text-transform:none;letter-spacing:0;font-weight:500;font-size:11.5px;margin-top:2px}.dkh>b{text-align:right;color:var(--son);font-size:16px;font-weight:800;white-space:nowrap}.dkh>b small{display:block;font-size:10.5px;font-weight:600;color:var(--warn)}.dkls{background:var(--kem);border-radius:12px;padding:2px 11px}.dki{display:flex;gap:10px;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--ke)}.dki:last-child{border-bottom:0}.dkl{min-width:0;flex:1}.dkl b{display:block;font-size:14px;line-height:1.35}.dkl small{display:block;font-size:12.5px;line-height:1.45;color:var(--muc);margin-top:1px}.dkl em{display:inline-block;margin-top:3px;font-style:normal;font-size:11px;font-weight:700;color:var(--run);background:#E8EFF8;border-radius:6px;padding:1px 7px}.dkr{flex:none;text-align:right;font-weight:700;font-size:14px;white-space:nowrap}.dkr small{display:block;font-size:11px;font-weight:500;color:var(--nhat)}.dkr.dkth{color:var(--warn);font-weight:600;font-size:12.5px}.dks{margin-top:6px}.dkg{display:block;font-style:normal;font-size:11.5px;line-height:1.4;color:var(--ok);margin-top:3px}.dkg::before{content:'⚙ tự tính · '}.dkg.w{color:var(--warn)}.dkg.w::before{content:'⚠ '}.dkn{margin:6px 0 0;font-size:12px;color:var(--warn)}.ctr i{font-style:normal;font-weight:500;font-size:11.5px;color:var(--nhat)}
-.mds{position:fixed;inset:0;z-index:95;background:rgba(30,15,10,.45);display:flex;align-items:flex-end;justify-content:center}.mds[hidden]{display:none}
+.mds{position:fixed;inset:0;z-index:95;background:rgba(30,15,10,.45);display:flex;align-items:flex-end;justify-content:center}.mds[hidden]{display:none}.mds.giua{align-items:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}.mds.giua .mdsb{border-radius:18px;max-height:84vh;padding-bottom:18px}.bgcu{margin-top:12px;border:1px solid var(--nga);border-radius:12px;background:#FBF8F3}.bgcu summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;font-size:14px;list-style:none}.bgcu summary::-webkit-details-marker{display:none}.bgcu summary span{display:flex;flex-direction:column}.bgcu summary small{color:var(--nhat);font-size:12px}.bgcu summary b::after{content:' ▾';color:var(--nhat);font-weight:400}.bgcu[open] summary b::after{content:' ▴'}.bgcub{padding:0 12px 10px}
 .mdsb{background:#fff;width:100%;max-width:560px;max-height:78vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
 .mdsx{border:1px solid var(--ke);background:#fff;border-radius:10px;padding:7px 12px;font-weight:600;color:var(--muc);cursor:pointer}
 .upb{display:inline-flex;align-items:center;gap:6px;background:var(--son);color:var(--kem);border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;font-size:14px}
@@ -664,12 +664,20 @@ function vBGN(o, B) {
   const r = (a, b, c) => `<div class="ctr${c ? ' ' + c : ''}"><span>${a}</span><b>${b}</b></div>`;
   const rows = B.items.map((x) => `<div class="dki"><div class="dkl"><b>${esc(x.hh)}</b>${x.sl != null ? `<small>${esc(soVN(x.sl) + (x.dvt ? ' ' + x.dvt : ''))}${x.dg != null ? ' × ' + esc(soVN(x.dg)) + 'đ' : ''}</small>` : '<small>chưa rõ số lượng nên chưa tính đơn giá</small>'}</div><div class="dkr">${vnd(x.tt)}</div></div>`).join('');
   let sum = r('Cộng chưa VAT', vnd(B.truoc)) + (B.vat.v ? r('VAT ' + soVN(B.vat.v) + '%', vnd(B.tc - B.truoc)) : r('VAT', 'không VAT')) + r('Tổng cộng', vnd(B.tc), 'tc');
+  /* 01/12 11:43 anh Nix: "bản cũ là bản nào?" → bản trong tab Báo giá của sổ (Lisa ghi từ file báo giá / đơn đặt hàng), xổ ra xem để so */
   const G = B.goc && B.goc.items ? B.goc.items.filter((x) => x.cong && x.tt != null) : [];
-  if (G.length) { const tg = G.reduce((a, x) => a + x.tt * (1 + (x.vat || 0) / 100), 0); if (Math.abs(tg - B.tc) > 1000) sum += r('Tab Báo giá trong sổ (bản cũ)', vnd(Math.round(tg)), 'wn'); }
+  let cu = '';
+  if (G.length) {
+    const gTruoc = G.reduce((a, x) => a + x.tt, 0), gVat = G.reduce((a, x) => a + x.tt * (x.vat || 0) / 100, 0), tg = Math.round(gTruoc + gVat), lech = B.tc - tg;
+    const vs = [...new Set(G.map((x) => x.vat || 0))], kc = B.goc.items.filter((x) => !x.cong);
+    const dongCu = G.concat(kc).map((x) => `<div class="dki${x.cong ? '' : ' kc'}"><div class="dkl"><b>${esc(x.hh || 'Hàng hoá')}${x.cong ? '' : ' <em>không cộng</em>'}</b>${x.mt ? `<small>${esc(x.mt)}</small>` : ''}${x.sl != null ? `<small>${esc(soVN(x.sl) + (x.dvt ? ' ' + x.dvt : ''))}${x.dg != null ? ' × ' + esc(soVN(x.dg)) + 'đ' : ''}</small>` : ''}</div><div class="dkr">${x.tt != null ? vnd(x.tt) : '–'}</div></div>`).join('');
+    const ly = Math.abs(lech) <= 1000 ? 'Giống bản ghi chú.' : Math.abs(gTruoc - B.truoc) <= 1000 ? `Cùng giá chưa VAT, chỉ khác VAT: sổ tính VAT ${vs.map((v) => soVN(v) + '%').join(', ')}, ghi chú ${B.vat.v ? 'VAT ' + B.vat.v + '%' : 'không VAT'}.` : `Ghi chú ${lech > 0 ? 'cao' : 'thấp'} hơn sổ ${vnd(Math.abs(lech))}.`;
+    cu = `<details class="bgcu"><summary><span>Bản trong sổ <small>tab Báo giá · ${Math.abs(lech) <= 1000 ? 'giống' : 'khác ' + (lech > 0 ? '+' : '−') + vnd(Math.abs(lech))}</small></span><b>${vnd(tg)}</b></summary><div class="bgcub"><div class="dkls">${dongCu}</div>${r('Cộng chưa VAT', vnd(gTruoc))}${r(gVat ? 'VAT ' + vs.filter(Boolean).map((v) => soVN(v) + '%').join(', ') : 'VAT', gVat ? vnd(Math.round(gVat)) : 'không VAT')}${r('Tổng cộng', vnd(tg), 'tc')}<p class="dkn">${esc(ly)}${B.goc.nguon ? '<br>Nguồn: ' + esc(B.goc.nguon) : ''}</p></div></details>`;
+  }
   if (o.dtSo > 0 && Math.abs(o.dtSo - B.tc) > 1000) sum += r('Doanh thu dự kiến trong sổ', vnd(o.dtSo), 'wn');
   if (B.vat.doan) sum += `<p class="dkn">Ghi chú không ghi VAT nên app hiểu là giá chưa VAT${B.vat.v ? ', cộng VAT ' + B.vat.v + '%' : ' (đơn không xuất hóa đơn)'}. Ghi rõ "gồm VAT" nếu giá đã có VAT.</p>`;
   const n = B.n;
-  return `<div class="dkh"><span>Báo giá<small>${esc(n.ai || '')} · ${esc(n.t || '')} · từ ghi chú${B.soBan > 1 ? ` (bản mới nhất / ${B.soBan})` : ''}</small></span><b>${vnd(B.tc)}<small>${B.vat.v ? 'gồm VAT' : 'không VAT'}</small></b></div><div class="dkls">${rows}</div><div class="dks">${sum}</div>`;
+  return `<div class="dkh"><span>Báo giá<small>${esc(n.ai || '')} · ${esc(n.t || '')} · từ ghi chú${B.soBan > 1 ? ` (bản mới nhất / ${B.soBan})` : ''}</small></span><b>${vnd(B.tc)}<small>${B.vat.v ? 'gồm VAT' : 'không VAT'}</small></b></div><div class="dkls">${rows}</div><div class="dks">${sum}</div>${cu}`;
 }
 const bgNote = (o) => { const B = bgCua(o); return B && B.tuGhi ? B : null; };
 function moBGN() { const o = S.open && S.data.orders.find((x) => x.ma === S.open); if (!o || !bgNote(o)) return; moMDS('__bg'); }
@@ -1157,7 +1165,7 @@ function render() {
   document.querySelectorAll('[data-reload]').forEach((b) => b.classList.toggle('spin', !!S.busy));
 }
 
-const APP_VER = '2026-12-01.10'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.12'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -1263,7 +1271,7 @@ function vMDS() {
   const ten = (LOAI.find((l) => l[0] === MDS.k) || [, ''])[1];
   return `<div class="mdsb" role="dialog" aria-label="${esc(ten)}"><div class="hh2"><b>${esc(ten)} (${L.length})</b><button class="mdsx" data-mdsx>Đóng</button></div>${L.length ? L.map(rowFile).join('') : '<div class="mut" style="padding:10px 0">Không còn file nào.</div>'}<button class="upb" data-qup="${MDS.k}" style="margin-top:12px">＋ Gửi thêm file</button></div>`;
 }
-function moMDS(k) { MDS.k = k; let el = document.getElementById('mds'); if (!el) { el = document.createElement('div'); el.id = 'mds'; el.className = 'mds'; document.body.appendChild(el); } el.innerHTML = vMDS(); el.hidden = false; }
+function moMDS(k) { MDS.k = k; let el = document.getElementById('mds'); if (!el) { el = document.createElement('div'); el.id = 'mds'; el.className = 'mds'; document.body.appendChild(el); } el.classList.toggle('giua', String(k).startsWith('__')); /* 01/12 anh Nix: khung Báo giá, DTKP nằm giữa màn hình */ el.innerHTML = vMDS(); el.hidden = false; }
 function dongMDS() { MDS.k = ''; const el = document.getElementById('mds'); if (el) el.hidden = true; }
 document.addEventListener('click', (e) => { const el = document.getElementById('mds'); if (!el || el.hidden) return; if (e.target === el || e.target.closest('[data-mdsx]')) dongMDS(); });
 function paintHS() { const o = S.open && S.data && S.data.orders.find((x) => x.ma === S.open); if (o && TQ_MO.has(o.ma)) { const t = document.getElementById('ttdon'); if (t) t.innerHTML = vTT(o); } const q = document.getElementById('qt'); if (q && o) q.innerHTML = vQT(o); const m = document.getElementById('mds'); if (m && !m.hidden) { if (S.open && MDS.k) m.innerHTML = vMDS(); else dongMDS(); } }
@@ -1748,7 +1756,7 @@ document.addEventListener('click', async (e) => {
 });
 const notesCua = (ma) => ((S.data && S.data.notes) || []).filter((n) => n.ma === ma);
 function vGCN(o) {
-  const L = notesCua(o.ma);
+  const L = xepGhi(notesCua(o.ma));
   return `<div class="hh2"><b>📝 Ghi chú nhanh</b><button class="nadd" data-nnew="${esc(o.ma)}">✏️ Ghi chú</button></div>${L.length ? L.slice(0, 12).map((n) => noteRow(n, false)).join('') + (L.length > 12 ? `<div class="mut" style="margin-top:6px">… và ${L.length - 12} ghi chú cũ hơn trong sổ, tab Ghi chú nhanh.</div>` : '') : '<div class="mut">Chưa có ghi chú. Bấm ✏️ để ghi nhanh, app tự gắn vào đúng bước.</div>'}`;
 }
 function noteBuoc(o, so) { const L = notesCua(o.ma).filter((n) => n.so === so).slice(0, 3); return L.length ? `<div style="margin-top:8px">${L.map((n) => noteRow(n, false)).join('')}</div>` : ''; }
@@ -1850,13 +1858,21 @@ function vNoteSug() {
       : `<button class="hgo" data-nluu="0" ${dis}>${NOTE.busy ? 'Đang lưu…' : NOTE.ma === 'MOI' ? 'Mở đơn mới + lưu ghi chú' : 'Lưu ghi chú'}</button>`}
     <div class="mut" style="margin-top:8px;font-size:12.5px;line-height:1.5">Ghi vào sổ, tab Ghi chú nhanh${NOTE.so ? ', và cột Ghi chú của bước này trong tab Tiến độ' : ''}. Báo cho 2 người còn lại.</div>`;
 }
-function paintNS() { const el = $('#nsug'); if (el) el.innerHTML = vNoteSug(); }
+/* 01/12 11:42 anh Nix: chọn đơn nào thì lịch sử ghi chú chỉ hiện ghi chú của đơn đó, xếp theo thời gian (mới nhất trên cùng) */
+const tgGhi = (n) => { const m = String(n.t || '').match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\s+(\d{1,2}):(\d{2})/); if (!m) return 0; const now = new Date(); let y = m[3] ? +m[3] : now.getFullYear(); if (!m[3] && +m[2] > now.getMonth() + 2) y--; return new Date(y, m[2] - 1, m[1], m[4], m[5]).getTime(); };
+const xepGhi = (L) => L.map((n, i) => [n, i]).sort((a, b) => tgGhi(b[0]) - tgGhi(a[0]) || a[1] - b[1]).map((x) => x[0]);
+function vNoteLich() {
+  const ma = NOTE.ma, theoDon = !!ma && ma !== 'MOI', all = (S.data && S.data.notes) || [];
+  const L = xepGhi(theoDon ? all.filter((n) => n.ma === ma) : all), show = L.slice(0, theoDon ? 60 : 8);
+  const tieuDe = theoDon ? `Ghi chú của ${esc(tenDon(ma))} · ${L.length}` : 'Ghi chú gần đây';
+  return `<div class="hlab" style="margin-top:18px">${tieuDe}</div><div class="note" style="padding:4px 12px">${show.length ? show.map((n) => noteRow(n, !theoDon)).join('') : `<div class="mut" style="padding:8px 0">${theoDon ? 'Đơn này chưa có ghi chú nào.' : 'Chưa có ghi chú nào.'}</div>`}</div>`;
+}
+function paintNS() { const el = $('#nsug'); if (el) el.innerHTML = vNoteSug(); const lc = $('#nlich'); if (lc && lc.dataset.ma !== (NOTE.ma || '')) { lc.dataset.ma = NOTE.ma || ''; lc.innerHTML = vNoteLich(); } }
 function vNote() {
   $('#pov-t').textContent = 'Ghi chú nhanh';
-  const L = ((S.data && S.data.notes) || []).slice(0, 8);
   $('#pres').innerHTML = `<textarea id="nt" class="nta" rows="3" enterkeyhint="done" placeholder="Gõ 1 câu, ví dụ: Furiin decal in xong, mai cán màng" aria-label="Nội dung ghi chú">${esc(NOTE.nd)}</textarea>
     <div id="nsug">${vNoteSug()}</div>
-    <div class="hlab" style="margin-top:18px">Ghi chú gần đây</div><div class="note" style="padding:4px 12px">${L.length ? L.map((n) => noteRow(n, true)).join('') : '<div class="mut" style="padding:8px 0">Chưa có ghi chú nào.</div>'}</div>`;
+    <div id="nlich" data-ma="${esc(NOTE.ma || '')}">${vNoteLich()}</div>`;
 }
 function moNote(ma, so, muc) {
   boFileNote();
