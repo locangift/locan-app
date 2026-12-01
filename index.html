@@ -1414,7 +1414,7 @@ document.addEventListener('click', (e) => {
 });
 /* ---------- 01/12 22:39 anh Nix: thanh chỉ số đầu trang ----------
    Trễ giao hàng: đơn chưa giao xong mà đã quá hạn giao (hạn giao của đơn hoặc hạn bước Giao hàng đã hẹn khách).
-   Trễ thanh toán: quá hạn thu tiền khách, hoặc quá hạn bước Thu/chi mà còn phải trả nhà cung cấp.
+   Trễ thanh toán: quá hạn thu tiền khách, hoặc đơn đã giao hàng mà còn phải trả nhà cung cấp (hoặc quá hạn bước Thu/chi).
    Thiếu hồ sơ: đơn đã xong bước sau nhưng chứng từ của bước trước còn thiếu (theo file trong thư mục đơn).
    Chờ Nix / Trung / Tâm: đơn đang chờ người đó làm bước hiện tại. */
 const DOC_BUOC = { bg: 1, hd: 1, dtkp: 2, lsx: 3, fsx: 4, anh: 8 }; /* không tính File khách gửi: nhiều đơn khách không gửi file */
@@ -1440,7 +1440,10 @@ function treTT(o) {
   if (o.tt === 'Failed' || o.tt === 'Bid') return '';
   const t = S.data.today, ly = [], s9 = (o.steps || []).find((s) => s.so === 9);
   if (o.phaiThu > 0 && (o.thuTre || (o.hanThu && o.hanThu < t))) ly.push('Quá hạn thu ' + vnd(o.phaiThu) + (o.hanThu ? ' (hạn ' + dm(o.hanThu) + ')' : ''));
-  if (o.conChi > 0 && s9 && s9.tt !== 'Xong' && s9.hx && s9.hx < t) ly.push('Còn trả NCC ' + vnd(o.conChi) + ' (hạn ' + dm(s9.hx) + ')');
+  /* 01/12 23:31 anh Nix: đơn đã giao mà còn nợ nhà cung cấp cũng là trễ thanh toán */
+  const s8 = (o.steps || []).find((s) => s.so === 8), daGiao = o.giaoXong || (s8 && s8.tt === 'Xong') || /^(Giao hàng|Done)$/.test(o.tt);
+  if (o.conChi > 10000 && daGiao) ly.push('Còn trả NCC ' + vnd(o.conChi) + (s8 && s8.xong ? ' (đã giao ' + dm(s8.xong) + ')' : ' (đã giao)'));
+  else if (o.conChi > 10000 && s9 && s9.tt !== 'Xong' && s9.hx && s9.hx < t) ly.push('Còn trả NCC ' + vnd(o.conChi) + ' (hạn ' + dm(s9.hx) + ')');
   return ly.join(' · ');
 }
 function thieuHS(o) {
@@ -1554,7 +1557,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-01.39'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.40'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
