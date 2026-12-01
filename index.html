@@ -312,7 +312,7 @@ html.noel .ntb::before{content:'';position:absolute;width:30px;height:23px;left:
 nav.tabs .tab{white-space:nowrap}.stats.st4{grid-template-columns:repeat(4,minmax(0,1fr))}.st.stcho{cursor:default;flex-direction:row;align-items:center;gap:4px;flex-wrap:wrap}.stcho>span{font-size:12.5px;opacity:.85;margin-right:2px}.stcho button{border:0;background:rgba(247,242,233,.16);color:var(--kem);border-radius:999px;padding:2px 9px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}.stcho button b{font-family:Spectral,serif;font-size:16px;margin-right:4px}.stcho button[aria-pressed=true]{background:var(--kem);color:var(--son)}.st[aria-pressed=true]{outline:2px solid var(--kem);outline-offset:1px}
 @media (max-width:999px){.stats.st4{grid-template-columns:repeat(3,minmax(0,1fr))}.stats.st4 .stcho{grid-column:1/-1;justify-content:flex-start}.stats.st4 .st:not(.stcho){flex-direction:column;align-items:flex-start;gap:0}.stats.st4 .st:not(.stcho) span{white-space:normal}}
 .xloc{border:0;background:var(--nga);border-radius:999px;width:26px;height:26px;font-size:13px;color:var(--muc);cursor:pointer;vertical-align:middle;margin-left:6px}.ord .om small.lydo{display:block;color:var(--bad);font-size:12.5px;margin-top:2px;white-space:normal;overflow:visible;text-overflow:clip}
-</style>
+#vuot{position:fixed;top:50%;z-index:96;width:44px;height:44px;border-radius:50%;background:var(--son);color:var(--kem);display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;padding-bottom:3px;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .15s}#vuot.trai{left:0}#vuot.phai{right:0}#vuot.du{background:var(--kem);color:var(--son)}</style>
 </head>
 <body>
 <div id="app"><div class="load">Đang mở…</div></div>
@@ -1192,6 +1192,7 @@ function render() {
   if (o) { vuaChu(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(vuaChu); }
   paintNoteBtn();
   document.querySelectorAll('[data-reload]').forEach((b) => b.classList.toggle('spin', !!S.busy));
+  navGhi(cuY);
 }
 
 /* ---------- 01/12 12:02 anh Nix: theme Giáng sinh ----------
@@ -1434,8 +1435,70 @@ async function hsNen() {
     store.set('la-hsnen', String(Date.now()));
   } finally { HS_NEN.chay = false; }
 }
+/* ---------- 01/12 22:45 anh Nix: quẹt để đi lại như trình duyệt ----------
+   Mỗi lần đổi trang (tab, mở đơn, lọc) app ghi 1 mục lịch sử. Quẹt phải (kéo ngón tay sang phải) = quay lại trang trước;
+   quẹt trái = tiến tới trang sau. Đang mở khung Ghi chú / Thông báo / danh sách file thì quẹt phải là đóng khung.
+   Trong trình duyệt, cử chỉ bắt đầu sát mép màn hình để dành cho trình duyệt. */
+const NAV = { ve: false, top: 0 };
+const navSnap = () => ({ v: S.view, o: S.open || null, f: S.fil || '', km: KS.mode });
+const navKey = (x) => [x.v, x.o, x.f, x.km].join('|');
+function navGhi(yCu) {
+  if (!S.data) return;
+  const st = history.state, cur = navSnap(), k = navKey(cur);
+  if (NAV.ve) { NAV.ve = false; return; }
+  if (!st || !st.la) { history.replaceState(Object.assign({ la: 1, i: 0, k }, cur), ''); return; }
+  if (st.k === k) return;
+  history.replaceState(Object.assign({}, st, { y: yCu }), '');
+  const i = (st.i || 0) + 1; NAV.top = i;
+  history.pushState(Object.assign({ la: 1, i, k }, cur), '');
+}
+window.addEventListener('popstate', (e) => {
+  const st = e.state; if (!st || !st.la || !S.data) return;
+  if (!$('#pov').hidden) dongP();
+  S.view = st.v || 'tq'; if (st.f) S.fil = st.f; if (st.km) KS.mode = st.km;
+  S.open = st.o && S.data.orders.some((x) => x.ma === st.o) ? st.o : null;
+  NAV.ve = true; render(); NAV.ve = false;
+  if (st.y != null) requestAnimationFrame(() => window.scrollTo(0, st.y));
+});
+const VUOT = { x: 0, y: 0, t: 0, on: false, el: null };
+function cuonNgang(el) { for (let n = el; n && n !== document.body; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 4) { const ox = getComputedStyle(n).overflowX; if (ox === 'auto' || ox === 'scroll') return true; } } return false; }
+const coLui = () => !$('#pov').hidden || !!document.querySelector('#mds:not([hidden])') || (history.state && history.state.la && history.state.i > 0);
+const coToi = () => history.state && history.state.la && history.state.i < NAV.top;
+function vuotHien(dx) {
+  let el = VUOT.el; if (!el) { el = VUOT.el = document.createElement('div'); el.id = 'vuot'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
+  const lui = dx > 0, duoc = lui ? coLui() : coToi(), p = Math.min(1, Math.abs(dx) / 90);
+  el.className = (lui ? 'trai' : 'phai') + (p >= 1 && duoc ? ' du' : '');
+  el.textContent = lui ? '‹' : '›';
+  el.style.opacity = duoc ? String(0.25 + p * 0.75) : '0';
+  el.style.transform = `translate(${lui ? -40 + p * 56 : 40 - p * 56}px, -50%)`;
+}
+function vuotAn() { if (VUOT.el) { VUOT.el.style.opacity = '0'; } }
+document.addEventListener('touchstart', (e) => {
+  VUOT.on = false;
+  if (e.touches.length !== 1 || !S.data) return;
+  const t = e.touches[0], dungRieng = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (!dungRieng && (t.clientX < 28 || t.clientX > innerWidth - 28)) return;
+  if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable], .ntb, #upl, #tuyet') || cuonNgang(e.target)) return;
+  Object.assign(VUOT, { x: t.clientX, y: t.clientY, t: Date.now(), on: true });
+}, { passive: true });
+document.addEventListener('touchmove', (e) => {
+  if (!VUOT.on) return; const t = e.touches[0], dx = t.clientX - VUOT.x, dy = t.clientY - VUOT.y;
+  if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx)) { VUOT.on = false; vuotAn(); return; }
+  if (Math.abs(dx) > 18 && Math.abs(dx) > Math.abs(dy) * 1.5) vuotHien(dx);
+}, { passive: true });
+document.addEventListener('touchend', (e) => {
+  if (!VUOT.on) return; VUOT.on = false; vuotAn();
+  const t = e.changedTouches[0], dx = t.clientX - VUOT.x, dy = t.clientY - VUOT.y;
+  if (Math.abs(dx) < 90 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - VUOT.t > 800) return;
+  if (dx > 0) {
+    if (!$('#pov').hidden) { dongP(); return; }
+    const m = document.querySelector('#mds:not([hidden]) [data-mdsx]'); if (m) { m.click(); return; }
+    if (history.state && history.state.la && history.state.i > 0) history.back();
+  } else if (coToi()) history.forward();
+}, { passive: true });
+document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-01.21'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.22'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -2473,7 +2536,7 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-open],[data-close],[data-view],[data-fil],[data-reload]');
   if (!t) return;
   if (t.dataset.open) { S.open = t.dataset.open; TQ_GON.delete(S.open); }
-  else if (t.hasAttribute('data-close')) { TQ_GON.clear(); S.open = null; }
+  else if (t.hasAttribute('data-close')) { TQ_GON.clear(); if (history.state && history.state.la && history.state.i > 0 && history.state.o) { history.back(); return; } S.open = null; }
   else if (t.dataset.view) { S.view = t.dataset.view; S.open = null; store.set('la-view', S.view); window.scrollTo(0, 0); }
   else if (t.dataset.fil) { S.fil = t.dataset.fil; S.view = 'tq'; }
   else if (t.hasAttribute('data-reload')) { lamMoiTatCa(); return; }
