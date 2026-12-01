@@ -1449,8 +1449,8 @@ function vLocAn(I) {
   const c = I.cty || {}, dong = (L) => `<dl class="ksdl">${L.filter((x) => x[1]).map((x) => `<dt>${x[0]}</dt><dd>${x[2] || esc(x[1])}</dd>`).join('')}</dl>`;
   const chep = (t) => `<button class="lacp" data-lacopy="${esc(t)}">Sao chép</button>`;
   const so = String(c.hotline || '').replace(/\D/g, '');
-  const ctyTxt = ['Tên: ' + c.ten, 'MST: ' + c.mst, 'Đại diện: ' + c.dd, 'Email: ' + c.email, 'Hotline/Zalo: ' + c.hotline].join('\n');
-  return `<div class="lagrid"><section class="la1"><div class="lah"><span class="hlab">Công ty đại diện</span>${chep(ctyTxt)}</div>${dong([['Tên', c.ten], ['MST', c.mst], ['Đại diện', c.dd], ['Email', c.email, c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''], ['Hotline/Zalo', c.hotline, so ? `<a href="tel:${so}">${esc(c.hotline)}</a> <a class="kszl" href="https://zalo.me/${so}" target="_blank" rel="noopener">Zalo</a>` : '']])}</section>
+  const ctyTxt = ['Tên: ' + c.ten, 'MST: ' + c.mst, 'Đại diện: ' + c.dd].concat(c.vp ? ['Văn phòng: ' + c.vp] : []).concat(['Email: ' + c.email, 'Hotline/Zalo: ' + c.hotline]).join('\n');
+  return `<div class="lagrid"><section class="la1"><div class="lah"><span class="hlab">Công ty đại diện</span>${chep(ctyTxt)}</div>${dong([['Tên', c.ten], ['MST', c.mst], ['Đại diện', c.dd], ['Văn phòng', c.vp, c.vp ? `${esc(c.vp)} <a class="kszl" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.vp)}" target="_blank" rel="noopener">Bản đồ</a>` : ''], ['Email', c.email, c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''], ['Hotline/Zalo', c.hotline, so ? `<a href="tel:${so}">${esc(c.hotline)}</a> <a class="kszl" href="https://zalo.me/${so}" target="_blank" rel="noopener">Zalo</a>` : '']])}</section>
   ${(I.tk || []).map((t) => `<section class="la1"><div class="lah"><span class="hlab">${esc(t.nhan)}</span>${chep(['Ngân hàng: ' + t.nh, 'Số TK: ' + t.so, 'Chủ TK: ' + t.chu].join('\n'))}</div>${dong([['Ngân hàng', t.nh], ['Số TK', t.so, `<b class="lastk">${esc(t.so)}</b> ${chep(String(t.so).replace(/\D/g, ''))}`], ['Chủ TK', t.chu]])}${t.qr ? `<div class="laqr" role="img" aria-label="Mã QR chuyển khoản ${esc(t.nh)} ${esc(t.so)}">${t.qr}<small>Quét bằng app ngân hàng để chuyển khoản</small></div>` : ''}</section>`).join('')}${vMau()}</div>`;
 }
 document.addEventListener('click', async (e) => { const b = e.target.closest('[data-lacopy]'); if (!b) return; try { await navigator.clipboard.writeText(b.dataset.lacopy); toast('Đã sao chép'); } catch (x) { toast('Không sao chép được, anh giữ tay vào chữ để chép'); } });
@@ -1628,7 +1628,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-02.5'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-02.6'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
