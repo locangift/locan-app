@@ -1439,8 +1439,7 @@ function vKhSup() {
   if (KS.mode === 'la') return seg + vLocAn(d.laInfo);
   if (KS.mode === 'kh') {
     const ds = kh.map((k) => ({ k, z: khSo(k) })).sort((a, b) => b.z.dt - a.z.dt || b.z.ds.length - a.z.ds.length || a.k.ma.localeCompare(b.k.ma));
-    const os = d.orders || [], chay = os.filter((o) => /^(Run|Giao hàng)$/.test(o.tt)).length, bid = os.filter((o) => o.tt === 'Bid').length, pt = os.filter(DANG).reduce((a, o) => a + Math.max(0, o.phaiThu || 0), 0);
-    return `${seg}<p class="kstk">${kh.length} khách hàng · đang chạy <b>${chay}</b> đơn · đang báo giá <b>${bid}</b> đơn · phải thu <b class="ok">${soVN(pt)}</b></p><div class="ksds">${ds.length ? ds.map((x) => vKhach(x.k)).join('') : '<p class="mut">Chưa đọc được tab Khách hàng. Bấm làm mới để tải lại.</p>'}</div><p class="ksrong mut" hidden>Không có khách nào khớp.</p>`;
+    return `${seg}<div class="ksds">${ds.length ? ds.map((x) => vKhach(x.k)).join('') : '<p class="mut">Chưa đọc được tab Khách hàng. Bấm làm mới để tải lại.</p>'}</div><p class="ksrong mut" hidden>Không có khách nào khớp.</p>`;
   }
   if (BGN.files === null && !BGN.dang && !BGN.loi) bgnTai();
   const dem = { all: nc.length }; nc.forEach((n) => { const g = nhomNcc(n); dem[g] = (dem[g] || 0) + 1; if (!n.dc) dem.thieudc = (dem.thieudc || 0) + 1; });
@@ -1608,7 +1607,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-02.3'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-02.4'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
