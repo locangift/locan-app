@@ -411,7 +411,8 @@ function mocDon(o) {
   if (!(o.dt > 0)) return { dong: 'Đã giao · chưa có doanh thu trong sổ', tag: null };
   return { dong: 'Thu tiền ' + (o.hanThu ? dm(o.hanThu) : '· chưa hẹn ngày') + (o.phaiThu > 0 ? ' · còn ' + trGon(o.phaiThu) : ''), tag: nhan(o.hanThu) || (o.thuTre ? ['Trễ thu', 't-bad'] : null) };
 }
-const trGon = (v) => { if (!v) return '0'; const k = duoiTr(v); if (k) return k; const x = v / 1e6; return (x >= 10 ? Math.round(x) : soVN(Math.round(x * 10) / 10)) + 'tr'; };
+/* 01/12 23:23 anh Nix: ghi tắt 1 số lẻ: 35,1tr, 124,3tr; dưới 1 triệu ghi k */
+const trGon = (v) => { if (!v) return '0'; const k = duoiTr(v); if (k) return k; return soVN(Math.round(v / 1e5) / 10) + 'tr'; };
 /* 01/12 23:16 anh Nix: icon ghi chú dưới doanh thu trên thẻ đơn = ghi chú nhanh cho đúng đơn đó (không mở đơn) */
 document.addEventListener('click', (e) => { const g = e.target.closest && e.target.closest('[data-cardghi]'); if (!g) return; e.preventDefault(); e.stopPropagation(); moNote(g.dataset.cardghi); }, true);
 document.addEventListener('keydown', (e) => { const g = e.target.closest && e.target.closest('[data-cardghi]'); if (!g || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); e.stopPropagation(); moNote(g.dataset.cardghi); }, true);
@@ -900,7 +901,7 @@ try { store.set('la-tq-gon', null); } catch (e) {}
 function vTT(o) {
   const bgAll = S.data.bg || {}, B = bgAll[o.ma] || bgAll[Object.keys(bgAll).find((k) => k.toLowerCase() === String(o.ma).toLowerCase())];
   const r = rutGon(o); r.tt = String(r.tt || '').replace(/^Tt\b/, 'Thanh toán');
-  const gon = (n) => n >= 1e6 ? tr(n) : vnd(n);
+  const gon = (n) => trGon(n);
   const dong = (a, b, c, kc) => `<div class="tq${kc ? ' kc' : ''}"><span class="a">${a}${b ? `<small>${b}</small>` : ''}</span><b>${c}</b></div>`;
   const co = B && B.items ? B.items.filter((x) => x.cong && x.tt != null) : [], truoc = co.reduce((a, x) => a + x.tt, 0);
   const vm = {}; let chuaRo = false;
@@ -913,11 +914,11 @@ function vTT(o) {
     hang = B.items.map((x) => dong(esc(x.hh || 'Hàng hoá') + ':' + (x.cong ? '' : ' <em>không cộng</em>'), x.sl != null ? esc(soVN(x.sl) + (x.dvt ? ' ' + x.dvt : '') + (x.dg != null ? ' × ' + soVN(x.dg) + 'đ' + (x.vat === 0 ? '' : ' (chưa VAT)') : '')) : '', x.tt != null ? gon(x.tt) : '–', !x.cong)).join('');
     if (co.length) {
       const lb = chuaRo ? 'chưa VAT' : vs ? 'gồm VAT' + (ks.length === 1 ? ' ' + soVN(+ks[0]) + '%' : '') : 'không VAT';
-      if (!chuaRo && o.dt > 0 && Math.abs(tc - o.dt) > 1000) lech = `<div class="tql">⚠ Sổ thu chi ghi ${vnd(o.dt)}</div>`;
-      tong = `<b class="tqt">${vnd(tc)}<small>${lb}</small></b>`;
-    } else if (o.dt > 0) tong = `<b class="tqt">${vnd(o.dt)}<small>theo sổ</small></b>`;
+      if (!chuaRo && o.dt > 0 && Math.abs(tc - o.dt) > 1000) lech = `<div class="tql">⚠ Sổ thu chi ghi ${trGon(o.dt)}</div>`;
+      tong = `<b class="tqt" title="${vnd(tc)}">${trGon(tc)}<small>${lb}</small></b>`;
+    } else if (o.dt > 0) tong = `<b class="tqt" title="${vnd(o.dt)}">${trGon(o.dt)}<small>theo sổ</small></b>`;
   } else {
-    if (o.dt > 0) tong = `<b class="tqt">${vnd(o.dt)}<small>theo sổ</small></b>`;
+    if (o.dt > 0) tong = `<b class="tqt" title="${vnd(o.dt)}">${trGon(o.dt)}<small>theo sổ</small></b>`;
     hang = dong(esc(o.sp || o.ma), esc([r.sl, r.cl[0], r.gc.slice(0, 2).join(', ')].filter(Boolean).join(' · ')), '');
   }
   const han = o.han ? dm(o.han) : o.hanText;
@@ -1480,7 +1481,7 @@ async function hsNen() {
 }
 /* 01/12 23:03 anh Nix: bỏ tính năng quẹt để đi lại trang */
 noelBat();
-const APP_VER = '2026-12-01.36'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.37'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
