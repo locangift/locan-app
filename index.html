@@ -323,7 +323,9 @@ nav.tabs .tab{white-space:nowrap}.stats.st4{grid-template-columns:repeat(4,minma
 {
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const tr = (n) => (Math.round((n || 0) / 1e5) / 10).toLocaleString('vi-VN') + ' tr';
+/* 01/12 23:11 anh Nix: số tiền dưới 1 triệu ghi k (900k, 750k) */
+const duoiTr = (n) => { const k = Math.round(Math.abs(n || 0) / 1000); return k < 1000 ? (n < 0 ? '−' : '') + k + 'k' : null; };
+const tr = (n) => !n ? '0' : duoiTr(n) || (Math.round((n || 0) / 1e5) / 10).toLocaleString('vi-VN') + ' tr';
 const vnd = (n) => Math.round(n || 0).toLocaleString('vi-VN') + 'đ';
 const dm = (iso) => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : '';
 const days = (a, b) => Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 864e5);
@@ -407,7 +409,7 @@ function mocDon(o) {
   if (!(o.dt > 0)) return { dong: 'Đã giao · chưa có doanh thu trong sổ', tag: null };
   return { dong: 'Thu tiền ' + (o.hanThu ? dm(o.hanThu) : '· chưa hẹn ngày') + (o.phaiThu > 0 ? ' · còn ' + trGon(o.phaiThu) : ''), tag: nhan(o.hanThu) || (o.thuTre ? ['Trễ thu', 't-bad'] : null) };
 }
-const trGon = (v) => { const x = (v || 0) / 1e6; return (x >= 10 ? Math.round(x) : soVN(Math.round(x * 10) / 10)) + 'tr'; };
+const trGon = (v) => { if (!v) return '0'; const k = duoiTr(v); if (k) return k; const x = v / 1e6; return (x >= 10 ? Math.round(x) : soVN(Math.round(x * 10) / 10)) + 'tr'; };
 function card(o, lyDo) {
   const cho = o.cur && o.tt === 'Run' ? `<span class="tag">Chờ ${esc(o.cur.ai)}</span>` : '';
   const m = mocDon(o);
@@ -418,7 +420,7 @@ function vTongQuan() {
   const c = { Run: 0, 'Giao hàng': 0, Bid: 0, Done: 0, Failed: 0 }; S.data.orders.forEach((o) => { c[o.tt] = (c[o.tt] || 0) + 1; });
   const ls = ordersBy(S.fil);
   return `<div class="chips" role="group" aria-label="Lọc trạng thái">${TT_LIST.map((k) => `<button class="chip" data-fil="${k}" aria-pressed="${S.fil === k}">${k} · ${c[k] || 0}</button>`).join('')}</div>
-  <div class="row"><h2>${TEN_LOC[S.fil] ? TEN_LOC[S.fil] + ` <button class="xloc" data-fil="Run" aria-label="Bỏ lọc">✕</button>` : S.fil === 'Run' ? 'Đơn đang chạy' : S.fil === 'Giao hàng' ? 'Đơn đã giao, chờ thu và duyệt Done' : S.fil === 'Bid' ? 'Đơn đang báo giá' : S.fil === 'Done' ? 'Đơn đã xong' : 'Đơn không thành'}</h2>${(() => { /* 30/11 anh Nix: tổng doanh thu dự kiến của nhóm đơn, ghi tr */ const t = ls.reduce((a, o) => a + (o.dt || 0), 0), v = t / 1e6; return t ? `<b class="tongtr">${v >= 10 ? Math.round(v) : soVN(Math.round(v * 10) / 10)}tr</b>` : ''; })()}</div>
+  <div class="row"><h2>${TEN_LOC[S.fil] ? TEN_LOC[S.fil] + ` <button class="xloc" data-fil="Run" aria-label="Bỏ lọc">✕</button>` : S.fil === 'Run' ? 'Đơn đang chạy' : S.fil === 'Giao hàng' ? 'Đơn đã giao, chờ thu và duyệt Done' : S.fil === 'Bid' ? 'Đơn đang báo giá' : S.fil === 'Done' ? 'Đơn đã xong' : 'Đơn không thành'}</h2>${(() => { /* 30/11 anh Nix: tổng doanh thu dự kiến của nhóm đơn, ghi tr */ const t = ls.reduce((a, o) => a + (o.dt || 0), 0), v = t / 1e6; return t ? `<b class="tongtr">${trGon(t)}</b>` : ''; })()}</div>
   ${ls.length ? `<div class="olist">${ls.map((o) => card(o, lyDoLoc(o, S.fil))).join('')}</div>` : `<div class="empty">${TEN_LOC[S.fil] ? 'Không có đơn nào. Tốt quá anh ơi.' : 'Không có đơn nào.'}</div>`}`;
 }
 
@@ -1290,7 +1292,7 @@ document.addEventListener('click', (e) => {
 /* ---------- 01/12 17:14 anh Nix: tab KH/Sup (khách hàng và nhà cung cấp), làm như tab Đối tác của app điều hành cũ ----------
    Số liệu từ tab Khách hàng, Nhà cung cấp của sổ; đơn và tiền lấy từ tab Đơn hàng, Giao dịch. */
 const KS = { mode: 'kh', loc: 'all', mo: new Set(), tim: '' };
-const trTien = (v) => (Math.round((v || 0) / 1000) / 1000).toLocaleString('vi-VN', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' tr';
+const trTien = (v) => duoiTr(v) || (Math.round((v || 0) / 1000) / 1000).toLocaleString('vi-VN', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' tr';
 const ngayGd = (s) => { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? +m[3] * 10000 + +m[2] * 100 + +m[1] : 0; };
 /* 01/12 22:30 anh Nix: liên hệ chỉ hiện số di động, bỏ số bàn (02x…) và số fax. Ô SĐT trong sổ có thể ghi nhiều số kèm tên người */
 function soDiDong(raw) {
@@ -1463,7 +1465,7 @@ async function hsNen() {
 }
 /* 01/12 23:03 anh Nix: bỏ tính năng quẹt để đi lại trang */
 noelBat();
-const APP_VER = '2026-12-01.30'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.31'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
