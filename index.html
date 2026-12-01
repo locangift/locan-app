@@ -293,7 +293,23 @@ html.noel .ntb::before{content:'';position:absolute;width:30px;height:23px;left:
 .ncanh{margin:26px auto 8px;max-width:460px;text-align:center}.ncanh svg{display:block;width:100%;height:auto}.ncanh .ngc{filter:drop-shadow(0 2px 0 rgba(46,42,38,.16))}
 .ncanh p{margin:10px 0 4px;font-family:Spectral,Georgia,serif;font-size:17px;color:var(--son)}
 .ntuyet{border:0;background:none;color:var(--nhat);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:8px 12px;cursor:pointer}
-</style>
+.kseg{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;align-items:center;margin-bottom:10px}@media (max-width:560px){.kseg{grid-template-columns:1fr 1fr}.kseg input{grid-column:1/-1}}.ksr{max-width:56%}.kseg button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--nga);background:#fff;color:var(--muc);font:inherit;font-size:14px;font-weight:700;cursor:pointer}.kseg button[aria-selected=true]{background:var(--son);border-color:var(--son);color:var(--kem)}
+.kseg input{min-width:0;min-height:40px;border:1px solid var(--nga);border-radius:12px;padding:6px 12px;font:inherit;font-size:15px;background:#fff;color:var(--muc)}
+.ksch .chip span{opacity:.7;font-weight:500;margin-left:2px}.ksch .kswarn{border-color:#E8B4AE;color:#B3261E}.ksch .kswarn[aria-pressed=true]{background:#B3261E;border-color:#B3261E;color:#fff}
+.kstk{margin:2px 2px 10px;color:var(--nhat);font-size:13.5px}.kstk b{color:var(--muc)}.kstk .ok{color:#2F7A4B}.kstk .bad{color:#B3261E}
+.ksds{display:grid;gap:10px}@media (min-width:1000px){.ksds{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.ks{background:#fff;border:1px solid var(--nga);border-radius:14px;overflow:hidden}.ks.mo{border-color:#D9C9B3}
+.ksh{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:10px;align-items:center;text-align:left;border:0;background:none;padding:12px 14px;font:inherit;color:inherit;cursor:pointer}
+.ksl{display:flex;flex-direction:column;gap:2px;min-width:0}.ksl b{font-size:16px}.ksl small{color:var(--nhat);font-size:13px}.kscc{font-size:13.5px}.ksdc{font-size:12.5px;color:var(--nhat)}
+.ksr{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:2px}.ksr b{font-size:16px;font-variant-numeric:tabular-nums}.ksr small{font-size:12.5px;color:var(--nhat)}.ksr i{font-style:normal;color:#2F7A4B}
+.kstag{background:var(--nga);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}.ksv{color:var(--nhat);font-size:12px}
+.ksb{border-top:1px solid var(--nga);padding:12px 14px 14px;display:grid;gap:8px}.ksb .hlab{margin-top:6px}
+.ksthieu{background:#FBE4E1;color:#8E1F17;border-radius:10px;padding:9px 12px;font-size:14px}
+.ksdl{margin:0;display:grid;grid-template-columns:minmax(96px,auto) minmax(0,1fr);gap:6px 14px;font-size:14px}.ksdl dt{color:var(--nhat)}.ksdl dd{margin:0;overflow-wrap:anywhere}.ksdl a{color:var(--son);font-weight:600}.ksdl .kszl{margin-left:8px;font-size:12.5px;border:1px solid var(--nga);border-radius:999px;padding:1px 9px;text-decoration:none;color:#0068FF}
+.ksdon{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:var(--kem);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer}.ksdon span{flex:1;min-width:0}.ksdon small{display:block;color:var(--nhat);font-size:12.5px}.ksdon em{font-style:normal;color:var(--son);font-weight:600;font-size:13px;white-space:nowrap}
+.ksdot{width:8px;height:8px;border-radius:50%;flex:none;background:#2B5F9E}.ksdot.t-bid{background:#2F7A4B}.ksdot.t-done{background:#B9AE9F}.ksdot.t-fail{background:#D9CFC0}
+.ksgd{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;background:var(--kem);border-radius:10px;padding:9px 12px;font-size:14px}.ksgd small{display:block;color:var(--nhat);font-size:12.5px}.ksgd b{white-space:nowrap;color:#2F7A4B;font-variant-numeric:tabular-nums}.ksgd b.am{color:#B3261E}
+nav.tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}nav.tabs .tab{font-size:12px;padding:0 2px;white-space:nowrap}</style>
 </head>
 <body>
 <div id="app"><div class="load">Đang mở…</div></div>
@@ -332,7 +348,7 @@ function thumb(o, cls, style) {
   return `<span class="th ini ${cls || ''}" style="background:hsl(${h} 35% 42%);${style || ''}">${esc(k || '?')}</span>`;
 }
 const ico = (k, s) => `<svg width="${s || 34}" height="${s || 34}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k] || ICON.giay}</svg>`;
-const svgTab = { tq: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>', td: '<path d="M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z"/>', lg: '<path d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5"/>', tc: '<circle cx="12" cy="12" r="8"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>' };
+const svgTab = { tq: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>', td: '<path d="M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z"/>', lg: '<path d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5"/>', tc: '<circle cx="12" cy="12" r="8"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>', kh: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M15.5 5.3a3 3 0 0 1 0 5.6M17.5 14.2c1.6.6 2.7 2.2 3 4.8"/>' };
 
 const S = { data: null, view: store.get('la-view') || 'tq', fil: 'Run', open: null, err: '', busy: false, code: store.get('la-code') || '' };
 
@@ -1152,8 +1168,8 @@ function render() {
   }
   const d = S.data, run = d.orders.filter((o) => o.tt === 'Run'), me = meRe();
   const late = run.filter((o) => o.tre).length, mine = run.filter((o) => o.cur && me.test(o.cur.ai)).length;
-  const V = { tq: vTongQuan, td: vTienDo, lg: vLich, tc: vThuChi }[S.view] || vTongQuan;
-  const tabs = [['tq', 'Tổng quan'], ['td', 'Tiến độ'], ['lg', 'Lịch giao'], ['tc', 'Thu chi']];
+  const V = { tq: vTongQuan, td: vTienDo, lg: vLich, tc: vThuChi, kh: vKhSup }[S.view] || vTongQuan;
+  const tabs = [['tq', 'Tổng quan'], ['td', 'Tiến độ'], ['lg', 'Lịch giao'], ['tc', 'Thu chi'], ['kh', 'KH/Sup']];
   const o = S.open && d.orders.find((x) => x.ma === S.open);
   /* 27/11 22:59: chi tiết đơn cuộn bằng chính trang (không dùng khung cuộn riêng) để iPhone vẽ nội dung liền mạch khi kéo */
   const cu = document.querySelector('.sheet'), cuMa = cu && cu.dataset.ma, cuY = window.scrollY;
@@ -1239,8 +1255,96 @@ document.addEventListener('click', (e) => {
   if (NOEL.tuyet) tuyetChay(); else tuyetDung();
   b.textContent = NOEL.tuyet ? 'Tắt tuyết rơi' : 'Bật tuyết rơi';
 });
+/* ---------- 01/12 17:14 anh Nix: tab KH/Sup (khách hàng và nhà cung cấp), làm như tab Đối tác của app điều hành cũ ----------
+   Số liệu từ tab Khách hàng, Nhà cung cấp của sổ; đơn và tiền lấy từ tab Đơn hàng, Giao dịch. */
+const KS = { mode: 'kh', loc: 'all', mo: new Set(), tim: '' };
+const trTien = (v) => (Math.round((v || 0) / 1000) / 1000).toLocaleString('vi-VN', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' tr';
+const ngayGd = (s) => { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? +m[3] * 10000 + +m[2] * 100 + +m[1] : 0; };
+const telLink = (s) => { const so = String(s || '').replace(/[^\d+]/g, ''); return so.length >= 8 ? `<a href="tel:${so}">${esc(s)}</a> <a class="kszl" href="https://zalo.me/${so.replace(/^\+84/, '0')}" target="_blank" rel="noopener">Zalo</a>` : esc(s); };
+function ksDong(L) { const r = L.filter((x) => x[1]); return r.length ? `<dl class="ksdl">${r.map((x) => `<dt>${x[0]}</dt><dd>${x[2] ? x[1] : esc(x[1])}</dd>`).join('')}</dl>` : ''; }
+function khDon(k) {
+  const m = String(k.ma).toUpperCase(), cac = nd(k.cacMa || '');
+  return ((S.data && S.data.orders) || []).filter((o) => String(o.ma).split(/\s+/)[0].toUpperCase() === m || (cac && cac.includes(nd(o.ma))));
+}
+const DANG = (o) => /^(Run|Giao hàng|Done)$/.test(o.tt);
+function khSo(k) {
+  const ds = khDon(k), chay = ds.filter(DANG), bid = ds.filter((o) => o.tt === 'Bid');
+  return { ds, chay, bid, dt: chay.reduce((a, o) => a + (o.dt || 0), 0), pt: chay.reduce((a, o) => a + Math.max(0, o.phaiThu || 0), 0) };
+}
+function vKhach(k) {
+  const z = khSo(k), id = 'kh:' + k.ma, mo = KS.mo.has(id), dauPhu = [k.ten && k.ten !== k.ma ? k.ten : '', k.lh].filter(Boolean).join(' · ');
+  const dem = [z.chay.length ? z.chay.length + ' đơn Run/Done' : '', z.bid.length ? z.bid.length + ' báo giá' : ''].filter(Boolean).join(' · ') || 'chưa có đơn';
+  const tim = nd([k.ma, k.ten, k.phap, k.lh, k.sdt, k.mst, k.mail, k.cacMa].join(' '));
+  let than = '';
+  if (mo) {
+    const thu = [];
+    z.ds.forEach((o) => gdCua(o).forEach((g) => { if (g[1] === 'T') thu.push({ g, o }); }));
+    thu.sort((a, b) => ngayGd(b.g[0]) - ngayGd(a.g[0]));
+    than = `<div class="ksb">${k.thieu ? `<div class="ksthieu">Còn thiếu: ${esc(k.thieu)}</div>` : ''}
+      ${ksDong([['Tên pháp lý', k.phap], ['Loại', k.loai], ['MST', k.mst], ['Người liên hệ', k.lh], ['SĐT', k.sdt ? telLink(k.sdt) : '', 1], ['Email / Zalo', k.mail], ['Địa chỉ xuất HĐ', k.dcHd], ['Địa chỉ giao hàng', k.dcGiao], ['Xuất hóa đơn', k.hd], ['Nguồn khách', k.nguon]])}
+      ${z.ds.length ? `<div class="hlab">Đơn hàng</div>${z.ds.map((o) => `<button class="ksdon" data-open="${esc(o.ma)}"><i class="ksdot t-${o.tt === 'Bid' ? 'bid' : o.tt === 'Failed' ? 'fail' : o.tt === 'Done' ? 'done' : 'run'}"></i><span><b>${esc(o.ma)}</b>${o.sp ? ' · ' + esc(o.sp) : ''}<small>${esc(o.tt)}${o.dt ? ' · doanh thu ' + trTien(o.dt) : ''}${o.daThu ? ' · đã thu ' + trTien(o.daThu) : ''}${o.phaiThu > 0 && DANG(o) ? ' · phải thu ' + trTien(o.phaiThu) : ''}</small></span><em>Mở ›</em></button>`).join('')}` : ''}
+      ${thu.length ? `<div class="hlab">Tiền khách trả gần nhất</div>${thu.slice(0, 5).map(({ g, o }) => `<div class="ksgd"><span>${esc(g[4] || g[2] || 'Thu')}<small>${esc(g[0])} · ${esc(o.ma)}${g[3] ? ' · ' + esc(g[3]) : ''}</small></span><b class="${g[5] < 0 ? 'am' : ''}">${g[5] < 0 ? '−' : '+'}${soVN(Math.abs(g[5]))}</b></div>`).join('')}` : ''}</div>`;
+  }
+  return `<div class="ks${mo ? ' mo' : ''}" data-tim="${esc(tim)}"><button class="ksh" data-ksmo="${esc(id)}" aria-expanded="${mo}"><span class="ksl"><b>${esc(k.ma)}</b>${dauPhu ? `<small>${esc(dauPhu)}</small>` : ''}</span><span class="ksr"><b>${z.dt ? trTien(z.dt) : ''}</b><small>${dem}${z.pt > 0 ? ` · <i>phải thu ${trTien(z.pt)}</i>` : ''}</small></span><span class="ksv" aria-hidden="true">${mo ? '▴' : '▾'}</span></button>${than}</div>`;
+}
+function nhomNcc(n) {
+  const f = nd(n.loai + ' ' + (n.loai ? '' : n.cc)) + ' ';
+  if (/khuon|kem/.test(f)) return 'khuon';
+  if (/van chuyen|giao hang|chanh xe|\bxe\b|ship|grab|ahamove/.test(f)) return 'vc';
+  if (/\bin\b|in an|offset|ky thuat so/.test(f)) return 'in';
+  if (/thanh pham|gia cong|ep kim|\bbe\b|can mang|dong cuon|dong keo|boi/.test(f)) return 'gc';
+  if (/giay|vat tu|nvl|muc|mut|xop|nhua|vai|but|qua|hop/.test(f)) return 'giay';
+  return 'khac';
+}
+const TEN_NHOM = { in: 'In ấn', giay: 'Giấy · vật tư', gc: 'Gia công · thành phẩm', khuon: 'Khuôn · kẽm', vc: 'Vận chuyển', khac: 'Khác' };
+function nccChi(n) {
+  const kh = [nd(n.ten), nd(n.ma)].filter((x) => x.length >= 3), out = [], gd = (S.data && S.data.gd) || {};
+  Object.keys(gd).forEach((ma) => gd[ma].forEach((g) => { if (g[1] !== 'C') return; const d = nd(g[3]); if (kh.some((x) => d.includes(x) || d.replace(/\s/g, '').includes(x.replace(/\s/g, '')))) out.push({ g, ma }); }));
+  return out.sort((a, b) => ngayGd(b.g[0]) - ngayGd(a.g[0]));
+}
+function vNcc(n) {
+  const id = 'ncc:' + (n.ma || n.ten), mo = KS.mo.has(id), nh = nhomNcc(n);
+  const tim = nd([n.ma, n.ten, n.loai, n.cc, n.lh, n.sdt, n.dc, n.gia].join(' '));
+  let than = '';
+  if (mo) {
+    const chi = nccChi(n), tong = chi.reduce((a, x) => a + x.g[5], 0), soDon = new Set(chi.map((x) => x.ma)).size;
+    than = `<div class="ksb">${n.thieu ? `<div class="ksthieu">Còn thiếu: ${esc(n.thieu)}</div>` : ''}
+      <div class="hlab">Sản phẩm, dịch vụ</div>${ksDong([['Loại', n.loai], ['Cung cấp', n.cc], ['Giá / ghi chú', n.gia]])}
+      <div class="hlab">Liên hệ</div>${ksDong([['Người liên hệ', n.lh], ['SĐT', n.sdt ? telLink(n.sdt) : '', 1], ['Email / Zalo', n.mail], ['Địa chỉ', n.dc], ['Thanh toán', n.tt], ['Xuất hóa đơn', n.hd]]) || '<p class="mut">Chưa có thông tin liên hệ.</p>'}
+      ${chi.length ? `<div class="hlab">Đã chi theo đơn · ${soDon} đơn · ${vnd(tong)}</div>${chi.slice(0, 6).map(({ g, ma }) => `<div class="ksgd"><span>${esc(g[4] || g[2] || 'Chi')}<small>${esc(g[0])} · ${esc(ma)}</small></span><b class="am">−${soVN(Math.abs(g[5]))}</b></div>`).join('')}` : ''}</div>`;
+  }
+  return `<div class="ks${mo ? ' mo' : ''}" data-tim="${esc(tim)}" data-nhom="${nh}" data-thieudc="${n.dc ? 0 : 1}"><button class="ksh" data-ksmo="${esc(id)}" aria-expanded="${mo}"><span class="ksl"><b>${esc(n.ma || n.ten)}</b>${n.ten && n.ten !== n.ma ? `<small>${esc(n.ten)}</small>` : ''}${n.cc ? `<span class="kscc">${esc(n.cc)}</span>` : ''}${n.dc ? `<span class="ksdc">📍 ${esc(n.dc)}</span>` : ''}</span><span class="ksr"><span class="kstag">${esc(n.loai || TEN_NHOM[nh])}</span></span><span class="ksv" aria-hidden="true">${mo ? '▴' : '▾'}</span></button>${than}</div>`;
+}
+function vKhSup() {
+  const d = S.data || {}, kh = d.khach || [], nc = d.ncc || [];
+  const seg = `<div class="kseg" role="tablist"><button role="tab" data-ksmode="kh" aria-selected="${KS.mode === 'kh'}">Khách hàng</button><button role="tab" data-ksmode="ncc" aria-selected="${KS.mode === 'ncc'}">Nhà cung cấp</button><input id="kstim" type="search" placeholder="Tìm tên, mã, SĐT…" aria-label="Tìm ${KS.mode === 'kh' ? 'khách hàng' : 'nhà cung cấp'}" value="${esc(KS.tim)}"></div>`;
+  if (KS.mode === 'kh') {
+    const ds = kh.map((k) => ({ k, z: khSo(k) })).sort((a, b) => b.z.dt - a.z.dt || b.z.ds.length - a.z.ds.length || a.k.ma.localeCompare(b.k.ma));
+    const os = d.orders || [], chay = os.filter((o) => /^(Run|Giao hàng)$/.test(o.tt)).length, bid = os.filter((o) => o.tt === 'Bid').length, pt = os.filter(DANG).reduce((a, o) => a + Math.max(0, o.phaiThu || 0), 0);
+    return `${seg}<p class="kstk">${kh.length} khách hàng · đang chạy <b>${chay}</b> đơn · đang báo giá <b>${bid}</b> đơn · phải thu <b class="ok">${soVN(pt)}</b></p><div class="ksds">${ds.length ? ds.map((x) => vKhach(x.k)).join('') : '<p class="mut">Chưa đọc được tab Khách hàng. Bấm làm mới để tải lại.</p>'}</div><p class="ksrong mut" hidden>Không có khách nào khớp.</p>`;
+  }
+  const dem = { all: nc.length }; nc.forEach((n) => { const g = nhomNcc(n); dem[g] = (dem[g] || 0) + 1; if (!n.dc) dem.thieudc = (dem.thieudc || 0) + 1; });
+  const chips = [['all', 'Tất cả']].concat(Object.keys(TEN_NHOM).filter((g) => dem[g]).map((g) => [g, TEN_NHOM[g]])).concat(dem.thieudc ? [['thieudc', '⚠ Thiếu địa chỉ']] : []);
+  const ds = nc.slice().sort((a, b) => Object.keys(TEN_NHOM).indexOf(nhomNcc(a)) - Object.keys(TEN_NHOM).indexOf(nhomNcc(b)) || String(a.ma || a.ten).localeCompare(String(b.ma || b.ten)));
+  return `${seg}<div class="chips ksch">${chips.map((c) => `<button class="chip${c[0] === 'thieudc' ? ' kswarn' : ''}" data-ksloc="${c[0]}" aria-pressed="${KS.loc === c[0]}">${c[1]} <span>${dem[c[0]] || 0}</span></button>`).join('')}</div>
+    <p class="kstk">${nc.length} nhà cung cấp · xếp theo loại${dem.thieudc ? ` · <span class="bad">${dem.thieudc} NCC chưa có địa chỉ, anh gửi Lisa để bổ sung vào sổ</span>` : ''}</p><div class="ksds">${ds.length ? ds.map(vNcc).join('') : '<p class="mut">Chưa đọc được tab Nhà cung cấp. Bấm làm mới để tải lại.</p>'}</div><p class="ksrong mut" hidden>Không có nhà cung cấp nào khớp.</p>`;
+}
+function ksLoc() {
+  const q = nd(KS.tim.trim()); let hien = 0;
+  document.querySelectorAll('.ksds > .ks').forEach((el) => {
+    const okLoc = KS.mode !== 'ncc' || KS.loc === 'all' || (KS.loc === 'thieudc' ? el.dataset.thieudc === '1' : el.dataset.nhom === KS.loc);
+    const ok = okLoc && (!q || el.dataset.tim.includes(q)); el.hidden = !ok; if (ok) hien++;
+  });
+  const r = document.querySelector('.ksrong'); if (r) r.hidden = hien > 0;
+}
+document.addEventListener('input', (e) => { if (e.target.id === 'kstim') { KS.tim = e.target.value; ksLoc(); } });
+document.addEventListener('click', (e) => {
+  const m = e.target.closest('[data-ksmode]'); if (m) { KS.mode = m.dataset.ksmode; KS.loc = 'all'; render(); ksLoc(); return; }
+  const l = e.target.closest('[data-ksloc]'); if (l) { KS.loc = l.dataset.ksloc; document.querySelectorAll('[data-ksloc]').forEach((b) => b.setAttribute('aria-pressed', b === l)); ksLoc(); return; }
+  const h = e.target.closest('[data-ksmo]'); if (h) { const id = h.dataset.ksmo; KS.mo.has(id) ? KS.mo.delete(id) : KS.mo.add(id); const y = window.scrollY; render(); ksLoc(); window.scrollTo(0, y); }
+});
 noelBat();
-const APP_VER = '2026-12-01.14'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.15'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
