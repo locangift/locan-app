@@ -309,7 +309,10 @@ html.noel .ntb::before{content:'';position:absolute;width:30px;height:23px;left:
 .ksdon{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:var(--kem);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer}.ksdon span{flex:1;min-width:0}.ksdon small{display:block;color:var(--nhat);font-size:12.5px}.ksdon em{font-style:normal;color:var(--son);font-weight:600;font-size:13px;white-space:nowrap}
 .ksdot{width:8px;height:8px;border-radius:50%;flex:none;background:#2B5F9E}.ksdot.t-bid{background:#2F7A4B}.ksdot.t-done{background:#B9AE9F}.ksdot.t-fail{background:#D9CFC0}
 .ksgd{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;background:var(--kem);border-radius:10px;padding:9px 12px;font-size:14px}.ksgd small{display:block;color:var(--nhat);font-size:12.5px}.ksgd b{white-space:nowrap;color:#2F7A4B;font-variant-numeric:tabular-nums}.ksgd b.am{color:#B3261E}
-nav.tabs .tab{white-space:nowrap}</style>
+nav.tabs .tab{white-space:nowrap}.stats.st4{grid-template-columns:repeat(4,minmax(0,1fr))}.st.stcho{cursor:default;flex-direction:row;align-items:center;gap:4px;flex-wrap:wrap}.stcho>span{font-size:12.5px;opacity:.85;margin-right:2px}.stcho button{border:0;background:rgba(247,242,233,.16);color:var(--kem);border-radius:999px;padding:2px 9px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}.stcho button b{font-family:Spectral,serif;font-size:16px;margin-right:4px}.stcho button[aria-pressed=true]{background:var(--kem);color:var(--son)}.st[aria-pressed=true]{outline:2px solid var(--kem);outline-offset:1px}
+@media (max-width:999px){.stats.st4{grid-template-columns:repeat(3,minmax(0,1fr))}.stats.st4 .stcho{grid-column:1/-1;justify-content:flex-start}.stats.st4 .st:not(.stcho){flex-direction:column;align-items:flex-start;gap:0}.stats.st4 .st:not(.stcho) span{white-space:normal}}
+.xloc{border:0;background:var(--nga);border-radius:999px;width:26px;height:26px;font-size:13px;color:var(--muc);cursor:pointer;vertical-align:middle;margin-left:6px}.ord .om small.lydo{display:block;color:var(--bad);font-size:12.5px;margin-top:2px;white-space:normal;overflow:visible;text-overflow:clip}
+</style>
 </head>
 <body>
 <div id="app"><div class="load">Đang mở…</div></div>
@@ -374,22 +377,22 @@ function due(o) {
 function rank(o) { const t = S.data.today; if (o.tre) return -1000 - o.treNgay; if (o.han && !o.giaoXong) return days(o.han, t); return 500; }
 /* Đơn Bid: mới nhận ở trên (anh Nix 27/11/2026) */
 const moiTruoc = (l) => l.map((o, i) => [o, i]).sort((a, b) => (b[0].nhan || '').localeCompare(a[0].nhan || '') || b[1] - a[1]).map((x) => x[0]);
-const ordersBy = (tt) => { const L = S.data.orders.filter((o) => o.tt === tt); return tt === 'Bid' ? moiTruoc(L) : L.sort((a, b) => rank(a) - rank(b)); };
+const ordersBy = (tt) => { const Ld = locDac(tt); if (Ld) return Ld.sort((a, b) => rank(a) - rank(b)); const L = S.data.orders.filter((o) => o.tt === tt); return tt === 'Bid' ? moiTruoc(L) : L.sort((a, b) => rank(a) - rank(b)); };
 function ring(p, late) { const C = 2 * Math.PI * 22, d = (p / 100 * C).toFixed(1); return `<div class="ring"><svg width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="Tiến độ ${p} phần trăm"><circle cx="28" cy="28" r="22" fill="none" stroke="#EDE4D6" stroke-width="6"/><circle cx="28" cy="28" r="22" fill="none" stroke="${late ? '#B3261E' : '#8E2A1E'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${d} ${C.toFixed(1)}" transform="rotate(-90 28 28)"/></svg><span>${p}%</span></div>`; }
 
-function card(o) {
+function card(o, lyDo) {
   const [dl, dc] = due(o);
   const step = o.cur ? `Bước ${(o.steps || []).findIndex((x) => x.so === o.cur.so) + 1 || o.cur.so}/${o.soBuoc} · ${esc(o.cur.ten)}` : (o.soBuoc ? 'Đã xong các bước' : esc(o.sp));
   const cho = o.cur && o.tt === 'Run' ? `<span class="tag">Chờ ${esc(o.cur.ai)}</span>` : '';
-  return `<button class="ord" data-open="${esc(o.ma)}">${thumb(o)}<span class="om"><b>${esc(o.ma)}</b><small>${step}</small><span class="tags"><span class="tag ${dc}">${esc(dl)}</span>${cho}</span></span>${o.soBuoc ? ring(o.pct, o.tre) : ''}</button>`;
+  return `<button class="ord" data-open="${esc(o.ma)}">${thumb(o)}<span class="om"><b>${esc(o.ma)}</b><small>${step}</small>${lyDo ? `<small class="lydo">${esc(lyDo)}</small>` : ''}<span class="tags"><span class="tag ${dc}">${esc(dl)}</span>${cho}</span></span>${o.soBuoc ? ring(o.pct, o.tre) : ''}</button>`;
 }
 
 function vTongQuan() {
   const c = { Run: 0, 'Giao hàng': 0, Bid: 0, Done: 0, Failed: 0 }; S.data.orders.forEach((o) => { c[o.tt] = (c[o.tt] || 0) + 1; });
   const ls = ordersBy(S.fil);
   return `<div class="chips" role="group" aria-label="Lọc trạng thái">${TT_LIST.map((k) => `<button class="chip" data-fil="${k}" aria-pressed="${S.fil === k}">${k} · ${c[k] || 0}</button>`).join('')}</div>
-  <div class="row"><h2>${S.fil === 'Run' ? 'Đơn đang chạy' : S.fil === 'Giao hàng' ? 'Đơn đã giao, chờ thu và duyệt Done' : S.fil === 'Bid' ? 'Đơn đang báo giá' : S.fil === 'Done' ? 'Đơn đã xong' : 'Đơn không thành'}</h2>${(() => { /* 30/11 anh Nix: tổng doanh thu dự kiến của nhóm đơn, ghi tr */ const t = ls.reduce((a, o) => a + (o.dt || 0), 0), v = t / 1e6; return t ? `<b class="tongtr">${v >= 10 ? Math.round(v) : soVN(Math.round(v * 10) / 10)}tr</b>` : ''; })()}</div>
-  ${ls.length ? `<div class="olist">${ls.map(card).join('')}</div>` : '<div class="empty">Không có đơn nào.</div>'}`;
+  <div class="row"><h2>${TEN_LOC[S.fil] ? TEN_LOC[S.fil] + ` <button class="xloc" data-fil="Run" aria-label="Bỏ lọc">✕</button>` : S.fil === 'Run' ? 'Đơn đang chạy' : S.fil === 'Giao hàng' ? 'Đơn đã giao, chờ thu và duyệt Done' : S.fil === 'Bid' ? 'Đơn đang báo giá' : S.fil === 'Done' ? 'Đơn đã xong' : 'Đơn không thành'}</h2>${(() => { /* 30/11 anh Nix: tổng doanh thu dự kiến của nhóm đơn, ghi tr */ const t = ls.reduce((a, o) => a + (o.dt || 0), 0), v = t / 1e6; return t ? `<b class="tongtr">${v >= 10 ? Math.round(v) : soVN(Math.round(v * 10) / 10)}tr</b>` : ''; })()}</div>
+  ${ls.length ? `<div class="olist">${ls.map((o) => card(o, lyDoLoc(o, S.fil))).join('')}</div>` : `<div class="empty">${TEN_LOC[S.fil] ? 'Không có đơn nào. Tốt quá anh ơi.' : 'Không có đơn nào.'}</div>`}`;
 }
 
 /* 01/12 17:33 anh Nix: gom Tiến độ và Lịch giao vào 1 tab; tiến độ ghi đơn giản: mỗi đơn 1 dòng, đang ở bước nào, chờ ai */
@@ -938,9 +941,9 @@ function vCT(o, B, r, t) {
 const GD = ['Bid', 'Run', 'Giao hàng', 'Done'];
 const QT = {};
 const gdBuoc = (s) => { const t = nd(s.ten); return /giao hang/.test(t) ? 'Giao hàng' : /thu tien|nghiem thu|du ho so|done|hoan tat/.test(t) ? 'Done' : 'Run'; };
-function qtD(o) {
+function qtD(o, Lngoai) {
   const h = o.hoSo || {};
-  const L = HS.ma === o.ma && HS.d ? locHoSo(HS.d.files) : null;
+  const L = Lngoai !== undefined ? Lngoai : HS.ma === o.ma && HS.d ? locHoSo(HS.d.files) : null;
   const DK = dtkpGhiChu(o), BGN = bgNote(o), HD = canHD(o), thuDu = o.dt > 0 ? !(o.phaiThu > 0) && o.daThu > 0 : false;
   const f = (k, sheet) => sheet ? true : L && L.some((x) => x.k === k) ? true : k === 'dtkp' && DK ? true : k === 'bg' && BGN ? true : L ? false : null;
   const D = {
@@ -1170,7 +1173,6 @@ function render() {
     return;
   }
   const d = S.data, run = d.orders.filter((o) => o.tt === 'Run'), me = meRe();
-  const late = run.filter((o) => o.tre).length, mine = run.filter((o) => o.cur && me.test(o.cur.ai)).length;
   const V = { tq: vTongQuan, td: vLich, lg: vLich, tc: vThuChi, kh: vKhSup }[S.view] || vTongQuan;
   const tabs = [['tq', 'Tổng quan'], ['td', 'Tiến độ'], ['tc', 'Thu chi'], ['kh', 'KH/Sup']];
   const o = S.open && d.orders.find((x) => x.ma === S.open);
@@ -1179,7 +1181,7 @@ function render() {
   if (o && cuMa !== o.ma && !cu) S.listY = cuY;
   app.innerHTML = `<header><div class="hr"><div><div class="brand">LỘC ẤN</div><div class="sub">Chào ${esc(d.nguoi)} · số liệu lúc ${esc(d.docLuc || '')}</div></div><div class="hbtns"><button class="ib" data-tb aria-label="Thông báo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9"/><path d="M10.2 20.5a2 2 0 0 0 3.6 0"/></svg><i class="dot" ${tbDaBat() || tbChuaXem() ? 'hidden' : ''}></i><b class="bdg" ${tbChuaXem() ? '' : 'hidden'}>${tbChuaXem() > 9 ? '9+' : tbChuaXem()}</b></button><button class="ib ${S.busy ? 'spin' : ''}" data-reload aria-label="Làm mới số liệu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div></div>
   <button class="sbtn" data-search><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="sbt">Tìm đơn hàng, khách, sản phẩm…</span></button>
-  ${S.view === 'tq' ? `<div class="stats"><button class="st" data-fil="Run"><b>${run.length}</b><span>đang chạy</span></button><button class="st ${late ? 'hot' : ''}" data-fil="Run"><b>${late}</b><span>bước trễ</span></button><button class="st" data-view="td"><b>${mine}</b><span>chờ ${esc(d.nguoi)}</span></button></div>` : ''}</header>
+  ${S.view === 'tq' ? vStats() : ''}</header>
   <main>${S.err ? `<div class="err" style="margin-bottom:10px">${esc(S.err)}</div>` : ''}${V()}${noelCanh()}</main>
   <nav class="tabs" aria-label="Mục">${tabs.map((t) => `<button class="tab" data-view="${t[0]}" ${S.view === t[0] ? 'aria-current="page"' : ''}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svgTab[t[0]]}</svg>${t[1]}</button>`).join('')}</nav>
   ${o ? `<div class="sbbar"></div><div class="sheet" role="dialog" aria-label="${esc(o.ma)}" data-ma="${esc(o.ma)}">${vChiTiet(o)}</div>` : ''}`;
@@ -1371,8 +1373,69 @@ document.addEventListener('click', (e) => {
   const l = e.target.closest('[data-ksloc]'); if (l) { KS.loc = l.dataset.ksloc; document.querySelectorAll('[data-ksloc]').forEach((b) => b.setAttribute('aria-pressed', b === l)); ksLoc(); return; }
   const h = e.target.closest('[data-ksmo]'); if (h) { const id = h.dataset.ksmo; KS.mo.has(id) ? KS.mo.delete(id) : KS.mo.add(id); const y = window.scrollY; render(); ksLoc(); window.scrollTo(0, y); }
 });
+/* ---------- 01/12 22:39 anh Nix: thanh chỉ số đầu trang ----------
+   Trễ giao hàng: đơn chưa giao xong mà đã quá hạn giao (hạn giao của đơn hoặc hạn bước Giao hàng đã hẹn khách).
+   Trễ thanh toán: quá hạn thu tiền khách, hoặc quá hạn bước Thu/chi mà còn phải trả nhà cung cấp.
+   Thiếu hồ sơ: đơn đã xong bước sau nhưng chứng từ của bước trước còn thiếu (theo file trong thư mục đơn).
+   Chờ Nix / Trung / Tâm: đơn đang chờ người đó làm bước hiện tại. */
+const DOC_BUOC = { bg: 1, hd: 1, dtkp: 2, lsx: 3, fsx: 4, anh: 8 }; /* không tính File khách gửi: nhiều đơn khách không gửi file */
+const DOC_TEN = { bg: 'Báo giá', kh: 'File khách gửi', hd: 'Chứng từ chốt', dtkp: 'DTKP', lsx: 'Lệnh SX', fsx: 'File SX', anh: 'Ảnh SP' };
+const hsCache = (ma) => { try { return JSON.parse(store.get(hsKey(ma)) || 'null'); } catch (e) { return null; } };
+function treGiao(o) {
+  if (o.tt !== 'Run' || o.giaoXong) return '';
+  const t = S.data.today, s8 = (o.steps || []).find((s) => s.so === 8);
+  if (s8 && s8.tt === 'Xong') return '';
+  const han = [o.han, s8 && s8.hx].filter(Boolean).sort()[0];
+  return han && han < t ? 'Quá hạn giao ' + dm(han) : '';
+}
+function treTT(o) {
+  if (o.tt === 'Failed' || o.tt === 'Bid') return '';
+  const t = S.data.today, ly = [], s9 = (o.steps || []).find((s) => s.so === 9);
+  if (o.phaiThu > 0 && (o.thuTre || (o.hanThu && o.hanThu < t))) ly.push('Quá hạn thu ' + vnd(o.phaiThu) + (o.hanThu ? ' (hạn ' + dm(o.hanThu) + ')' : ''));
+  if (o.conChi > 0 && s9 && s9.tt !== 'Xong' && s9.hx && s9.hx < t) ly.push('Còn trả NCC ' + vnd(o.conChi) + ' (hạn ' + dm(s9.hx) + ')');
+  return ly.join(' · ');
+}
+function thieuHS(o) {
+  if (!/^(Run|Giao hàng|Done)$/.test(o.tt)) return '';
+  const c = hsCache(o.ma), { D } = qtD(o, c ? locHoSo(c.files || []) : null);
+  const xongMax = Math.max(0, ...(o.steps || []).filter((s) => s.tt === 'Xong').map((s) => s.so)), qua = o.tt === 'Done' ? 99 : xongMax;
+  const thieu = [];
+  Object.keys(D).forEach((g) => D[g].forEach((r) => { if (!r || !r[2] || !r[3] || r[1] !== false) return; const sk = DOC_BUOC[r[3]]; if (sk && qua > sk) thieu.push(DOC_TEN[r[3]] || r[0]); }));
+  return thieu.length ? 'Thiếu ' + thieu.join(', ') : '';
+}
+const CHO_NG = [['nix', 'Nix', /nix/i], ['trung', 'Trung', /trung/i], ['tam', 'Tâm', /tâm/i]];
+const choCua = (o, re) => /^(Run|Giao hàng)$/.test(o.tt) && o.cur && re.test(o.cur.ai || '');
+function locDac(fil) {
+  const os = S.data.orders;
+  if (fil === 'x:giao') return os.filter(treGiao);
+  if (fil === 'x:tt') return os.filter(treTT);
+  if (fil === 'x:hs') return os.filter(thieuHS);
+  const p = CHO_NG.find((x) => fil === 'cho:' + x[0]); return p ? os.filter((o) => choCua(o, p[2])) : null;
+}
+const TEN_LOC = { 'x:giao': 'Đơn trễ giao hàng', 'x:tt': 'Đơn trễ thanh toán', 'x:hs': 'Đơn thiếu hồ sơ', 'cho:nix': 'Đơn chờ Nix', 'cho:trung': 'Đơn chờ Trung', 'cho:tam': 'Đơn chờ Tâm' };
+function lyDoLoc(o, fil) { return fil === 'x:giao' ? treGiao(o) : fil === 'x:tt' ? treTT(o) : fil === 'x:hs' ? thieuHS(o) : ''; }
+function vStats() {
+  const os = S.data.orders, g = os.filter(treGiao).length, tt = os.filter(treTT).length, hs = os.filter(thieuHS).length;
+  const st = (fil, n, nhan) => `<button class="st ${n ? 'hot' : ''}" data-fil="${fil}" aria-pressed="${S.fil === fil}"><b>${n}</b><span>${nhan}</span></button>`;
+  return `<div class="stats st4">${st('x:giao', g, 'trễ giao hàng')}${st('x:tt', tt, 'trễ thanh toán')}${st('x:hs', hs, 'thiếu hồ sơ')}<div class="st stcho" role="group" aria-label="Đơn đang chờ"><span>chờ</span>${CHO_NG.map((x) => `<button data-fil="cho:${x[0]}" aria-pressed="${S.fil === 'cho:' + x[0]}"><b>${os.filter((o) => choCua(o, x[2])).length}</b>${x[1]}</button>`).join('')}</div></div>`;
+}
+function veStats() { const el = document.querySelector('header .stats'); if (el && S.data) el.outerHTML = vStats(); if (S.fil === 'x:hs' && !S.open && S.view === 'tq') { const y = window.scrollY; render(); window.scrollTo(0, y); } }
+/* Tải ngầm danh sách file của các đơn đang chạy (mỗi đơn 1 lần mỗi 30 phút) để đếm thiếu hồ sơ */
+const HS_NEN = { chay: false };
+async function hsNen() {
+  if (HS_NEN.chay || !S.data) return; HS_NEN.chay = true;
+  try {
+    const moc = +store.get('la-hsnen') || 0; if (Date.now() - moc < 30 * 60e3) return;
+    const ds = S.data.orders.filter((o) => /^(Run|Giao hàng|Done)$/.test(o.tt));
+    for (const o of ds) {
+      try { const d = await api({ action: 'ds', ma: o.ma }); store.set(hsKey(o.ma), JSON.stringify(d)); veStats(); } catch (e) {}
+      await new Promise((r) => setTimeout(r, 400));
+    }
+    store.set('la-hsnen', String(Date.now()));
+  } finally { HS_NEN.chay = false; }
+}
 noelBat();
-const APP_VER = '2026-12-01.20'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.21'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -2397,7 +2460,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#pov
 function loadAv() { api({ action: 'av' }).then((av) => { if (S.data && av && Object.keys(av).length) { S.data.av = Object.assign({}, S.data.av || {}, av); S.avOd = av; render(); } }).catch(() => {}); }
 function load(code, force) {
   S.busy = true; S.err = ''; render();
-  const ok = (data) => { boBuocTronGoi(data); S.busy = false; if (force) toast('Đã cập nhật số liệu lúc ' + (data.docLuc || '').slice(0, 5)); if (S.avOd) data.av = Object.assign({}, data.av || {}, S.avOd); const first = !S.data; S.data = data; apBG(data); apDTKP(data); S.code = code; store.set('la-code', code); render(); if (S.moSau) { const g = typeof S.moSau === 'string' ? { ma: S.moSau } : S.moSau; if (data.orders.some((o) => o.ma === g.ma)) { S.moSau = null; denDich(g); } else if (force) { S.moSau = null; toast('Chưa thấy đơn ' + g.ma + ' trong sổ'); } } if (first && !window.__MOCK) loadAv(); daTai(first); };
+  const ok = (data) => { boBuocTronGoi(data); S.busy = false; if (force) toast('Đã cập nhật số liệu lúc ' + (data.docLuc || '').slice(0, 5)); if (S.avOd) data.av = Object.assign({}, data.av || {}, S.avOd); const first = !S.data; S.data = data; apBG(data); apDTKP(data); S.code = code; store.set('la-code', code); render(); setTimeout(hsNen, 2500); if (S.moSau) { const g = typeof S.moSau === 'string' ? { ma: S.moSau } : S.moSau; if (data.orders.some((o) => o.ma === g.ma)) { S.moSau = null; denDich(g); } else if (force) { S.moSau = null; toast('Chưa thấy đơn ' + g.ma + ' trong sổ'); } } if (first && !window.__MOCK) loadAv(); daTai(first); };
   const fail = (e) => { S.busy = false; const m = (e && e.message) || String(e); if (/mã đăng nhập/i.test(m)) { S.data = null; store.set('la-code', null); } S.err = m; render(); };
   if (window.google && google.script && google.script.run) google.script.run.withSuccessHandler(ok).withFailureHandler(fail).layDuLieu(code);
   else if (!window.__MOCK) fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ code, force: !!force }) })
