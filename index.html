@@ -290,7 +290,7 @@ html.noel header::after,html.noel .sh.shd::after{content:'';position:absolute;le
 html.noel header{box-shadow:inset 0 -2px 0 #fff}
 .thw{position:relative;display:inline-flex;flex:none}.thw .nhat{position:absolute;width:32px;height:25px;left:-11px;top:-13px;transform:rotate(-20deg);filter:drop-shadow(0 1.5px 0 rgba(0,0,0,.2));pointer-events:none}
 html.noel .ntb::before{content:'';position:absolute;width:30px;height:23px;left:-8px;top:-14px;transform:rotate(-18deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 46'%3E%3Cpath d='M6 34C8 18 20 5 36 5c11 0 18 8 19 17l-6 3c-2-8-6-11-10-10-8 2-11 12-10 19Z' fill='%23C0392B'/%3E%3Ccircle cx='53' cy='25' r='6' fill='%23fff'/%3E%3Crect x='2' y='31' width='34' height='11' rx='5.5' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 1.5px 0 rgba(0,0,0,.25));pointer-events:none}
-.tdg{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--nga);background:none;padding:10px 0;font:inherit;color:inherit;cursor:pointer}.tdg:first-of-type{border-top:0}.tdgl{display:flex;flex-direction:column;min-width:0}.tdgl b{font-size:15px}.tdgl small{color:var(--nhat);font-size:13px}.tdg .tag{flex:none}.ncanh{margin:26px auto 8px;max-width:460px;text-align:center}.ncanh svg{display:block;width:100%;height:auto}.ncanh .ngc{filter:drop-shadow(0 2px 0 rgba(46,42,38,.16))}
+.tdg{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--nga);background:none;padding:10px 0;font:inherit;color:inherit;cursor:pointer}.tdgw{border-top:1px solid var(--nga);padding-bottom:12px}.tdgw:first-of-type{border-top:0}.tdgw .tdg{border-top:0}.mtnho{margin-top:2px}.tdgl{display:flex;flex-direction:column;min-width:0}.tdgl b{font-size:15px}.tdgl small{color:var(--nhat);font-size:13px}.tdg .tag{flex:none}.ncanh{margin:26px auto 8px;max-width:460px;text-align:center}.ncanh svg{display:block;width:100%;height:auto}.ncanh .ngc{filter:drop-shadow(0 2px 0 rgba(46,42,38,.16))}
 .ncanh p{margin:10px 0 4px;font-family:Spectral,Georgia,serif;font-size:17px;color:var(--son)}
 .ntuyet{border:0;background:none;color:var(--nhat);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:8px 12px;cursor:pointer}
 .kseg{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;align-items:center;margin-bottom:10px}@media (max-width:560px){.kseg{grid-template-columns:1fr 1fr}.kseg input{grid-column:1/-1}}.ksr{max-width:56%}.kseg button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--nga);background:#fff;color:var(--muc);font:inherit;font-size:14px;font-weight:700;cursor:pointer}.kseg button[aria-selected=true]{background:var(--son);border-color:var(--son);color:var(--kem)}
@@ -396,8 +396,8 @@ function vTongQuan() {
 function vTienDoGon() {
   const L = dangLam().filter((o) => o.tt === 'Run' || o.tt === 'Giao hàng').sort((a, b) => (b.tre ? 1 : 0) - (a.tre ? 1 : 0) || (a.han || '9') .localeCompare(b.han || '9'));
   const dong = (o) => { const [dl, dc] = due(o), vt = o.cur ? (o.steps || []).findIndex((x) => x.so === o.cur.so) + 1 || o.cur.so : 0;
-    return `<button class="tdg" data-open="${esc(o.ma)}"><span class="tdgl"><b>${esc(o.ma)}</b><small>${o.cur ? `${vt}/${o.soBuoc} · ${esc(o.cur.ten)}${o.tt === 'Run' && o.cur.ai ? ' · chờ ' + esc(o.cur.ai) : ''}` : 'Đã xong các bước'}</small></span><span class="tag ${dc}">${esc(dl)}</span></button>`; };
-  return `<div class="card"><h2 style="font-size:17px;margin-bottom:6px">Tiến độ từng đơn</h2>${L.length ? L.map(dong).join('') : '<div class="mut">Chưa có đơn nào đang làm.</div>'}</div>`;
+    return `<div class="tdgw"><button class="tdg" data-open="${esc(o.ma)}"><span class="tdgl"><b>${esc(o.ma)}</b><small>${o.cur ? `${vt}/${o.soBuoc} · ${esc(o.cur.ten)}${o.tt === 'Run' && o.cur.ai ? ' · chờ ' + esc(o.cur.ai) : ''}` : 'Đã xong các bước'}</small></span><span class="tag ${dc}">${esc(dl)}</span></button>${(o.steps || []).length ? `<div class="metro mtnho" data-tlma="${esc(o.ma)}">${metroCua(o, 0)}</div>` : ''}</div>`; };
+  return `<div class="card"><h2 style="font-size:17px;margin-bottom:6px">Tiến độ từng đơn</h2><div class="mut" style="margin:-2px 0 4px">Bấm vào 1 bước để mở đơn đúng bước đó.</div>${L.length ? L.map(dong).join('') : '<div class="mut">Chưa có đơn nào đang làm.</div>'}</div>`;
 }
 
 function vLich() {
@@ -1091,10 +1091,14 @@ document.addEventListener('click', async (e) => {
     paintTL();
   } catch (x) { alert('Chưa ghi được: ' + x.message); paintTL(); }
 });
+/* Sơ đồ các bước (dùng ở chi tiết đơn và ở Tiến độ từng đơn) */
+function metroCua(o, sel) {
+  return o.steps.map((s, i) => { const cls = s.tt === 'Xong' ? 'x' : s.tt === 'Trễ' ? 't' : o.cur && o.cur.so === s.so ? 'c' : ''; const nx = o.steps[i + 1]; return `<div class="mt ${cls} ${sel === s.so ? 'sel' : ''}" role="button" tabindex="0" data-buoc="${s.so}" style="--ln:${s.tt === 'Xong' && nx ? '#2F7A4B' : '#E6DCCD'}"><i>${s.tt === 'Xong' ? '✓' : s.so}</i><span>${SHORT[s.so - 1] || esc(s.ten)}</span><small>${s.tt === 'Xong' ? dm(s.xong) || '✓' : s.hx ? dm(s.hx) : '–'}</small></div>`; }).join('');
+}
 function vTL(o) {
   if (!o.steps.length) return '';
   const sel = BP.ma === o.ma ? BP.so : 0;
-  const metro = o.steps.map((s, i) => { const cls = s.tt === 'Xong' ? 'x' : s.tt === 'Trễ' ? 't' : o.cur && o.cur.so === s.so ? 'c' : ''; const nx = o.steps[i + 1]; return `<div class="mt ${cls} ${sel === s.so ? 'sel' : ''}" role="button" tabindex="0" data-buoc="${s.so}" style="--ln:${s.tt === 'Xong' && nx ? '#2F7A4B' : '#E6DCCD'}"><i>${s.tt === 'Xong' ? '✓' : s.so}</i><span>${SHORT[s.so - 1] || esc(s.ten)}</span><small>${s.tt === 'Xong' ? dm(s.xong) || '✓' : s.hx ? dm(s.hx) : '–'}</small></div>`; }).join('');
+  const metro = metroCua(o, sel);
   const s = sel && o.steps.find((x) => x.so === sel);
   const tag = (t) => `<span class="tag ${t === 'Xong' ? 't-ok' : t === 'Trễ' ? 't-bad' : t === 'Đang làm' ? 't-run' : 't-idle'}">${esc(t)}</span>`;
   const thieuH = s && s.tt !== 'Xong' ? vThieu(o, s) : '';
@@ -1123,6 +1127,8 @@ function hoiDuFileSX(ma) {
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-buoc]');
+  const tlm = b && !S.open && b.closest('[data-tlma]');
+  if (tlm) { const ma = tlm.dataset.tlma; BP.ma = ma; BP.so = +b.dataset.buoc; S.listY = window.scrollY; S.open = ma; TQ_GON.delete(ma); render(); setTimeout(() => { const el = document.getElementById('tl'); if (el) cuonToi(el); }, 80); return; }
   if (b && S.open) { const so = +b.dataset.buoc; BP.so = BP.ma === S.open && BP.so === so ? 0 : so; BP.ma = S.open; paintTL(); return; }
   const x = e.target.closest('[data-bxn]');
   if (x && S.open && BP.ma === S.open && BP.so) {
@@ -1348,7 +1354,7 @@ document.addEventListener('click', (e) => {
   const h = e.target.closest('[data-ksmo]'); if (h) { const id = h.dataset.ksmo; KS.mo.has(id) ? KS.mo.delete(id) : KS.mo.add(id); const y = window.scrollY; render(); ksLoc(); window.scrollTo(0, y); }
 });
 noelBat();
-const APP_VER = '2026-12-01.17'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.18'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
