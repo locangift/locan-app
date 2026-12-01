@@ -265,6 +265,13 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--son)
 #toast{position:fixed;left:50%;top:calc(36px + env(safe-area-inset-top));transform:translate(-50%,-20px);opacity:0;pointer-events:none;background:var(--muc);color:var(--kem);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;z-index:120;white-space:nowrap}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
+
+/* 01/12 anh Nix: khung đầu gọn trên mọi máy: bỏ LỘC ẤN + lời chào; chuông, làm mới cùng hàng ô tìm đơn bên phải; 3 ô số liệu 1 dòng */
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center;padding:calc(30px + env(safe-area-inset-top)) 14px 10px}
+header .hr{display:contents}header .hr>div:first-child{display:none}
+header .hbtns{grid-column:2;grid-row:1}header .sbtn{grid-column:1;grid-row:1;margin:0;max-width:none;padding:10px 12px}
+header .stats{grid-column:1/-1;margin:8px 0 0;max-width:none}
+header .st{flex-direction:row;align-items:baseline;gap:6px;padding:6px 10px}header .st b{font-size:19px}header .st span{font-size:12.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header .sbt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}header .ib{width:42px;height:42px}
 /* 01/12 anh Nix: điện thoại giữ 1 cột dọc; máy tính mở rộng theo chiều ngang */
 .ctd{display:flex;flex-direction:column}.ccl,.ccr{display:contents}#ttdon{order:1}#tl{order:2}#qt{order:3}#tien{order:4}
 @media (min-width:1000px){
@@ -276,11 +283,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--son)
   .sh.shd{padding-left:max(24px,calc(50vw - 660px));padding-right:max(24px,calc(50vw - 660px))}
   .tabs{padding-left:max(10px,calc(50vw - 360px));padding-right:max(10px,calc(50vw - 360px))}
   /* 01/12 10:54 anh Nix: khung đầu gọn lại; bỏ chữ LỘC ẤN + lời chào; chuông, làm mới nằm cùng hàng ô tìm đơn, bên phải */
-  header{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:12px max(24px,calc(50vw - 660px)) 12px}
-  header .hr{display:contents}header .hr>div:first-child{display:none}
-  header .hbtns{grid-column:2;grid-row:1}header .sbtn{grid-column:1;grid-row:1;margin:0;max-width:none;padding:9px 14px}
-  header .stats{grid-column:1/-1;margin:10px 0 0;max-width:none}
-  header .st{flex-direction:row;align-items:baseline;gap:8px;padding:6px 12px}header .st b{font-size:20px}
+  header{padding:12px max(24px,calc(50vw - 660px)) 12px}
 }
 </style>
 </head>
@@ -1001,8 +1004,8 @@ function render() {
   const cu = document.querySelector('.sheet'), cuMa = cu && cu.dataset.ma, cuY = window.scrollY;
   if (o && cuMa !== o.ma && !cu) S.listY = cuY;
   app.innerHTML = `<header><div class="hr"><div><div class="brand">LỘC ẤN</div><div class="sub">Chào ${esc(d.nguoi)} · số liệu lúc ${esc(d.docLuc || '')}</div></div><div class="hbtns"><button class="ib" data-tb aria-label="Thông báo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9"/><path d="M10.2 20.5a2 2 0 0 0 3.6 0"/></svg><i class="dot" ${tbDaBat() || tbChuaXem() ? 'hidden' : ''}></i><b class="bdg" ${tbChuaXem() ? '' : 'hidden'}>${tbChuaXem() > 9 ? '9+' : tbChuaXem()}</b></button><button class="ib ${S.busy ? 'spin' : ''}" data-reload aria-label="Làm mới số liệu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div></div>
-  <button class="sbtn" data-search><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Tìm đơn hàng, khách, sản phẩm…</button>
-  ${S.view === 'tq' ? `<div class="stats"><button class="st" data-fil="Run"><b>${run.length}</b><span>đơn đang chạy</span></button><button class="st ${late ? 'hot' : ''}" data-fil="Run"><b>${late}</b><span>đơn có bước trễ</span></button><button class="st" data-view="td"><b>${mine}</b><span>đơn chờ ${esc(d.nguoi)}</span></button></div>` : ''}</header>
+  <button class="sbtn" data-search><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="sbt">Tìm đơn hàng, khách, sản phẩm…</span></button>
+  ${S.view === 'tq' ? `<div class="stats"><button class="st" data-fil="Run"><b>${run.length}</b><span>đang chạy</span></button><button class="st ${late ? 'hot' : ''}" data-fil="Run"><b>${late}</b><span>bước trễ</span></button><button class="st" data-view="td"><b>${mine}</b><span>chờ ${esc(d.nguoi)}</span></button></div>` : ''}</header>
   <main>${S.err ? `<div class="err" style="margin-bottom:10px">${esc(S.err)}</div>` : ''}${V()}</main>
   <nav class="tabs" aria-label="Mục">${tabs.map((t) => `<button class="tab" data-view="${t[0]}" ${S.view === t[0] ? 'aria-current="page"' : ''}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svgTab[t[0]]}</svg>${t[1]}</button>`).join('')}</nav>
   ${o ? `<div class="sbbar"></div><div class="sheet" role="dialog" aria-label="${esc(o.ma)}" data-ma="${esc(o.ma)}">${vChiTiet(o)}</div>` : ''}`;
@@ -1015,7 +1018,7 @@ function render() {
   document.querySelectorAll('[data-reload]').forEach((b) => b.classList.toggle('spin', !!S.busy));
 }
 
-const APP_VER = '2026-12-01.5'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.6'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
