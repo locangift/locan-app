@@ -313,7 +313,7 @@ nav.tabs .tab{white-space:nowrap}.stats.st4{grid-template-columns:repeat(5,minma
 @media (max-width:999px){.stats.st4{grid-template-columns:repeat(4,minmax(0,1fr))}.stats.st4 .stcho{grid-column:1/-1;justify-content:flex-start}.stats.st4 .st:not(.stcho){flex-direction:column;align-items:flex-start;gap:0}.stats.st4 .st:not(.stcho) span{white-space:normal}}
 .xloc{border:0;background:var(--nga);border-radius:999px;width:26px;height:26px;font-size:13px;color:var(--muc);cursor:pointer;vertical-align:middle;margin-left:6px}.ord .om small.lydo{display:block;color:var(--bad);font-size:12.5px;margin-top:2px;white-space:normal;overflow:visible;text-overflow:clip}
 .odt{flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:64px;text-align:right}.odt b{font-family:Spectral,Georgia,serif;font-size:22px;color:var(--son);line-height:1.1;font-variant-numeric:tabular-nums}.odt small{font-size:11.5px;color:var(--nhat)}/* 01/12 23:05-23:07 anh Nix: nút ghi chú nổi hình tròn, hình cây viết, nền màu mờ */.ntb{width:64px;height:64px;min-height:0;padding:0;border-radius:50%;justify-content:center;background:rgba(142,42,30,.42);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid rgba(142,42,30,.35);opacity:1;box-shadow:none}.ntb svg{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}.ntb.keo{background:rgba(142,42,30,.8)}.ntb.ntb-ngt{background:rgba(255,255,255,.72);border:1.5px solid rgba(160,185,205,.8);overflow:visible}.ntb.ntb-ngt.keo{background:rgba(255,255,255,.9)}.ntb.ntb-ngt svg.ngt{filter:none;position:absolute;inset:-1.5px}
-.ntb.ntb-ngt::before{content:'';position:absolute;width:36px;height:24px;left:13px;top:-19px;transform:rotate(-8deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 24'%3E%3Crect x='8' y='1' width='20' height='17' rx='2' fill='%232E2A26'/%3E%3Crect x='8' y='12' width='20' height='4' fill='%23B3261E'/%3E%3Crect x='1' y='17' width='34' height='5' rx='2.5' fill='%232E2A26'/%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}.odt .cghi{margin-top:6px;display:inline-flex;align-items:center;gap:4px;min-width:40px;height:32px;padding:0 10px;border-radius:999px;background:var(--kem);border:1px solid var(--nga);color:var(--son);justify-content:center}.odt .cghi i{font-style:normal;font-size:12.5px;font-weight:700}</style>
+.ntb.ntb-ngt::before{content:'';position:absolute;width:36px;height:24px;left:13px;top:-19px;transform:rotate(-8deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 24'%3E%3Crect x='8' y='1' width='20' height='17' rx='2' fill='%232E2A26'/%3E%3Crect x='8' y='12' width='20' height='4' fill='%23B3261E'/%3E%3Crect x='1' y='17' width='34' height='5' rx='2.5' fill='%232E2A26'/%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}.odt .cghi{margin-top:6px;display:inline-flex;align-items:center;gap:4px;min-width:40px;height:32px;padding:0 10px;border-radius:999px;background:var(--kem);border:1px solid var(--nga);color:var(--son);justify-content:center}.odt .cghi i{font-style:normal;font-size:12.5px;font-weight:700}.ctrang{padding:14px 16px}.ctrang .tqct{border:0;margin:0;padding:0}</style>
 </head>
 <body>
 <div id="app"><div class="load">Đang mở…</div></div>
@@ -519,7 +519,9 @@ function rutGon(o) {
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-tqgon]'); if (!b || !S.open) return; TQ_GON.has(S.open) ? TQ_GON.delete(S.open) : TQ_GON.add(S.open); const el = document.getElementById('ttdon'), o = S.data.orders.find((x) => x.ma === S.open); if (el && o) el.innerHTML = vTT(o); });
 document.addEventListener('click', (e) => { const c = e.target.closest('[data-cuon]'); if (c) { const id = c.dataset.cuon; requestAnimationFrame(() => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < 0) cuonToi(el); }); } }, true);
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-tqct]'); if (!b || !S.open) return; if (TQ_MO.has(S.open)) TQ_MO.delete(S.open); else TQ_MO.add(S.open); const el = document.getElementById('ttdon'), o = S.data.orders.find((x) => x.ma === S.open); if (el && o) el.innerHTML = vTT(o); });
+/* 01/12 23:25 anh Nix: bấm Chi tiết ở Tổng quan đơn hàng mở thành trang riêng, không lẫn với tiến độ bên dưới */
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-tqct]'); if (!b || !S.open) return; moP('ct'); });
+function vCtTrang() { const o = S.open && S.data.orders.find((x) => x.ma === S.open); $('#pov-t').textContent = o ? 'Chi tiết · ' + o.ma : 'Chi tiết đơn hàng'; $('#pres').innerHTML = o ? `<div class="card ctrang">${vTT(o, true)}</div>` : '<div class="mut">Không còn đơn này.</div>'; $('#pres').scrollTop = 0; }
 /* DTKP gõ bằng chữ (anh Nix 27/11 21:14): ghi chú nhanh của đơn ở bước DTKP, hoặc mở đầu "Dự trù kinh phí"/"DTKP",
    app tự tách từng khoản, đọc số tiền (500k, 1tr2, 1,5tr, 1.200.000đ, "24 ram x 511.000", "… = 12.264.000"), cộng tổng và trình bày gọn.
    Số lượng/kích thước (140 tờ, 79 x 109, 33 x 46cm, 4m2m, C150) không bị tính là tiền. */
@@ -898,7 +900,7 @@ const conThu = (o, tc) => o.phaiThu > 0 ? o.phaiThu : o.daThu > 0 ? 0 : Math.max
 const TQ_MO = new Set(); /* đơn đang mở phần Chi tiết của Tổng quan */
 const TQ_GON = new Set(); /* 27/11 22:31 anh Nix: Tổng quan đơn hàng luôn mở sẵn mỗi lần vào đơn; Thu gọn chỉ áp dụng lúc đang xem đơn đó */
 try { store.set('la-tq-gon', null); } catch (e) {}
-function vTT(o) {
+function vTT(o, chiCt) {
   const bgAll = S.data.bg || {}, B = bgAll[o.ma] || bgAll[Object.keys(bgAll).find((k) => k.toLowerCase() === String(o.ma).toLowerCase())];
   const r = rutGon(o); r.tt = String(r.tt || '').replace(/^Tt\b/, 'Thanh toán');
   const gon = (n) => trGon(n);
@@ -926,7 +928,8 @@ function vTT(o) {
   const mo = TQ_MO.has(o.ma), tqGon = TQ_GON.has(o.ma);
   const dau = `<div class="tqh"><span class="hlab">Tổng quan đơn hàng${coBG ? (B.tuGhi ? '<span>báo giá từ ghi chú</span>' : '') : '<span>chưa có báo giá</span>'}</span><span class="tqr">${tong}<button class="tqg" data-tqgon aria-expanded="${!tqGon}">${tqGon ? 'Mở ▾' : 'Thu gọn ▴'}</button></span></div>`;
   if (tqGon) return `${dau}<div class="tqf"><span>${cuoi}</span></div>`;
-  return `${dau}${hang}${lech}<div class="tqf"><span>${cuoi}</span><button class="tqb" data-tqct aria-expanded="${mo}">Chi tiết ${mo ? '▴' : '▾'}</button></div>${mo ? `<div class="tqct">${vCT(o, B, r, { co, truoc, vm, ks, vs, tc, chuaRo, coBG })}<button class="tqdg" data-tqct data-cuon="ttdon">Thu gọn chi tiết ▴</button></div>` : ''}`;
+  if (chiCt) return vCT(o, B, r, { co, truoc, vm, ks, vs, tc, chuaRo, coBG });
+  return `${dau}${hang}${lech}<div class="tqf"><span>${cuoi}</span><button class="tqb" data-tqct>Chi tiết ›</button></div>${false ? `<div class="tqct">${vCT(o, B, r, { co, truoc, vm, ks, vs, tc, chuaRo, coBG })}<button class="tqdg" data-tqct data-cuon="ttdon">Thu gọn chi tiết ▴</button></div>` : ''}`;
 }
 const NHAN_ANH = { mau: 'Mẫu duyệt', anh: 'Ảnh thực tế', bg: 'Báo giá', kh: 'Khách gửi', hd: 'Chứng từ chốt', gh: 'Phiếu giao', nt: 'Chứng từ thu', hdk: 'Hóa đơn', lsx: 'Lệnh SX', fsx: 'File SX', dtkp: 'DTKP' };
 /* Phần "Chi tiết" (16:15 anh Nix: soạn lại cho đẹp, xổ ra đầy đủ, kèm hình ảnh) */
@@ -1481,7 +1484,7 @@ async function hsNen() {
 }
 /* 01/12 23:03 anh Nix: bỏ tính năng quẹt để đi lại trang */
 noelBat();
-const APP_VER = '2026-12-01.37'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.38'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -1590,7 +1593,7 @@ function vMDS() {
 function moMDS(k) { MDS.k = k; let el = document.getElementById('mds'); if (!el) { el = document.createElement('div'); el.id = 'mds'; el.className = 'mds'; document.body.appendChild(el); } el.classList.add('giua'); /* 01/12 anh Nix: mọi khung nổi (danh sách file, Báo giá, DTKP) nằm giữa màn hình */ el.innerHTML = vMDS(); el.hidden = false; }
 function dongMDS() { MDS.k = ''; const el = document.getElementById('mds'); if (el) el.hidden = true; }
 document.addEventListener('click', (e) => { const el = document.getElementById('mds'); if (!el || el.hidden) return; if (e.target === el || e.target.closest('[data-mdsx]')) dongMDS(); });
-function paintHS() { const o = S.open && S.data && S.data.orders.find((x) => x.ma === S.open); if (o && TQ_MO.has(o.ma)) { const t = document.getElementById('ttdon'); if (t) t.innerHTML = vTT(o); } const q = document.getElementById('qt'); if (q && o) q.innerHTML = vQT(o); const m = document.getElementById('mds'); if (m && !m.hidden) { if (S.open && MDS.k) m.innerHTML = vMDS(); else dongMDS(); } }
+function paintHS() { const o = S.open && S.data && S.data.orders.find((x) => x.ma === S.open); if (o && POV.mode === 'ct' && !$('#pov').hidden) { const y = $('#pres').scrollTop; vCtTrang(); $('#pres').scrollTop = y; } const q = document.getElementById('qt'); if (q && o) q.innerHTML = vQT(o); const m = document.getElementById('mds'); if (m && !m.hidden) { if (S.open && MDS.k) m.innerHTML = vMDS(); else dongMDS(); } }
 const CHUNK = 327680 * 16; // 5 MB, bội số 320 KB theo yêu cầu OneDrive
 async function guiFile(ma, file, sub, tenMoi, k) {
   const u = { ma, k: k || '', ten: tenMoi || file.name, size: file.size, sent: 0, pct: 0, ac: new AbortController() }; HS.up.push(u); paintHS();
@@ -1905,9 +1908,9 @@ function donOpts() {
     return l.length ? `<optgroup label="${ten}">${l.map((o) => `<option value="${esc(o.ma)}" ${o.ma === HOP.ma ? 'selected' : ''}>${esc(o.ma)}</option>`).join('')}</optgroup>` : '';
   }).join('');
 }
-function moP(mode) { POV.mode = mode; $('#pov').hidden = false; paintHopBtn(); if (mode === 'hop') vHop(); else if (mode === 'note') vNote(); else vTB(); }
+function moP(mode) { POV.mode = mode; $('#pov').hidden = false; paintHopBtn(); if (mode === 'hop') vHop(); else if (mode === 'note') vNote(); else if (mode === 'ct') vCtTrang(); else vTB(); paintNoteBtn(); }
 document.addEventListener('click', (e) => { if (e.target.closest('[data-pback]')) dongP(); });
-function dongP() { if (POV.mode === 'tb') store.set('la-tb-xem', String(Date.now())); POV.mode = ''; $('#pov').hidden = true; paintHopBtn(); paintBell(); }
+function dongP() { if (POV.mode === 'tb') store.set('la-tb-xem', String(Date.now())); POV.mode = ''; $('#pov').hidden = true; paintHopBtn(); paintBell(); paintNoteBtn(); }
 const doanDonFile = (ten) => { const c = doanDon(ntext(ten)); return c.length && (c.length === 1 || c[0].sc - c[1].sc >= 2) ? c[0].o.ma : ''; };
 const hopMa = (x) => { const m = HOP.don[x.key]; return m && S.data.orders.some((o) => o.ma === m) ? m : ''; };
 function vHop() {
