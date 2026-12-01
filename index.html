@@ -325,8 +325,9 @@ nav.tabs .tab{white-space:nowrap}.stats.st4{grid-template-columns:repeat(5,minma
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* 01/12 23:11 anh Nix: số tiền dưới 1 triệu ghi k (900k, 750k) */
-const duoiTr = (n) => { const k = Math.round(Math.abs(n || 0) / 1000); return k < 1000 ? (n < 0 ? '−' : '') + k + 'k' : null; };
-const tr = (n) => !n ? '0' : duoiTr(n) || (Math.round((n || 0) / 1e5) / 10).toLocaleString('vi-VN') + ' tr';
+const duoiTr = (n) => { const a = Math.abs(n || 0); if (a > 0 && a < 1000) return (n < 0 ? '−' : '') + Math.round(a) + 'đ'; const k = Math.round(a / 1000); return k < 1000 ? (n < 0 ? '−' : '') + k + 'k' : null; };
+/* 02/12 00:57 anh Nix: số tiền ghi tắt thống nhất (35,1tr · 850k); chỉ báo giá, hợp đồng và từng khoản thu chi thực tế mới ghi đủ từng đồng (vnd) */
+const tr = (n) => !n ? '0' : duoiTr(n) || (n < 0 ? '−' : '') + (Math.round(Math.abs(n) / 1e5) / 10).toLocaleString('vi-VN') + 'tr';
 const vnd = (n) => Math.round(n || 0).toLocaleString('vi-VN') + 'đ';
 const dm = (iso) => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : '';
 const days = (a, b) => Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 864e5);
@@ -412,7 +413,7 @@ function mocDon(o) {
   return { dong: 'Thu tiền ' + (o.hanThu ? dm(o.hanThu) : '· chưa hẹn ngày') + (o.phaiThu > 0 ? ' · còn ' + trGon(o.phaiThu) : ''), tag: nhan(o.hanThu) || (o.thuTre ? ['Trễ thu', 't-bad'] : null) };
 }
 /* 01/12 23:23 anh Nix: ghi tắt 1 số lẻ: 35,1tr, 124,3tr; dưới 1 triệu ghi k */
-const trGon = (v) => { if (!v) return '0'; const k = duoiTr(v); if (k) return k; return soVN(Math.round(v / 1e5) / 10) + 'tr'; };
+const trGon = (v) => tr(v);
 /* 01/12 23:16 anh Nix: icon ghi chú dưới doanh thu trên thẻ đơn = ghi chú nhanh cho đúng đơn đó (không mở đơn) */
 document.addEventListener('click', (e) => { const g = e.target.closest && e.target.closest('[data-cardghi]'); if (!g) return; e.preventDefault(); e.stopPropagation(); moNote(g.dataset.cardghi, buocDangLam(g.dataset.cardghi)); }, true);
 document.addEventListener('keydown', (e) => { const g = e.target.closest && e.target.closest('[data-cardghi]'); if (!g || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); e.stopPropagation(); moNote(g.dataset.cardghi, buocDangLam(g.dataset.cardghi)); }, true);
@@ -631,17 +632,17 @@ function dtkpGhiChu(o) {
 function bgCua(o) { const a = (S.data && S.data.bg) || {}; return a[o.ma] || a[Object.keys(a).find((k) => k.toLowerCase() === String(o.ma).toLowerCase())]; }
 function vDTKP(o, K) {
   const B = bgCua(o), co = B && B.items ? B.items.filter((x) => x.cong && x.tt != null) : [], dtTruoc = co.reduce((a, x) => a + x.tt, 0);
-  const rows = K.items.map((x) => `<div class="dki"><div class="dkl"><b>${esc(x.ten)}</b>${x.mt ? `<small>${esc(x.mt)}</small>` : ''}${x.ncc ? `<em>${esc(x.ncc)}</em>` : ''}${x.tuGia ? `<i class="dkg">${esc(x.tuGia)}</i>` : x.giaNote ? `<i class="dkg w">${esc(x.giaNote)}</i>` : ''}</div><div class="dkr${x.v == null ? ' dkth' : ''}">${x.v == null ? 'chưa có giá' : vnd(x.v) + (x.dv ? `<small>/ ${esc(x.dv)}</small>` : '')}</div></div>`).join('');
+  const rows = K.items.map((x) => `<div class="dki"><div class="dkl"><b>${esc(x.ten)}</b>${x.mt ? `<small>${esc(x.mt)}</small>` : ''}${x.ncc ? `<em>${esc(x.ncc)}</em>` : ''}${x.tuGia ? `<i class="dkg">${esc(x.tuGia)}</i>` : x.giaNote ? `<i class="dkg w">${esc(x.giaNote)}</i>` : ''}</div><div class="dkr${x.v == null ? ' dkth' : ''}">${x.v == null ? 'chưa có giá' : (x.dv ? vnd(x.v) : tr(x.v)) + (x.dv ? `<small>/ ${esc(x.dv)}</small>` : '')}</div></div>`).join('');
   const r = (a, b, c) => `<div class="ctr${c ? ' ' + c : ''}"><span>${a}</span><b>${b}</b></div>`;
   const thieu = K.items.filter((x) => x.v == null).map((x) => x.ten);
-  let sum = r('Tổng dự trù' + (K.thieu ? '*' : ''), vnd(K.tong), 'tc');
-  if (K.ghi && Math.abs(K.ghi - K.tong) > 1000) sum += r('Tổng ghi trong ghi chú', vnd(K.ghi), 'wn');
+  let sum = r('Tổng dự trù' + (K.thieu ? '*' : ''), tr(K.tong), 'tc');
+  if (K.ghi && Math.abs(K.ghi - K.tong) > 1000) sum += r('Tổng ghi trong ghi chú', tr(K.ghi), 'wn');
   const dt = dtTruoc || o.dt;
-  if (dt > 0 && K.tong > 0) { const lai = dt - K.tong; sum += r(dtTruoc ? 'Doanh thu chưa VAT' : 'Doanh thu dự kiến (sổ)', vnd(dt)) + r('Lãi dự kiến' + (K.thieu ? '*' : '') + ` <i>${Math.round(lai / dt * 100)}%</i>`, vnd(lai), lai >= 0 ? 'ok' : 'no'); }
-  if (o.dtkpSo > 0 && Math.abs(o.dtkpSo - K.tong) > 1000) sum += r('Sổ thu chi ghi (bản cũ, không dùng)', vnd(o.dtkpSo), 'wn');
+  if (dt > 0 && K.tong > 0) { const lai = dt - K.tong; sum += r(dtTruoc ? 'Doanh thu chưa VAT' : 'Doanh thu dự kiến (sổ)', tr(dt)) + r('Lãi dự kiến' + (K.thieu ? '*' : '') + ` <i>${Math.round(lai / dt * 100)}%</i>`, tr(lai), lai >= 0 ? 'ok' : 'no'); }
+  if (o.dtkpSo > 0 && Math.abs(o.dtkpSo - K.tong) > 1000) sum += r('Sổ thu chi ghi (bản cũ, không dùng)', tr(o.dtkpSo), 'wn');
   if (thieu.length) sum += `<p class="dkn">* Chưa tính ${thieu.length} khoản chưa có giá: ${esc(thieu.join(', '))}.</p>`;
   const n = K.n;
-  return `<div class="dkh"><span>Dự trù kinh phí<small>${esc(n.ai || '')} · ${esc(n.t || '')} · từ ghi chú${K.soBan > 1 ? ` (bản mới nhất / ${K.soBan})` : ''}</small></span><b>${vnd(K.tong)}${K.thieu ? `<small>+ ${K.thieu} khoản chưa có giá</small>` : ''}</b></div><div class="dkls">${rows}</div><div class="dks">${sum}</div>`;
+  return `<div class="dkh"><span>Dự trù kinh phí<small>${esc(n.ai || '')} · ${esc(n.t || '')} · từ ghi chú${K.soBan > 1 ? ` (bản mới nhất / ${K.soBan})` : ''}</small></span><b>${tr(K.tong)}${K.thieu ? `<small>+ ${K.thieu} khoản chưa có giá</small>` : ''}</b></div><div class="dkls">${rows}</div><div class="dks">${sum}</div>`;
 }
 /* ---------- 01/12 11:24 anh Nix: Ghi chú từng mục tự thành số liệu và tự xong bước ----------
    Báo giá: ghi chú "Báo giá: 500k chưa VAT" (đủ giá) → app tự dựng khung báo giá (đơn giá = tổng ÷ số lượng, cộng VAT), mục Báo giá ✓.
@@ -848,7 +849,7 @@ function vTien(o) {
   if (mo('t')) {
     thuH = thu.length ? `<div class="tnl">${thu.map((x) => { const [vl, vc] = thuVat(x[4], o, HD), chua = !x[6]; return `<div class="tni${chua ? ' chua' : ''}"><div class="tnd">${esc(ddm(x[0]))}</div><div class="tnm"><b>${esc(thuVi(x[4], x[2]))}</b><span class="tnv ${vc}">${esc(vl)}</span>${chua ? '<span class="tnv w">chưa thu</span>' : ''}<small>${esc(x[4])}</small></div><div class="tna${x[5] < 0 ? ' am' : ''}">${vnd(x[5])}</div></div>`; }).join('')}</div>`
       : '<div class="mut tne">Chưa có lần thu nào trong sổ.</div>';
-    thuH += `<div class="tnf">Doanh thu dự kiến ${vnd(o.dt)} · còn phải thu <b>${vnd(conThu(o))}</b>${HD === false ? ' · đơn không xuất HĐ' : ''}</div>`;
+    thuH += `<div class="tnf">Doanh thu dự kiến ${tr(o.dt)} · còn phải thu <b>${tr(conThu(o))}</b>${HD === false ? ' · đơn không xuất HĐ' : ''}</div>`;
   }
   /* Đã chi */
   let chiH = '';
@@ -857,8 +858,8 @@ function vTien(o) {
     if (DK) DK.items.forEach((x) => { if (x.v != null) dk[hmDK(x)] += x.v; });
     chi.forEach((x) => { const i = hmSo(x[2]); if (x[6]) tt[i] += x[5]; else no[i] += x[5]; });
     const dkTong = DK ? DK.tong : o.dtkp || 0, ttTong = tt.reduce((a, b) => a + b, 0), noTong = no.reduce((a, b) => a + b, 0);
-    const cl = (a, b, co) => { if (!co) return '<td class="na">–</td>'; const d = b - a; return `<td class="${d > 0 ? 'vuot' : d < 0 ? 'duoi' : ''}">${d ? (d > 0 ? '+' : '−') + soVN(Math.abs(d)) : '0'}</td>`; };
-    let hang = HM.map((h, i) => (dk[i] || tt[i] || no[i]) ? `<tr><th>${h}</th><td>${DK && dk[i] ? soVN(dk[i]) : DK ? '0' : '–'}</td><td>${soVN(tt[i])}${no[i] ? `<small>+${soVN(no[i])} chưa trả</small>` : ''}</td>${cl(dk[i], tt[i], !!DK)}</tr>` : '').join('');
+    const cl = (a, b, co) => { if (!co) return '<td class="na">–</td>'; const d = b - a; return `<td class="${d > 0 ? 'vuot' : d < 0 ? 'duoi' : ''}">${d ? (d > 0 ? '+' : '−') + tr(Math.abs(d)) : '0'}</td>`; };
+    let hang = HM.map((h, i) => (dk[i] || tt[i] || no[i]) ? `<tr><th>${h}</th><td>${DK && dk[i] ? tr(dk[i]) : DK ? '0' : '–'}</td><td>${tr(tt[i])}${no[i] ? `<small>+${tr(no[i])} chưa trả</small>` : ''}</td>${cl(dk[i], tt[i], !!DK)}</tr>` : '').join('');
     /* 27/11 23:08 anh Nix: có DTKP thì mỗi hàng là 1 khoản của DTKP; khoản chi thực tế gắn vào khoản DTKP cùng hạng mục (nhiều khoản cùng hạng mục thì khớp theo chữ: nơi làm, tên khoản); chi không thuộc khoản nào thì thành hàng "Ngoài DTKP" */
     if (DK && DK.items.length) {
       const R = DK.items.map((x) => ({ ten: x.ten, ncc: x.ncc, dk: x.v, tt: 0, no: 0, hm: hmDK(x), tu: nd([x.ten, x.ncc, x.mt].join(' ')).split(/[^a-z0-9]+/).filter((w) => w.length >= 3) }));
@@ -869,15 +870,15 @@ function vTien(o) {
         const best = c.reduce((a, r) => { const sc = r.tu.filter((w) => txt.includes(w)).length; return sc > a.sc ? { r, sc } : a; }, { r: c[0], sc: -1 }).r;
         best[x[6] ? 'tt' : 'no'] += x[5];
       });
-      hang = R.map((r) => `<tr><th>${esc(r.ten)}${r.ncc ? `<small class="tnn">${esc(r.ncc)}</small>` : ''}</th><td>${r.dk == null ? '<small>chưa có giá</small>' : soVN(r.dk)}</td><td>${soVN(r.tt)}${r.no ? `<small>+${soVN(r.no)} chưa trả</small>` : ''}</td>${cl(r.dk || 0, r.tt, r.dk != null)}</tr>`).join('')
-        + HM.map((h, i) => ngoai[i].tt || ngoai[i].no ? `<tr class="ngoai"><th>${h}<small class="tnn">ngoài DTKP</small></th><td>0</td><td>${soVN(ngoai[i].tt)}${ngoai[i].no ? `<small>+${soVN(ngoai[i].no)} chưa trả</small>` : ''}</td>${cl(0, ngoai[i].tt, true)}</tr>` : '').join('');
+      hang = R.map((r) => `<tr><th>${esc(r.ten)}${r.ncc ? `<small class="tnn">${esc(r.ncc)}</small>` : ''}</th><td>${r.dk == null ? '<small>chưa có giá</small>' : tr(r.dk)}</td><td>${tr(r.tt)}${r.no ? `<small>+${tr(r.no)} chưa trả</small>` : ''}</td>${cl(r.dk || 0, r.tt, r.dk != null)}</tr>`).join('')
+        + HM.map((h, i) => ngoai[i].tt || ngoai[i].no ? `<tr class="ngoai"><th>${h}<small class="tnn">ngoài DTKP</small></th><td>0</td><td>${tr(ngoai[i].tt)}${ngoai[i].no ? `<small>+${tr(ngoai[i].no)} chưa trả</small>` : ''}</td>${cl(0, ngoai[i].tt, true)}</tr>` : '').join('');
     }
-    chiH = `<table class="tnt"><thead><tr><th>${DK ? 'Khoản DTKP' : 'Hạng mục'}</th><th>DTKP</th><th>Thực tế</th><th>Lệch</th></tr></thead><tbody>${hang || '<tr><td colspan="4" class="na">Chưa có khoản chi nào trong sổ.</td></tr>'}</tbody><tfoot><tr><th>Tổng</th><td>${dkTong ? soVN(dkTong) : '–'}</td><td>${soVN(ttTong)}</td>${cl(dkTong, ttTong, dkTong > 0)}</tr></tfoot></table>`;
+    chiH = `<table class="tnt"><thead><tr><th>${DK ? 'Khoản DTKP' : 'Hạng mục'}</th><th>DTKP</th><th>Thực tế</th><th>Lệch</th></tr></thead><tbody>${hang || '<tr><td colspan="4" class="na">Chưa có khoản chi nào trong sổ.</td></tr>'}</tbody><tfoot><tr><th>Tổng</th><td>${dkTong ? tr(dkTong) : '–'}</td><td>${tr(ttTong)}</td>${cl(dkTong, ttTong, dkTong > 0)}</tr></tfoot></table>`;
     const ghi = [];
     if (!DK && o.dtkp > 0) ghi.push('DTKP trong sổ chỉ có tổng, chưa chia hạng mục. Gõ DTKP từng khoản ở Ghi chú (bước DTKP) để app chia.');
-    if (DK && o.dtkpSo > 0 && Math.abs(o.dtkpSo - DK.tong) > 1000) ghi.push(`DTKP lấy theo ghi chú ${DK.n.t || ''} (sổ thu chi ghi ${vnd(o.dtkpSo)}, không dùng).`);
+    if (DK && o.dtkpSo > 0 && Math.abs(o.dtkpSo - DK.tong) > 1000) ghi.push(`DTKP lấy theo ghi chú ${DK.n.t || ''} (sổ thu chi ghi ${tr(o.dtkpSo)}, không dùng).`);
     if (DK && DK.thieu) ghi.push(`DTKP còn ${DK.thieu} khoản chưa có giá.`);
-    if (noTong) ghi.push(`Còn ${vnd(noTong)} đã ghi nhưng chưa trả NCC.`);
+    if (noTong) ghi.push(`Còn ${tr(noTong)} đã ghi nhưng chưa trả NCC.`);
     ghi.push('Chênh lệch = thực tế − DTKP: <span class="vuot">+ vượt dự trù</span>, <span class="duoi">− còn trong dự trù</span>.');
     chiH += `<div class="tnf">${ghi.map((g) => `<p>${g.startsWith('Chênh') ? g : esc(g)}</p>`).join('')}</div>`;
     /* 27/11 23:10 anh Nix: Đã chi chỉ giữ danh sách từng khoản chi, mới nhất ở trên */
@@ -886,9 +887,9 @@ function vTien(o) {
     chiH = chi.length ? `<div class="tnl">${chiX.map((x) => `<div class="tni${x[6] ? '' : ' chua'}"><div class="tnd">${esc(ddm(x[0]))}</div><div class="tnm"><b>${esc(HM[hmSo(x[2])])}${x[3] ? ' · ' + esc(x[3]) : ''}</b>${x[6] ? '' : '<span class="tnv w">chưa trả</span>'}<small>${esc(x[4])}</small></div><div class="tna">${vnd(x[5])}</div></div>`).join('')}</div>` : '<div class="mut tne">Chưa có khoản chi nào trong sổ.</div>';
     /* 27/11 23:13 anh Nix: dòng cuối ghi số tiền còn phải chi so với DTKP */
     { const daTra = chi.filter((x) => x[6]).reduce((a, x) => a + x[5], 0), dkt = o.dtkp || 0, con = dkt - daTra;
-      chiH += dkt > 0 ? `<div class="tncon ${con < 0 ? 'vuot' : ''}"><span>${con >= 0 ? 'Còn phải chi theo DTKP' : 'Đã chi vượt DTKP'}<small>DTKP ${vnd(dkt)} − đã chi ${vnd(daTra)}${o.dtkpTu ? ' · DTKP theo ghi chú' : ''}</small></span><b>${vnd(Math.abs(con))}</b></div>` : '<div class="tncon"><span>Còn phải chi<small>Đơn chưa có DTKP để so</small></span><b>–</b></div>'; }
+      chiH += dkt > 0 ? `<div class="tncon ${con < 0 ? 'vuot' : ''}"><span>${con >= 0 ? 'Còn phải chi theo DTKP' : 'Đã chi vượt DTKP'}<small>DTKP ${tr(dkt)} − đã chi ${tr(daTra)}${o.dtkpTu ? ' · DTKP theo ghi chú' : ''}</small></span><b>${tr(Math.abs(con))}</b></div>` : '<div class="tncon"><span>Còn phải chi<small>Đơn chưa có DTKP để so</small></span><b>–</b></div>'; }
   }
-  return `<div class="mut" style="font-weight:600">Tiền của đơn</div>${bar('Đã thu', o.daThu, o.dt, '#2F7A4B', 't', thu.length ? thu.length + ' lần' : '')}${thuH ? `<div class="tnc">${thuH}<button class="tqdg" data-tn="t" data-cuon="tien">Thu gọn Đã thu ▴</button></div>` : ''}${bar('Đã chi', o.daChi, o.dtkp, '#8E2A1E', 'c', chi.length ? chi.length + ' khoản' : '')}${chiH ? `<div class="tnc">${chiH}<button class="tqdg" data-tn="c" data-cuon="tien">Thu gọn Đã chi ▴</button></div>` : ''}${mo('t') || mo('c') ? '' : `<div class="mut" style="margin-top:8px">Doanh thu dự kiến ${vnd(o.dt)} · DTKP ${vnd(o.dtkp)}${o.dtkpTu ? ' (theo ghi chú)' : ''} · còn phải thu ${vnd(conThu(o))}</div>`}`;
+  return `<div class="mut" style="font-weight:600">Tiền của đơn</div>${bar('Đã thu', o.daThu, o.dt, '#2F7A4B', 't', thu.length ? thu.length + ' lần' : '')}${thuH ? `<div class="tnc">${thuH}<button class="tqdg" data-tn="t" data-cuon="tien">Thu gọn Đã thu ▴</button></div>` : ''}${bar('Đã chi', o.daChi, o.dtkp, '#8E2A1E', 'c', chi.length ? chi.length + ' khoản' : '')}${chiH ? `<div class="tnc">${chiH}<button class="tqdg" data-tn="c" data-cuon="tien">Thu gọn Đã chi ▴</button></div>` : ''}${mo('t') || mo('c') ? '' : `<div class="mut" style="margin-top:8px">Doanh thu dự kiến ${tr(o.dt)} · DTKP ${tr(o.dtkp)}${o.dtkpTu ? ' (theo ghi chú)' : ''} · còn phải thu ${tr(conThu(o))}</div>`}`;
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-tn]'); if (!b || !S.open) return;
@@ -1013,7 +1014,7 @@ function vQT(o) {
   /* 01/12 11:07 anh Nix: bỏ nút Xoá ở dòng; bấm Mở hiện danh sách file, mỗi file có nút Xoá */
   const mo0 = (k) => { const fs = fsOf(k), xdk = k === 'dtkp' && DK ? `<button class="qmo" data-dtkp aria-label="Xem dự trù kinh phí">${fs.length ? 'Bảng' : 'Xem'}</button>` : k === 'bg' && BGN ? `<button class="qmo" data-bgn aria-label="Xem báo giá từ ghi chú">${fs.length ? 'Bảng' : 'Xem'}</button>` : ''; if (!fs.length) return xdk; return `<button class="qmo" data-qmo="${k}">Mở${fs.length > 1 ? ` (${fs.length})` : ''}</button>` + xdk; };
   const cong = (ten, v, k, op) => !k || (op && op.noUp) || (v === true && !conThem(k, v)) || fail ? '' : dangGui(k) ? `<span class="qup on">đang gửi ${dangGui(k).pct || 0}%</span>` : `<button class="qup" data-qup="${k}" aria-label="Gửi file ${esc(ten)}">＋</button>`;
-  const row = ([ten, v, bb, k, op], gi, j) => { const [c, s] = em(v, bb), m = mo(k), tn = ten.replace(/\s*\(.*\)$/, ''), gn = ghiMuc(o, tn), sob = KBUOC_DOC[k] || ({ Bid: 1, Run: 2, 'Giao hàng': 8, Done: 9 })[GD[gi]] || 0; return `<div class="ck${gn.length ? ' coghi' : ''}" id="qck-${gi}-${j}"><em class="${c}">${s}</em><span>${esc(ten)}${op && op.ghi ? `<small class="ckt cki">${esc(op.ghi)}</small>` : ''}${conThem(k, v) ? '<small class="ckt">gửi thêm được tới khi đủ file</small>' : ''}${k === 'dtkp' && DK ? `<small class="ckt">từ ghi chú · ${vnd(DK.tong)}${DK.thieu ? ' + ' + DK.thieu + ' khoản chưa có giá' : ''}</small>` : ''}${k === 'bg' && BGN ? `<small class="ckt">từ ghi chú · ${vnd(BGN.tc)} ${BGN.vat.v ? 'gồm VAT' : 'không VAT'}</small>` : ''}</span>${m ? '' : `<small>${v === 'cho' ? 'nút duyệt sắp có' : bb ? 'bắt buộc' : 'không bắt buộc'}</small>`}${m}${cong(ten, v, k, op)}${v === 'cho' ? '' : `<button class="qmo qghi" data-qghi="${esc(tn)}" data-qso="${sob}" aria-label="Ghi chú ${esc(tn)}">✏️${gn.length ? ` ${gn.length}` : ''}</button>`}${gn.length ? `<small class="ckg">📝 ${esc(gn[0].ai || '')} ${esc(gn[0].t || '')}: ${esc(String(gn[0].nd).slice(tn.length + 1).trim())}</small>` : ''}</div>`; };
+  const row = ([ten, v, bb, k, op], gi, j) => { const [c, s] = em(v, bb), m = mo(k), tn = ten.replace(/\s*\(.*\)$/, ''), gn = ghiMuc(o, tn), sob = KBUOC_DOC[k] || ({ Bid: 1, Run: 2, 'Giao hàng': 8, Done: 9 })[GD[gi]] || 0; return `<div class="ck${gn.length ? ' coghi' : ''}" id="qck-${gi}-${j}"><em class="${c}">${s}</em><span>${esc(ten)}${op && op.ghi ? `<small class="ckt cki">${esc(op.ghi)}</small>` : ''}${conThem(k, v) ? '<small class="ckt">gửi thêm được tới khi đủ file</small>' : ''}${k === 'dtkp' && DK ? `<small class="ckt">từ ghi chú · ${tr(DK.tong)}${DK.thieu ? ' + ' + DK.thieu + ' khoản chưa có giá' : ''}</small>` : ''}${k === 'bg' && BGN ? `<small class="ckt">từ ghi chú · ${vnd(BGN.tc)} ${BGN.vat.v ? 'gồm VAT' : 'không VAT'}</small>` : ''}</span>${m ? '' : `<small>${v === 'cho' ? 'nút duyệt sắp có' : bb ? 'bắt buộc' : 'không bắt buộc'}</small>`}${m}${cong(ten, v, k, op)}${v === 'cho' ? '' : `<button class="qmo qghi" data-qghi="${esc(tn)}" data-qso="${sob}" aria-label="Ghi chú ${esc(tn)}">✏️${gn.length ? ` ${gn.length}` : ''}</button>`}${gn.length ? `<small class="ckg">📝 ${esc(gn[0].ai || '')} ${esc(gn[0].t || '')}: ${esc(String(gn[0].nd).slice(tn.length + 1).trim())}</small>` : ''}</div>`; };
   const step = (s) => { const c = s.tt === 'Xong' ? '#2F7A4B' : s.tt === 'Trễ' ? '#B3261E' : s.tt === 'Đang làm' ? '#2B5F9E' : '#D9CFC0'; return `<div class="sl"><i style="background:${c}"></i><b>${esc(s.ten.replace(/^\d+\.\s*/, ''))}</b><span class="tag ${s.tt === 'Xong' ? 't-ok' : s.tt === 'Trễ' ? 't-bad' : s.tt === 'Đang làm' ? 't-run' : 't-idle'}">${esc(s.tt)}</span>${(() => { const n = notesCua(o.ma).filter((x) => x.so === s.so).length; return `<button class="qmo qghi sghi" data-sghi="${s.so}" aria-label="Ghi chú bước ${esc(s.ten)}">✏️${n ? ' ' + n : ''}</button>`; })()}<small>${esc(s.ai)} · ${s.tt === 'Xong' ? 'xong ' + dm(s.xong) : 'hạn ' + dm(s.hx)}${s.viec ? ' · ' + esc(s.viec) : ''}</small></div>`; };
   const pill = GD.map((g, i) => { const c = fail ? 'f' : i < idx ? 'x' : i === idx ? 'c' : ''; return `<div class="gd ${c}"><i>${c === 'x' ? '✓' : i + 1}</i><span>${g}</span></div>`; }).join('');
   const sec = GD.map((g, i) => {
@@ -1304,7 +1305,7 @@ document.addEventListener('click', (e) => {
 /* ---------- 01/12 17:14 anh Nix: tab KH/Sup (khách hàng và nhà cung cấp), làm như tab Đối tác của app điều hành cũ ----------
    Số liệu từ tab Khách hàng, Nhà cung cấp của sổ; đơn và tiền lấy từ tab Đơn hàng, Giao dịch. */
 const KS = { mode: 'kh', loc: 'all', mo: new Set(), tim: '' };
-const trTien = (v) => duoiTr(v) || (Math.round((v || 0) / 1000) / 1000).toLocaleString('vi-VN', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' tr';
+const trTien = (v) => tr(v);
 const ngayGd = (s) => { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? +m[3] * 10000 + +m[2] * 100 + +m[1] : 0; };
 /* 01/12 22:30 anh Nix: liên hệ chỉ hiện số di động, bỏ số bàn (02x…) và số fax. Ô SĐT trong sổ có thể ghi nhiều số kèm tên người */
 function soDiDong(raw) {
@@ -1326,10 +1327,14 @@ function soDiDong(raw) {
 const soHtml = (x) => `<span class="ksso"><a class="kstel" href="tel:${x.so}">📞 ${x.hien}</a>${x.nhan ? `<span class="ksnh">${esc(x.nhan)}</span>` : ''}<a class="kszl" href="https://zalo.me/${x.so}" target="_blank" rel="noopener">Zalo</a></span>`;
 const telLink = (s) => { const L = soDiDong(s); return L.length ? L.map(soHtml).join('') : ''; };
 /* 01/12 17:36 anh Nix: nhìn vào thẻ là thấy tên, số điện thoại, địa chỉ để liên hệ nhanh */
+/* 02/12 00:57 anh Nix: cạnh mỗi địa chỉ có nút Bản đồ mở Google Maps (bỏ phần ghi chú trong ngoặc, phần "Kho: …" để tìm cho đúng) */
+const mapUrl = (dc) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(String(dc).split(/\s*\(|\.\s*Kho\b|;\s*kho\b/i)[0].trim());
+const mapLink = (dc) => String(dc || '').trim() ? ` <a class="kszl ksmap" href="${mapUrl(dc)}" target="_blank" rel="noopener">Bản đồ</a>` : '';
+const dcMap = (dc) => String(dc || '').trim() ? esc(dc) + mapLink(dc) : '';
 function ksLienHe(lh, sdt, dc) {
   const L = soDiDong(sdt);
   const dong1 = `<div class="kslh">${lh ? `<span>${esc(lh)}</span>` : ''}${L.length ? L.map(soHtml).join('') : `<span class="kschua">${String(sdt || '').trim() ? 'chưa có số di động' : 'chưa có SĐT'}</span>`}</div>`;
-  return dong1 + (dc ? `<div class="ksdc">📍 ${esc(dc)}</div>` : '<div class="ksdc kschua">📍 chưa có địa chỉ</div>');
+  return dong1 + (dc ? `<div class="ksdc">📍 ${dcMap(dc)}</div>` : '<div class="ksdc kschua">📍 chưa có địa chỉ</div>');
 }
 function ksDong(L) { const r = L.filter((x) => x[1]); return r.length ? `<dl class="ksdl">${r.map((x) => `<dt>${x[0]}</dt><dd>${x[2] ? x[1] : esc(x[1])}</dd>`).join('')}</dl>` : ''; }
 function khDon(k) {
@@ -1352,7 +1357,7 @@ function vKhach(k) {
     z.ds.forEach((o) => gdCua(o).forEach((g) => { if (g[1] === 'T') thu.push({ g, o }); }));
     thu.sort((a, b) => ngayGd(b.g[0]) - ngayGd(a.g[0]));
     than = `<div class="ksb"><div class="kstong">${z.dt ? `Doanh thu <b>${trTien(z.dt)}</b> · ` : ''}${dem}${z.pt > 0 ? ` · <i>phải thu ${trTien(z.pt)}</i>` : ''}</div>${k.thieu ? `<div class="ksthieu">Còn thiếu: ${esc(k.thieu)}</div>` : ''}
-      ${ksDong([['Mã khách', k.ma], ['Tên pháp lý', k.phap], ['Loại', k.loai], ['MST', k.mst], ['Người liên hệ', k.lh], ['SĐT', k.sdt ? telLink(k.sdt) : '', 1], ['Email / Zalo', k.mail], ['Địa chỉ xuất HĐ', k.dcHd], ['Địa chỉ giao hàng', k.dcGiao], ['Xuất hóa đơn', k.hd], ['Nguồn khách', k.nguon]])}
+      ${ksDong([['Mã khách', k.ma], ['Tên pháp lý', k.phap], ['Loại', k.loai], ['MST', k.mst], ['Người liên hệ', k.lh], ['SĐT', k.sdt ? telLink(k.sdt) : '', 1], ['Email / Zalo', k.mail], ['Địa chỉ xuất HĐ', dcMap(k.dcHd), 1], ['Địa chỉ giao hàng', dcMap(k.dcGiao), 1], ['Xuất hóa đơn', k.hd], ['Nguồn khách', k.nguon]])}
       ${z.ds.length ? `<div class="hlab">Đơn hàng</div>${z.ds.map((o) => `<button class="ksdon" data-open="${esc(o.ma)}"><i class="ksdot t-${o.tt === 'Bid' ? 'bid' : o.tt === 'Failed' ? 'fail' : o.tt === 'Done' ? 'done' : 'run'}"></i><span><b>${esc(o.ma)}</b>${o.sp ? ' · ' + esc(o.sp) : ''}<small>${esc(o.tt)}${o.dt ? ' · doanh thu ' + trTien(o.dt) : ''}${o.daThu ? ' · đã thu ' + trTien(o.daThu) : ''}${o.phaiThu > 0 && DANG(o) ? ' · phải thu ' + trTien(o.phaiThu) : ''}</small></span><em>Mở ›</em></button>`).join('')}` : ''}
       ${thu.length ? `<div class="hlab">Tiền khách trả gần nhất</div>${thu.slice(0, 5).map(({ g, o }) => `<div class="ksgd"><span>${esc(g[4] || g[2] || 'Thu')}<small>${esc(g[0])} · ${esc(o.ma)}${g[3] ? ' · ' + esc(g[3]) : ''}</small></span><b class="${g[5] < 0 ? 'am' : ''}">${g[5] < 0 ? '−' : '+'}${soVN(Math.abs(g[5]))}</b></div>`).join('')}` : ''}</div>`;
   }
@@ -1418,8 +1423,8 @@ function vNcc(n) {
     const chi = nccChi(n), tong = chi.reduce((a, x) => a + x.g[5], 0), soDon = new Set(chi.map((x) => x.ma)).size;
     than = `<div class="ksb">${n.thieu ? `<div class="ksthieu">Còn thiếu: ${esc(n.thieu)}</div>` : ''}${vBgNcc(n)}
       <div class="hlab">Sản phẩm, dịch vụ</div>${ksDong([['Mã NCC', n.ma], ['Loại', n.loai], ['Cung cấp', n.cc], ['Giá / ghi chú', n.gia]])}
-      <div class="hlab">Liên hệ</div>${ksDong([['Người liên hệ', n.lh], ['SĐT', n.sdt ? telLink(n.sdt) : '', 1], ['Email / Zalo', n.mail], ['Địa chỉ', n.dc], ['Thanh toán', n.tt], ['Xuất hóa đơn', n.hd]]) || '<p class="mut">Chưa có thông tin liên hệ.</p>'}
-      ${chi.length ? `<div class="hlab">Đã chi theo đơn · ${soDon} đơn · ${vnd(tong)}</div>${chi.slice(0, 6).map(({ g, ma }) => `<div class="ksgd"><span>${esc(g[4] || g[2] || 'Chi')}<small>${esc(g[0])} · ${esc(ma)}</small></span><b class="am">−${soVN(Math.abs(g[5]))}</b></div>`).join('')}` : ''}</div>`;
+      <div class="hlab">Liên hệ</div>${ksDong([['Người liên hệ', n.lh], ['SĐT', n.sdt ? telLink(n.sdt) : '', 1], ['Email / Zalo', n.mail], ['Địa chỉ', dcMap(n.dc), 1], ['Thanh toán', n.tt], ['Xuất hóa đơn', n.hd]]) || '<p class="mut">Chưa có thông tin liên hệ.</p>'}
+      ${chi.length ? `<div class="hlab">Đã chi theo đơn · ${soDon} đơn · ${tr(tong)}</div>${chi.slice(0, 6).map(({ g, ma }) => `<div class="ksgd"><span>${esc(g[4] || g[2] || 'Chi')}<small>${esc(g[0])} · ${esc(ma)}</small></span><b class="am">−${soVN(Math.abs(g[5]))}</b></div>`).join('')}` : ''}</div>`;
   }
   return `<div class="ks${mo ? ' mo' : ''}" data-tim="${esc(tim)}" data-nhom="${nh}" data-thieudc="${n.dc ? 0 : 1}"><button class="ksh" data-ksmo="${esc(id)}" aria-expanded="${mo}"><span class="ksl"><b>${esc(n.ten || n.ma)}</b>${n.cc ? `<small class="kscc">${esc(n.cc)}</small>` : ''}</span><span class="kstag">${esc(n.loai || TEN_NHOM[nh])}</span><span class="ksv" aria-hidden="true">${mo ? '▴' : '▾'}</span></button><div class="kslc">${ksLienHe(n.lh, n.sdt, n.dc)}${soBg && !mo ? `<button class="bgnmo" data-ksmo="${esc(id)}">📄 ${soBg} bảng giá</button>` : ''}</div>${than}</div>`;
 }
@@ -1450,7 +1455,7 @@ function vLocAn(I) {
   const chep = (t) => `<button class="lacp" data-lacopy="${esc(t)}">Sao chép</button>`;
   const so = String(c.hotline || '').replace(/\D/g, '');
   const ctyTxt = ['Tên: ' + c.ten, 'MST: ' + c.mst, 'Đại diện: ' + c.dd].concat(c.vp ? ['Văn phòng: ' + c.vp] : []).concat(['Email: ' + c.email, 'Hotline/Zalo: ' + c.hotline]).join('\n');
-  return `<div class="lagrid"><section class="la1"><div class="lah"><span class="hlab">Công ty đại diện</span>${chep(ctyTxt)}</div>${dong([['Tên', c.ten], ['MST', c.mst], ['Đại diện', c.dd], ['Văn phòng', c.vp, c.vp ? `${esc(c.vp)} <a class="kszl" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.vp)}" target="_blank" rel="noopener">Bản đồ</a>` : ''], ['Email', c.email, c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''], ['Hotline/Zalo', c.hotline, so ? `<a href="tel:${so}">${esc(c.hotline)}</a> <a class="kszl" href="https://zalo.me/${so}" target="_blank" rel="noopener">Zalo</a>` : '']])}</section>
+  return `<div class="lagrid"><section class="la1"><div class="lah"><span class="hlab">Công ty đại diện</span>${chep(ctyTxt)}</div>${dong([['Tên', c.ten], ['MST', c.mst], ['Đại diện', c.dd], ['Văn phòng', c.vp, c.vp ? dcMap(c.vp) : ''], ['Email', c.email, c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''], ['Hotline/Zalo', c.hotline, so ? `<a href="tel:${so}">${esc(c.hotline)}</a> <a class="kszl" href="https://zalo.me/${so}" target="_blank" rel="noopener">Zalo</a>` : '']])}</section>
   ${(I.tk || []).map((t) => `<section class="la1"><div class="lah"><span class="hlab">${esc(t.nhan)}</span>${chep(['Ngân hàng: ' + t.nh, 'Số TK: ' + t.so, 'Chủ TK: ' + t.chu].join('\n'))}</div>${dong([['Ngân hàng', t.nh], ['Số TK', t.so, `<b class="lastk">${esc(t.so)}</b> ${chep(String(t.so).replace(/\D/g, ''))}`], ['Chủ TK', t.chu]])}${t.qr ? `<div class="laqr" role="img" aria-label="Mã QR chuyển khoản ${esc(t.nh)} ${esc(t.so)}">${t.qr}<small>Quét bằng app ngân hàng để chuyển khoản</small></div>` : ''}</section>`).join('')}${vMau()}</div>`;
 }
 document.addEventListener('click', async (e) => { const b = e.target.closest('[data-lacopy]'); if (!b) return; try { await navigator.clipboard.writeText(b.dataset.lacopy); toast('Đã sao chép'); } catch (x) { toast('Không sao chép được, anh giữ tay vào chữ để chép'); } });
@@ -1510,11 +1515,11 @@ function sapGiao(o) {
 function treTT(o) {
   if (o.tt === 'Failed' || o.tt === 'Bid') return '';
   const t = S.data.today, ly = [], s9 = (o.steps || []).find((s) => s.so === 9);
-  if (o.phaiThu > 0 && (o.thuTre || (o.hanThu && o.hanThu < t))) ly.push('Quá hạn thu ' + vnd(o.phaiThu) + (o.hanThu ? ' (hạn ' + dm(o.hanThu) + ')' : ''));
+  if (o.phaiThu > 0 && (o.thuTre || (o.hanThu && o.hanThu < t))) ly.push('Quá hạn thu ' + tr(o.phaiThu) + (o.hanThu ? ' (hạn ' + dm(o.hanThu) + ')' : ''));
   /* 01/12 23:31 anh Nix: đơn đã giao mà còn nợ nhà cung cấp cũng là trễ thanh toán */
   const s8 = (o.steps || []).find((s) => s.so === 8), daGiao = o.giaoXong || (s8 && s8.tt === 'Xong') || /^(Giao hàng|Done)$/.test(o.tt);
-  if (o.conChi > 10000 && daGiao) ly.push('Còn trả NCC ' + vnd(o.conChi) + (s8 && s8.xong ? ' (đã giao ' + dm(s8.xong) + ')' : ' (đã giao)'));
-  else if (o.conChi > 10000 && s9 && s9.tt !== 'Xong' && s9.hx && s9.hx < t) ly.push('Còn trả NCC ' + vnd(o.conChi) + ' (hạn ' + dm(s9.hx) + ')');
+  if (o.conChi > 10000 && daGiao) ly.push('Còn trả NCC ' + tr(o.conChi) + (s8 && s8.xong ? ' (đã giao ' + dm(s8.xong) + ')' : ' (đã giao)'));
+  else if (o.conChi > 10000 && s9 && s9.tt !== 'Xong' && s9.hx && s9.hx < t) ly.push('Còn trả NCC ' + tr(o.conChi) + ' (hạn ' + dm(s9.hx) + ')');
   return ly.join(' · ');
 }
 function thieuHS(o) {
@@ -1628,7 +1633,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-02.6'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-02.7'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -2310,7 +2315,7 @@ function vNoteSug() {
   /* 01/12 anh Nix: xem trước app sẽ làm gì với ghi chú này */
   let goi = '';
   if (o && /^\s*(bao gia|bg)\b/.test(nd(NOTE.nd))) { const kG = Object.keys(S.data.__bgGoc || {}).find((k) => k.toLowerCase() === o.ma.toLowerCase()), B = bgGhiChu(o, kG ? S.data.__bgGoc[kG] : null, [{ nd: NOTE.nd, ai: '', t: '' }]); if (B) { const tr0 = B.items.reduce((a, x) => a + x.tt, 0), tc = Math.round(tr0 * (1 + (B.vat.v || 0) / 100)); goi = `📋 App dựng khung báo giá: ${B.items.map((x) => esc(x.hh) + (x.sl != null && x.dg != null ? ' ' + soVN(x.sl) + (x.dvt ? ' ' + esc(x.dvt) : '') + ' × ' + soVN(x.dg) + 'đ' : '')).join(', ')} = ${vnd(tr0)} chưa VAT${B.vat.v ? ` → <b>${vnd(tc)}</b> gồm VAT ${B.vat.v}%` : ' (không VAT)'}${B.vat.doan ? ' <i>(không ghi VAT nên hiểu là chưa VAT)</i>' : ''}. Mục Báo giá ✓.`; } }
-  else if (o && (NOTE.so === 2 || /^\s*(du tru|dtkp)/.test(nd(NOTE.nd)))) { const k = dkTach(NOTE.nd); if (k.items.some((x) => x.v != null)) goi = `📋 App gộp thành khung DTKP: ${k.items.length} khoản, tổng <b>${vnd(k.tong)}</b>${k.thieu ? ` + ${k.thieu} khoản chưa có giá` : ''}.`; }
+  else if (o && (NOTE.so === 2 || /^\s*(du tru|dtkp)/.test(nd(NOTE.nd)))) { const k = dkTach(NOTE.nd); if (k.items.some((x) => x.v != null)) goi = `📋 App gộp thành khung DTKP: ${k.items.length} khoản, tổng <b>${tr(k.tong)}</b>${k.thieu ? ` + ${k.thieu} khoản chưa có giá` : ''}.`; }
   if (tu) goi += `${goi ? '<br>' : ''}✓ Lưu xong app tự đánh dấu <b>bước ${tu.so}. ${esc(STEP[tu.so - 1])}</b> đã xong ngày ${dm(tu.ngay)}.`;
   return `<div style="margin-top:8px">${vNoteFile()}</div>
     <div class="hlab">Đơn hàng${NOTE.ma && !NOTE.tuMa ? '<span class="nai">app tự chọn</span>' : ''}</div>
