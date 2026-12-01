@@ -414,8 +414,10 @@ function mocDon(o) {
 /* 01/12 23:23 anh Nix: ghi tắt 1 số lẻ: 35,1tr, 124,3tr; dưới 1 triệu ghi k */
 const trGon = (v) => { if (!v) return '0'; const k = duoiTr(v); if (k) return k; return soVN(Math.round(v / 1e5) / 10) + 'tr'; };
 /* 01/12 23:16 anh Nix: icon ghi chú dưới doanh thu trên thẻ đơn = ghi chú nhanh cho đúng đơn đó (không mở đơn) */
-document.addEventListener('click', (e) => { const g = e.target.closest && e.target.closest('[data-cardghi]'); if (!g) return; e.preventDefault(); e.stopPropagation(); moNote(g.dataset.cardghi); }, true);
-document.addEventListener('keydown', (e) => { const g = e.target.closest && e.target.closest('[data-cardghi]'); if (!g || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); e.stopPropagation(); moNote(g.dataset.cardghi); }, true);
+document.addEventListener('click', (e) => { const g = e.target.closest && e.target.closest('[data-cardghi]'); if (!g) return; e.preventDefault(); e.stopPropagation(); moNote(g.dataset.cardghi, buocDangLam(g.dataset.cardghi)); }, true);
+document.addEventListener('keydown', (e) => { const g = e.target.closest && e.target.closest('[data-cardghi]'); if (!g || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); e.stopPropagation(); moNote(g.dataset.cardghi, buocDangLam(g.dataset.cardghi)); }, true);
+/* 01/12 23:49 anh Nix: ghi chú cho 1 đơn thì chọn sẵn bước đang làm (bước ngay sau các bước đã tick xong); đơn báo giá chọn sẵn bước Chốt */
+function buocDangLam(ma) { const o = S.data && S.data.orders.find((x) => x.ma === ma); if (!o) return 0; if (o.cur) return o.cur.so; return o.tt === 'Bid' ? 1 : 0; }
 function card(o, lyDo) {
   const cho = o.cur && o.tt === 'Run' ? `<span class="tag">Chờ ${esc(o.cur.ai)}</span>` : '';
   const m = mocDon(o);
@@ -1557,7 +1559,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-01.40'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.41'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -2415,7 +2417,7 @@ document.addEventListener('change', (e) => {
   else if (e.target.id === 'nkh') { NOTE.moi.kh = e.target.value; NOTE.err = ''; paintNS(); }
 });
 document.addEventListener('click', (e) => {
-  const n = e.target.closest('[data-nnew]'); if (n) { if (n.id === 'ntb' && Date.now() - NTB.keo < 500) return; const ma = n.dataset.nnew || S.open || ''; moNote(ma, ma && BP.ma === ma && BP.so ? BP.so : 0); return; }
+  const n = e.target.closest('[data-nnew]'); if (n) { if (n.id === 'ntb' && Date.now() - NTB.keo < 500) return; const ma = n.dataset.nnew || S.open || ''; moNote(ma, ma && BP.ma === ma && BP.so ? BP.so : ma ? buocDangLam(ma) : 0); return; }
   const c = e.target.closest('[data-nma]'); if (c) { NOTE.ma = c.dataset.nma; NOTE.tuMa = true; NOTE.chac = true; NOTE.err = ''; if (!NOTE.tuSo) { NOTE.so = 0; doanNote(); } paintNS(); return; }
   const l = e.target.closest('[data-nluu]'); if (l && !NOTE.busy) { luuNote(l.dataset.nluu === '1'); return; }
   if (e.target.closest('[data-nfadd]') && !NOTE.busy) { chonFile('', '', (files) => { files.forEach((f) => NOTE.files.push({ f, k: '', chon: false, url: /^image\//.test(f.type || '') ? URL.createObjectURL(f) : '' })); NOTE.err = ''; paintNS(); }); return; }
