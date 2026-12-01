@@ -1354,7 +1354,7 @@ document.addEventListener('click', (e) => {
   const h = e.target.closest('[data-ksmo]'); if (h) { const id = h.dataset.ksmo; KS.mo.has(id) ? KS.mo.delete(id) : KS.mo.add(id); const y = window.scrollY; render(); ksLoc(); window.scrollTo(0, y); }
 });
 noelBat();
-const APP_VER = '2026-12-01.18'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-01.19'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -1910,7 +1910,7 @@ function doanNote() {
     NOTE.chac = c.length === 1 || (c.length > 1 && c[0].sc - c[1].sc >= 2);
     NOTE.ma = c.length && (NOTE.chac || c[0].sc > c[1].sc) ? c[0].o.ma : '';
   }
-  if (!NOTE.tuSo) { const o = NOTE.ma && S.data.orders.find((x) => x.ma === NOTE.ma), so = doanBuoc(t); NOTE.so = o && (o.steps || []).some((s) => s.so === so) ? so : 0; }
+  if (!NOTE.tuSo) { const o = NOTE.ma && S.data.orders.find((x) => x.ma === NOTE.ma), so = doanBuoc(t); NOTE.so = o && ((o.steps || []).length ? o.steps.some((s) => s.so === so) : so >= 1 && so <= STEP.length) ? so : 0; }
 }
 const tenDon = (ma) => ma === 'CHUNG' ? 'Việc chung' : ma;
 const noteRow = (n, coMa) => `<div class="nr"><div class="nrh"><b>${esc(n.ai)}</b><span>${esc(n.t)}</span>${coMa ? (n.ma === 'CHUNG' ? '<span>· Việc chung</span>' : `<button class="nrm" data-nopen="${esc(n.ma)}">${esc(n.ma)}</button>`) : ''}${n.so ? `<span class="tag t-idle">${esc(SHORT[n.so - 1] || '')}</span>` : ''}${n.xong ? '<span class="tag t-ok">✓ xong</span>' : ''}</div>${NE.r === n.r ? `<textarea class="nta nre" id="nre" rows="3" aria-label="Sửa ghi chú">${esc(NE.nd)}</textarea><div class="nreb"><button class="hgs" data-nreluu ${NE.busy ? 'disabled' : ''}>${NE.busy ? 'Đang lưu…' : 'Lưu'}</button><button class="nreh" data-nrehuy>Huỷ</button></div>` : `<div class="nrb">${esc(n.nd)}</div>${quyenGhi(n) ? `<div class="nra"><button data-nsua="${n.r}" aria-label="Sửa ghi chú">✏️ Sửa</button><button data-nxoa="${n.r}" aria-label="Xoá ghi chú">🗑 Xoá</button></div>` : ''}`}</div>`;
@@ -2028,6 +2028,8 @@ async function guiFileNote(ma, list) {
 }
 function vNoteSug() {
   const o = NOTE.ma && NOTE.ma !== 'CHUNG' && S.data.orders.find((x) => x.ma === NOTE.ma), steps = (o && o.steps) || [], s = steps.find((x) => x.so === NOTE.so);
+  /* 01/12 21:20 anh Nix: đơn Bid chưa có tiến độ trong sổ vẫn cho chọn bước (10 bước chuẩn) */
+  const dsBuoc = steps.length ? steps : o ? STEP.map((t, i) => ({ so: i + 1, ten: t })) : [];
   const chips = !NOTE.tuMa && NOTE.cand.length > 1 && !NOTE.chac ? `<div class="mut" style="margin:2px 0 6px">Câu này khớp nhiều đơn, anh bấm chọn đúng đơn:</div><div class="schips">${NOTE.cand.map((c) => `<button data-nma="${esc(c.o.ma)}" class="${c.o.ma === NOTE.ma ? 'on' : ''}">${esc(c.o.ma)}</button>`).join('')}</div>` : '';
   const R = o ? luatXong(o, NOTE.so, NOTE.nd, S.data.today) : null, sR = R && steps.find((x) => x.so === R.so), tu = sR && sR.tt !== 'Xong' ? R : null;
   const hoi = !tu && s && s.so <= 9 && s.tt !== 'Xong' && laXong(NOTE.nd), dis = NOTE.busy ? 'disabled' : '';
@@ -2040,12 +2042,12 @@ function vNoteSug() {
     <div class="hlab">Đơn hàng${NOTE.ma && !NOTE.tuMa ? '<span class="nai">app tự chọn</span>' : ''}</div>
     ${vChonDon('note')}${chips}
     ${NOTE.ma === 'MOI' ? vMoi() : `<div class="hlab">Bước tiến độ${NOTE.so && !NOTE.tuSo ? '<span class="nai">app tự chọn</span>' : ''}</div>
-    <select id="nbuoc" class="subsel" style="margin-top:0" aria-label="Bước tiến độ" ${steps.length ? '' : 'disabled'}><option value="0">${steps.length ? 'Ghi chú chung của đơn (không gắn bước)' : o ? 'Đơn chưa có tiến độ: ghi chú chung của đơn' : '—'}</option>${steps.map((x) => `<option value="${x.so}" ${x.so === NOTE.so ? 'selected' : ''}>${x.so}. ${esc(STEP[x.so - 1] || x.ten)}${x.tt === 'Xong' ? ' ✓' : ''}</option>`).join('')}</select>`}
+    <select id="nbuoc" class="subsel" style="margin-top:0" aria-label="Bước tiến độ" ${o ? '' : 'disabled'}><option value="0">${o ? 'Ghi chú chung của đơn (không gắn bước)' : '—'}</option>${dsBuoc.map((x) => `<option value="${x.so}" ${x.so === NOTE.so ? 'selected' : ''}>${x.so}. ${esc(STEP[x.so - 1] || x.ten)}${x.tt === 'Xong' ? ' ✓' : ''}</option>`).join('')}</select>${o && !steps.length ? '<div class="mut" style="font-size:13px;margin-top:6px">Đơn đang báo giá nên sổ chưa có tiến độ: ghi chú vẫn gắn bước, khi đơn chạy mới tick xong được.</div>' : ''}`}
     ${NOTE.err ? `<div class="err" style="margin-top:4px">${esc(NOTE.err)}</div>` : ''}
     ${goi ? `<div class="ngoi">${goi}</div>` : ''}
     ${tu ? `<button class="hgo" data-nluu="1" ${dis}>${NOTE.busy ? 'Đang lưu…' : 'Lưu ghi chú · ✓ ' + esc(STEP[tu.so - 1]) + ' xong'}</button><button class="hgo hgo2" data-nluu="0" ${dis}>Chỉ lưu ghi chú, chưa tính xong</button>` : hoi ? `<button class="hgo" data-nluu="1" ${dis}>${NOTE.busy ? 'Đang lưu…' : 'Lưu + ✓ xác nhận bước ' + esc(STEP[s.so - 1]) + ' đã xong'}</button><button class="hgo hgo2" data-nluu="0" ${dis}>Chỉ lưu ghi chú, chưa tick</button>`
       : `<button class="hgo" data-nluu="0" ${dis}>${NOTE.busy ? 'Đang lưu…' : NOTE.ma === 'MOI' ? 'Mở đơn mới + lưu ghi chú' : 'Lưu ghi chú'}</button>`}
-    <div class="mut" style="margin-top:8px;font-size:12.5px;line-height:1.5">Ghi vào sổ, tab Ghi chú nhanh${NOTE.so ? ', và cột Ghi chú của bước này trong tab Tiến độ' : ''}. Báo cho 2 người còn lại.</div>`;
+    <div class="mut" style="margin-top:8px;font-size:12.5px;line-height:1.5">Ghi vào sổ, tab Ghi chú nhanh${NOTE.so && s ? ', và cột Ghi chú của bước này trong tab Tiến độ' : ''}. Báo cho 2 người còn lại.</div>`;
 }
 /* 01/12 11:42 anh Nix: chọn đơn nào thì lịch sử ghi chú chỉ hiện ghi chú của đơn đó, xếp theo thời gian (mới nhất trên cùng) */
 const tgGhi = (n) => { const m = String(n.t || '').match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\s+(\d{1,2}):(\d{2})/); if (!m) return 0; const now = new Date(); let y = m[3] ? +m[3] : now.getFullYear(); if (!m[3] && +m[2] > now.getMonth() + 2) y--; return new Date(y, m[2] - 1, m[1], m[4], m[5]).getTime(); };
