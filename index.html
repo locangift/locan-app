@@ -88,6 +88,7 @@ td{padding:8px 4px 8px 0;border-bottom:1px solid var(--nga);vertical-align:top}t
 .sheet .sh{top:calc(env(safe-area-inset-top) + 22px)}
 @keyframes nhay{0%,45%{box-shadow:0 0 0 3px var(--vang)}100%{box-shadow:0 0 0 0 transparent}}.nhay{animation:nhay 2.6s ease-out}
 .sh{position:sticky;top:0;z-index:2;background:var(--son);color:var(--kem);display:flex;gap:10px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.shd .ib.slk{width:auto;padding:0 12px 0 10px;gap:6px;display:flex;align-items:center;font-size:13px;font-weight:700;text-decoration:none;color:var(--kem)}
 .sh.shd{flex-wrap:wrap;gap:8px 10px;padding:14px 14px 12px}.sbbar{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 22px);background:var(--son);z-index:41}.shd .back,.shd .ib{width:38px;height:38px}.shd .th.s44{width:40px;height:40px}.shm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.shm b{font-size:18px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shm .shs{display:flex;align-items:center;gap:7px;min-width:0}.shs i{font-style:normal;font-size:12.5px;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.shs .tag{flex:none;font-style:normal;font-size:11px;padding:1px 8px;line-height:1.5}.shp{flex-basis:100%;margin:0;padding:8px 2px 0;border-top:1px solid rgba(247,242,233,.22);font-size:13px;line-height:1.45;opacity:.95;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .back{width:44px;height:44px;border-radius:22px;border:0;background:var(--kem);color:var(--son);display:grid;place-items:center;cursor:pointer;flex:none}
 .metro{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));row-gap:12px}
@@ -1261,10 +1262,13 @@ function tomTatSp(sp) {
 /* Mã đơn 1 hàng: chữ tự nhỏ lại cho vừa (tối thiểu 13px) */
 function vuaChu() { document.querySelectorAll('[data-fit]').forEach((el) => { let fs = 18; el.style.fontSize = fs + 'px'; while (el.scrollWidth > el.clientWidth + 1 && fs > 13) { fs -= 0.5; el.style.fontSize = fs + 'px'; } }); }
 window.addEventListener('resize', vuaChu);
+/* 03/12 14:16 anh Nix: nút mở đúng kênh Slack của đơn (link ở cột "Slack" tab Đơn hàng, Lisa tạo kênh cho đơn Run/Giao hàng) */
+const slackUrl = (o) => (o && /^https:\/\/[a-z0-9-]+\.slack\.com\/archives\/[A-Z0-9]+$/.test(o.slack || '')) ? o.slack : '';
+const slackBtn = (o) => { const u = slackUrl(o); return u ? `<a class="ib slk" href="${esc(u)}" target="_blank" rel="noopener" aria-label="Trao đổi đơn này trên Slack" style="margin-left:auto;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Slack</span></a>` : ''; };
 function vChiTiet(o) {
   const [dl, dc] = due(o), t = S.data.today;
   const bar = (lab, a, b, col) => `<div style="margin-top:8px"><div class="lt" style="display:flex;justify-content:space-between;font-size:12.5px"><span style="font-weight:600">${lab}</span><span><b>${tr(a)}</b> / ${tr(b)}</span></div><div class="trk" style="height:12px;margin-top:3px"><i style="width:${b ? Math.min(100, Math.round(a / b * 100)) : 0}%;background:${col}"></i></div></div>`;
-  return `<div class="sh shd"><button class="back" data-close aria-label="Quay lại"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>${noelNon(thumb(o, 's44'))}<div class="shm"><b class="ser" data-fit>${esc(o.ma)}</b><span class="shs">${tomTatSp(o.sp) ? `<i>${esc(tomTatSp(o.sp))}</i>` : ''}<em class="tag ${ttCls(o)}">${esc(o.tt)}</em></span></div><button class="ib ${S.busy ? 'spin' : ''}" data-reload aria-label="Làm mới" style="margin-left:auto;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div>
+  return `<div class="sh shd"><button class="back" data-close aria-label="Quay lại"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>${noelNon(thumb(o, 's44'))}<div class="shm"><b class="ser" data-fit>${esc(o.ma)}</b><span class="shs">${tomTatSp(o.sp) ? `<i>${esc(tomTatSp(o.sp))}</i>` : ''}<em class="tag ${ttCls(o)}">${esc(o.tt)}</em></span></div>${slackBtn(o)}<button class="ib ${S.busy ? 'spin' : ''}" data-reload aria-label="Làm mới" style="margin-left:${slackUrl(o) ? '0' : 'auto'};flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div>
   <main class="ctd" style="padding-bottom:40px"><div class="ccl">
   <div class="card" id="ttdon">${vTT(o)}</div>
   <div class="card" id="tien">${vTien(o)}</div></div><div class="ccr">
@@ -1704,7 +1708,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-03.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-03.02'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
