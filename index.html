@@ -89,6 +89,7 @@ td{padding:8px 4px 8px 0;border-bottom:1px solid var(--nga);vertical-align:top}t
 @keyframes nhay{0%,45%{box-shadow:0 0 0 3px var(--vang)}100%{box-shadow:0 0 0 0 transparent}}.nhay{animation:nhay 2.6s ease-out}
 .sh{position:sticky;top:0;z-index:2;background:var(--son);color:var(--kem);display:flex;gap:10px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
 .shd .ib.slk{width:auto;padding:0 12px 0 10px;gap:6px;display:flex;align-items:center;font-size:13px;font-weight:700;text-decoration:none;color:var(--kem)}
+.tongno{font-size:13px;color:var(--nhat);white-space:nowrap}.tongno b{font-size:17px;color:var(--son);margin-left:2px}
 .sh.shd{flex-wrap:wrap;gap:8px 10px;padding:14px 14px 12px}.sbbar{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 22px);background:var(--son);z-index:41}.shd .back,.shd .ib{width:38px;height:38px}.shd .th.s44{width:40px;height:40px}.shm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.shm b{font-size:18px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shm .shs{display:flex;align-items:center;gap:7px;min-width:0}.shs i{font-style:normal;font-size:12.5px;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.shs .tag{flex:none;font-style:normal;font-size:11px;padding:1px 8px;line-height:1.5}.shp{flex-basis:100%;margin:0;padding:8px 2px 0;border-top:1px solid rgba(247,242,233,.22);font-size:13px;line-height:1.45;opacity:.95;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .back{width:44px;height:44px;border-radius:22px;border:0;background:var(--kem);color:var(--son);display:grid;place-items:center;cursor:pointer;flex:none}
 .metro{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));row-gap:12px}
@@ -462,6 +463,7 @@ function vLich() {
   ${noHan.length ? `<div class="card"><div class="mut" style="font-weight:600">Chưa có hạn giao (${noHan.length}) · chọn ngày rồi bấm Lưu</div>${noHan.map((o) => `<div class="nhg"><button class="nhm" data-open="${esc(o.ma)}">${esc(o.ma)}${o.hanText ? `<small>${esc(o.hanText)}</small>` : ''}</button>${hgForm(o, '', true)}</div>`).join('')}</div>` : ''}`;
 }
 
+/* 03/12 22:30 anh Nix: Khách còn nợ ghi tổng số tiền khách còn nợ ở bên phải tiêu đề (cộng đúng các dòng bên dưới) */
 function vThuChi() {
   const T = S.data.tong || {}, t = S.data.today;
   const thu = S.data.orders.filter((o) => o.tt !== 'Failed' && o.phaiThu > 0).sort((a, b) => (a.hanThu || '9') < (b.hanThu || '9') ? -1 : 1);
@@ -469,7 +471,7 @@ function vThuChi() {
   const mt = Math.max(1, ...thu.map((o) => o.phaiThu)), mc = Math.max(1, T.chiCoDinh || 0, ...chi.map((o) => o.conChi));
   const ln = (o, amt, chip, cls, m, col) => `<button class="ln" data-open="${esc(o.ma)}"><span class="lt"><span>${thumb(o, 's28')}${esc(o.ma)}</span><span class="lr"><b>${tr(amt)}</b><span class="tag ${cls}">${esc(chip)}</span></span></span><span class="trk"><i style="width:${Math.max(3, Math.round(amt / m * 100))}%;background:${col}"></i></span></button>`;
   return `<div class="hero"><span class="sub">Số dư theo sổ</span><b>${vnd(T.soDu)}</b><div class="t3"><div><span>Phải thu</span><b>${tr(T.phaiThu)}</b></div><div><span>Phải chi</span><b>${tr(T.phaiChi)}</b></div><div><span>Còn lại sau cùng</span><b>${tr(T.conLai)}</b></div></div></div>
-  <div class="card"><div class="row" style="margin:0"><h2 style="font-size:17px">Khách còn nợ</h2><span class="mut">hạn sớm ở trên</span></div>
+  <div class="card"><div class="row" style="margin:0"><h2 style="font-size:17px">Khách còn nợ</h2><span class="tongno">Tổng <b>${tr(thu.reduce((a, o) => a + o.phaiThu, 0))}</b></span></div>
   ${thu.length ? thu.map((o) => { const late = o.thuTre || (o.hanThu && o.hanThu < t); return ln(o, o.phaiThu, late ? 'Quá hạn · ' + dm(o.hanThu) : o.hanThu ? dm(o.hanThu) : 'Chưa hẹn', late ? 't-bad' : o.hanThu && days(o.hanThu, t) <= 5 ? 't-warn' : 't-idle', mt, late ? '#B3261E' : '#2F7A4B'); }).join('') : '<div class="mut">Không còn khoản nào.</div>'}</div>
   <div class="card"><div class="row" style="margin:0"><h2 style="font-size:17px">Còn phải chi</h2><span class="mut">hạn sớm ở trên</span></div>
   ${chi.map((o) => { const late = o.han && o.han < t && !o.giaoXong; return ln(o, o.conChi, o.han ? 'Trả xưởng · ' + dm(o.han) : 'Trả xưởng', late ? 't-bad' : o.han && days(o.han, t) <= 5 ? 't-warn' : 't-idle', mc, '#8E2A1E'); }).join('')}
@@ -1708,7 +1710,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-03.02'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-03.03'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
