@@ -1505,14 +1505,15 @@ function mauTai(force) {
     .catch((x) => { MAU.loi = (x && x.message) || 'lỗi mạng'; })
     .finally(() => { MAU.dang = false; if (S.view === 'kh' && KS.mode === 'la') { const y = window.scrollY; render(); window.scrollTo(0, y); } });
 }
-const MAU_DS = [['DTKP', 'mau dtkp'], ['Báo giá', 'mau bao gia chuan'], ['Hợp đồng', 'mau hop dong'], ['Biên bản nghiệm thu (BBNT)', 'mau bien ban nghiem thu'], ['Đề nghị thanh toán (DNTT)', 'mau de nghi thanh toan'], ['Phiếu giao hàng', 'mau phieu giao hang']];
+/* 03/12 11:23 anh Nix: thêm mẫu tem đóng gói thùng (PowerPoint, A5 ngang) */
+const MAU_DS = [['DTKP', 'mau dtkp'], ['Báo giá', 'mau bao gia chuan'], ['Hợp đồng', 'mau hop dong'], ['Biên bản nghiệm thu (BBNT)', 'mau bien ban nghiem thu'], ['Đề nghị thanh toán (DNTT)', 'mau de nghi thanh toan'], ['Phiếu giao hàng', 'mau phieu giao hang'], ['Tem đóng gói thùng', 'mau tem dong goi']];
 function vMau() {
   const dau = '<section class="la1 lamau"><div class="lah"><span class="hlab">Mẫu hồ sơ</span></div>';
   if (MAU.files === null) return dau + (MAU.loi ? `<p class="mut">Chưa tải được mẫu (${esc(MAU.loi)}). <button class="lacp" data-maulai>Thử lại</button></p>` : '<p class="mut">Đang tải mẫu…</p>') + '</section>';
   return dau + MAU_DS.map(([ten, k]) => {
     const ds = MAU.files.filter((f) => nd(f.ten).includes(k));
-    const xem = ds.find((f) => /\.pdf$/i.test(f.ten)), goc = ds.find((f) => /\.(xlsx|xlsm|xls|docx|doc)$/i.test(f.ten));
-    const lo = goc ? (/\.docx?$/i.test(goc.ten) ? 'Word' : 'Excel') : '';
+    const xem = ds.find((f) => /\.pdf$/i.test(f.ten)), goc = ds.find((f) => /\.(xlsx|xlsm|xls|docx|doc|pptx|ppt)$/i.test(f.ten));
+    const lo = goc ? (/\.docx?$/i.test(goc.ten) ? 'Word' : /\.pptx?$/i.test(goc.ten) ? 'PowerPoint' : 'Excel') : '';
     return `<div class="mau1"><b>${esc(ten)}</b><span>${xem ? `<button class="mauxem" data-bgnf="${esc(xem.id)}" data-ten="Mẫu ${esc(ten)}">Xem mẫu</button>` : ''}${goc ? `<button class="lacp" data-bgnf="${esc(goc.id)}" data-ten="Mẫu ${esc(ten)} (${lo})">${lo}</button>` : ''}${!xem && !goc ? '<small class="mut">Chưa có file</small>' : ''}</span></div>`;
   }).join('') + '</section>';
 }
@@ -1703,7 +1704,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-02.10'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-03.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
