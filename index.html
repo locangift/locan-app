@@ -298,6 +298,7 @@ html.noel header{box-shadow:inset 0 -2px 0 #fff}
 .kseg{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;align-items:center;margin-bottom:10px}@media (max-width:560px){.kseg{grid-template-columns:1fr 1fr}.kseg input{grid-column:1/-1}}.ksr{max-width:56%}.kseg button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--nga);background:#fff;color:var(--muc);font:inherit;font-size:14px;font-weight:700;cursor:pointer}.kseg button[aria-selected=true]{background:var(--son);border-color:var(--son);color:var(--kem)}
 .kseg input{min-width:0;min-height:40px;border:1px solid var(--nga);border-radius:12px;padding:6px 12px;font:inherit;font-size:15px;background:#fff;color:var(--muc)}
 .ksch .chip span{opacity:.7;font-weight:500;margin-left:2px}.ksch .kswarn{border-color:#E8B4AE;color:#B3261E}.ksch .kswarn[aria-pressed=true]{background:#B3261E;border-color:#B3261E;color:#fff}
+.kspt{font-size:13.5px;color:#B3261E}.kspt b{font-variant-numeric:tabular-nums}.ksptd{width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;margin-bottom:6px}
 .kstk{margin:2px 2px 10px;color:var(--nhat);font-size:13.5px}.kstk b{color:var(--muc)}.kstk .ok{color:#2F7A4B}.kstk .bad{color:#B3261E}
 .ksds{display:grid;gap:10px}@media (min-width:1000px){.ksds{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 .ks{background:#fff;border:1px solid var(--nga);border-radius:14px;overflow:hidden}.ks.mo{border-color:#D9C9B3}
@@ -1489,18 +1490,42 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-bgnlai]')) bgnTai(true);
   if (e.target.closest('[data-maulai]')) mauTai(true);
 });
+/* 04/12 08:50 anh Nix: mục Nhà cung cấp ghi thêm khoản phải trả và của đơn nào.
+   Xét các đơn Run / Giao hàng. Phải trả NCC cho 1 đơn = khoản chi đã ghi sổ mà chưa trả (đối tác là NCC này)
+   + phần DTKP còn lại của các khoản DTKP ghi NCC này (DTKP − đã trả − đã ghi chưa trả, không âm). */
+let NCC_PT = null;
+const nccPtChuan = () => (S.data.orders || []).filter((o) => o.tt === 'Run' || o.tt === 'Giao hàng').map((o) => { const DK = dtkpGhiChu(o); return { o, chi: gdCua(o).filter((x) => x[1] === 'C'), dk: DK ? DK.items.filter((x) => x.v != null && x.ncc) : [] }; });
+function nccPhaiTra(n) {
+  const kh = [nd(n.ten), nd(n.ma)].filter((x) => x.length >= 3); if (!kh.length) return [];
+  const khop = (s) => { const d = nd(s || ''), d2 = d.replace(/\s/g, ''); return !!d && kh.some((x) => d.includes(x) || d2.includes(x.replace(/\s/g, ''))); };
+  const out = [];
+  (NCC_PT || (NCC_PT = nccPtChuan())).forEach(({ o, chi, dk }) => {
+    const c = chi.filter((x) => khop(x[3])), daTra = c.filter((x) => x[6]).reduce((a, x) => a + x[5], 0), chuaTra = c.filter((x) => !x[6]).reduce((a, x) => a + x[5], 0);
+    const dkN = dk.filter((x) => khop(x.ncc)).reduce((a, x) => a + x.v, 0), conDk = Math.max(0, dkN - daTra - chuaTra), tong = chuaTra + conDk;
+    if (tong > 0) out.push({ o, chuaTra, conDk, dkN, daTra, tong });
+  });
+  return out.sort((a, b) => (a.o.han || '9') < (b.o.han || '9') ? -1 : 1);
+}
+function vNccPt(pt, mo) {
+  if (!pt.length) return '';
+  const tong = pt.reduce((a, x) => a + x.tong, 0);
+  if (!mo) return `<div class="kspt">Phải trả <b>${tr(tong)}</b> · ${pt.slice(0, 2).map((x) => esc(x.o.ma)).join(', ')}${pt.length > 2 ? ` +${pt.length - 2} đơn` : ''}</div>`;
+  return `<div class="hlab">Phải trả · ${pt.length} đơn · ${tr(tong)}</div>${pt.map((x) => `<button class="ksgd ksptd" data-open="${esc(x.o.ma)}"><span>${esc(x.o.ma)}<small>${[x.chuaTra ? `đã ghi sổ, chưa trả ${tr(x.chuaTra)}` : '', x.conDk ? `còn theo DTKP ${tr(x.conDk)} (DTKP ${tr(x.dkN)}${x.daTra ? `, đã trả ${tr(x.daTra)}` : ''})` : '', x.o.han ? `hạn giao ${dm(x.o.han)}` : ''].filter(Boolean).join(' · ')}</small></span><b class="am">${soVN(x.tong)}</b></button>`).join('')}`;
+}
 function vNcc(n) {
-  const id = 'ncc:' + (n.ma || n.ten), mo = KS.mo.has(id), nh = nhomNcc(n), soBg = bgnCua(n).length;
+  const id = 'ncc:' + (n.ma || n.ten), mo = KS.mo.has(id), nh = nhomNcc(n), soBg = bgnCua(n).length, pt = nccPhaiTra(n);
   const tim = nd([n.ma, n.ten, n.loai, n.cc, n.lh, n.sdt, n.dc, n.gia].join(' '));
   let than = '';
   if (mo) {
-    const chi = nccChi(n), tong = chi.reduce((a, x) => a + x.g[5], 0), soDon = new Set(chi.map((x) => x.ma)).size;
+    /* 04/12: khoản chưa trả đã nằm ở mục Phải trả, nên Đã chi chỉ tính khoản đã trả */
+    const chi = nccChi(n).filter((x) => x.g[6]), tong = chi.reduce((a, x) => a + x.g[5], 0), soDon = new Set(chi.map((x) => x.ma)).size;
     than = `<div class="ksb">${n.thieu ? `<div class="ksthieu">Còn thiếu: ${esc(n.thieu)}</div>` : ''}${vBgNcc(n)}
       <div class="hlab">Sản phẩm, dịch vụ</div>${ksDong([['Mã NCC', n.ma], ['Loại', n.loai], ['Cung cấp', n.cc], ['Giá / ghi chú', n.gia]])}
       <div class="hlab">Liên hệ</div>${ksDong([['Người liên hệ', n.lh], ['SĐT', n.sdt ? telLink(n.sdt) : '', 1], ['Email / Zalo', n.mail], ['Địa chỉ', dcMap(n.dc), 1], ['Thanh toán', n.tt], ['Xuất hóa đơn', n.hd]]) || '<p class="mut">Chưa có thông tin liên hệ.</p>'}
+      ${vNccPt(pt, true)}
       ${chi.length ? `<div class="hlab">Đã chi theo đơn · ${soDon} đơn · ${tr(tong)}</div>${chi.slice(0, 6).map(({ g, ma }) => `<div class="ksgd"><span>${esc(g[4] || g[2] || 'Chi')}<small>${esc(g[0])} · ${esc(ma)}</small></span><b class="am">−${soVN(Math.abs(g[5]))}</b></div>`).join('')}` : ''}</div>`;
   }
-  return `<div class="ks${mo ? ' mo' : ''}" data-tim="${esc(tim)}" data-nhom="${nh}" data-thieudc="${n.dc ? 0 : 1}"><button class="ksh" data-ksmo="${esc(id)}" aria-expanded="${mo}"><span class="ksl"><b>${esc(n.ten || n.ma)}</b>${n.cc ? `<small class="kscc">${esc(n.cc)}</small>` : ''}</span><span class="kstag">${esc(n.loai || TEN_NHOM[nh])}</span><span class="ksv" aria-hidden="true">${mo ? '▴' : '▾'}</span></button><div class="kslc">${ksLienHe(n.lh, n.sdt, n.dc)}${soBg && !mo ? `<button class="bgnmo" data-ksmo="${esc(id)}">📄 ${soBg} bảng giá</button>` : ''}</div>${than}</div>`;
+  return `<div class="ks${mo ? ' mo' : ''}" data-tim="${esc(tim)}" data-nhom="${nh}" data-thieudc="${n.dc ? 0 : 1}" data-pt="${pt.length ? 1 : 0}"><button class="ksh" data-ksmo="${esc(id)}" aria-expanded="${mo}"><span class="ksl"><b>${esc(n.ten || n.ma)}</b>${n.cc ? `<small class="kscc">${esc(n.cc)}</small>` : ''}</span><span class="kstag">${esc(n.loai || TEN_NHOM[nh])}</span><span class="ksv" aria-hidden="true">${mo ? '▴' : '▾'}</span></button><div class="kslc">${ksLienHe(n.lh, n.sdt, n.dc)}${vNccPt(pt, false)}${soBg && !mo ? `<button class="bgnmo" data-ksmo="${esc(id)}">📄 ${soBg} bảng giá</button>` : ''}</div>${than}</div>`;
 }
 /* 02/12 00:39 anh Nix: mẫu hồ sơ bấm mở ngay trong mục Lộc Ấn. File ở OneDrive › Hung Hung Thinh › Mau bieu:
    bản "xem trước" (PDF) để xem nhanh, bản Excel/Word để tải về điền (nút ⤴ trong khung xem). */
@@ -1544,16 +1569,17 @@ function vKhSup() {
     return `${seg}<div class="ksds">${ds.length ? ds.map((x) => vKhach(x.k)).join('') : '<p class="mut">Chưa đọc được tab Khách hàng. Bấm làm mới để tải lại.</p>'}</div><p class="ksrong mut" hidden>Không có khách nào khớp.</p>`;
   }
   if (BGN.files === null && !BGN.dang && !BGN.loi) bgnTai();
-  const dem = { all: nc.length }; nc.forEach((n) => { const g = nhomNcc(n); dem[g] = (dem[g] || 0) + 1; if (!n.dc) dem.thieudc = (dem.thieudc || 0) + 1; });
-  const chips = [['all', 'Tất cả']].concat(Object.keys(TEN_NHOM).filter((g) => dem[g]).map((g) => [g, TEN_NHOM[g]])).concat(dem.thieudc ? [['thieudc', '⚠ Thiếu địa chỉ']] : []);
+  NCC_PT = null; const ptTong = nc.reduce((a, n) => a + nccPhaiTra(n).reduce((b, x) => b + x.tong, 0), 0);
+  const dem = { all: nc.length, pt: nc.filter((n) => nccPhaiTra(n).length).length }; nc.forEach((n) => { const g = nhomNcc(n); dem[g] = (dem[g] || 0) + 1; if (!n.dc) dem.thieudc = (dem.thieudc || 0) + 1; });
+  const chips = [['all', 'Tất cả']].concat(Object.keys(TEN_NHOM).filter((g) => dem[g]).map((g) => [g, TEN_NHOM[g]])).concat(dem.pt ? [['pt', 'Còn phải trả']] : []).concat(dem.thieudc ? [['thieudc', '⚠ Thiếu địa chỉ']] : []);
   const ds = nc.slice().sort((a, b) => Object.keys(TEN_NHOM).indexOf(nhomNcc(a)) - Object.keys(TEN_NHOM).indexOf(nhomNcc(b)) || String(a.ma || a.ten).localeCompare(String(b.ma || b.ten)));
   return `${seg}<div class="chips ksch">${chips.map((c) => `<button class="chip${c[0] === 'thieudc' ? ' kswarn' : ''}" data-ksloc="${c[0]}" aria-pressed="${KS.loc === c[0]}">${c[1]} <span>${dem[c[0]] || 0}</span></button>`).join('')}</div>
-    <p class="kstk">${nc.length} nhà cung cấp · xếp theo loại${dem.thieudc ? ` · <span class="bad">${dem.thieudc} NCC chưa có địa chỉ, anh gửi Lisa để bổ sung vào sổ</span>` : ''}</p><div class="ksds">${ds.length ? ds.map(vNcc).join('') : '<p class="mut">Chưa đọc được tab Nhà cung cấp. Bấm làm mới để tải lại.</p>'}</div><p class="ksrong mut" hidden>Không có nhà cung cấp nào khớp.</p>`;
+    <p class="kstk">${nc.length} nhà cung cấp · xếp theo loại${ptTong > 0 ? ` · phải trả <b>${tr(ptTong)}</b> cho ${dem.pt} NCC` : ''}${dem.thieudc ? ` · <span class="bad">${dem.thieudc} NCC chưa có địa chỉ, anh gửi Lisa để bổ sung vào sổ</span>` : ''}</p><div class="ksds">${ds.length ? ds.map(vNcc).join('') : '<p class="mut">Chưa đọc được tab Nhà cung cấp. Bấm làm mới để tải lại.</p>'}</div><p class="ksrong mut" hidden>Không có nhà cung cấp nào khớp.</p>`;
 }
 function ksLoc() {
   const q = nd(KS.tim.trim()); let hien = 0;
   document.querySelectorAll('.ksds > .ks').forEach((el) => {
-    const okLoc = KS.mode !== 'ncc' || KS.loc === 'all' || (KS.loc === 'thieudc' ? el.dataset.thieudc === '1' : el.dataset.nhom === KS.loc);
+    const okLoc = KS.mode !== 'ncc' || KS.loc === 'all' || (KS.loc === 'thieudc' ? el.dataset.thieudc === '1' : KS.loc === 'pt' ? el.dataset.pt === '1' : el.dataset.nhom === KS.loc);
     const ok = okLoc && (!q || el.dataset.tim.includes(q)); el.hidden = !ok; if (ok) hien++;
   });
   const r = document.querySelector('.ksrong'); if (r) r.hidden = hien > 0;
@@ -1710,7 +1736,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-03.03'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-04.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
