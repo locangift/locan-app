@@ -1267,11 +1267,11 @@ function vuaChu() { document.querySelectorAll('[data-fit]').forEach((el) => { le
 window.addEventListener('resize', vuaChu);
 /* 03/12 14:16 anh Nix: nút mở đúng kênh Slack của đơn (link ở cột "Slack" tab Đơn hàng, Lisa tạo kênh cho đơn Run/Giao hàng) */
 const slackUrl = (o) => (o && /^https:\/\/[a-z0-9-]+\.slack\.com\/archives\/[A-Z0-9]+$/.test(o.slack || '')) ? o.slack : '';
-const slackBtn = (o) => { const u = slackUrl(o); return u ? `<a class="ib slk" href="${esc(u)}" target="_blank" rel="noopener" aria-label="Trao đổi đơn này trên Slack" style="margin-left:auto;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Slack</span></a>` : ''; };
+const slackBtn = (o) => { const u = ''; /* 05/12 20:00 anh Nix: tạm bỏ nút Slack vì đang dùng bot Zalo; muốn bật lại thì đổi thành slackUrl(o) */ return u ? `<a class="ib slk" href="${esc(u)}" target="_blank" rel="noopener" aria-label="Trao đổi đơn này trên Slack" style="margin-left:auto;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Slack</span></a>` : ''; };
 function vChiTiet(o) {
   const [dl, dc] = due(o), t = S.data.today;
   const bar = (lab, a, b, col) => `<div style="margin-top:8px"><div class="lt" style="display:flex;justify-content:space-between;font-size:12.5px"><span style="font-weight:600">${lab}</span><span><b>${tr(a)}</b> / ${tr(b)}</span></div><div class="trk" style="height:12px;margin-top:3px"><i style="width:${b ? Math.min(100, Math.round(a / b * 100)) : 0}%;background:${col}"></i></div></div>`;
-  return `<div class="sh shd"><button class="back" data-close aria-label="Quay lại"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>${noelNon(thumb(o, 's44'))}<div class="shm"><b class="ser" data-fit>${esc(o.ma)}</b><span class="shs">${tomTatSp(o.sp) ? `<i>${esc(tomTatSp(o.sp))}</i>` : ''}<em class="tag ${ttCls(o)}">${esc(o.tt)}</em></span></div>${slackBtn(o)}<button class="ib ${S.busy ? 'spin' : ''}" data-reload aria-label="Làm mới" style="margin-left:${slackUrl(o) ? '0' : 'auto'};flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div>
+  return `<div class="sh shd"><button class="back" data-close aria-label="Quay lại"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>${noelNon(thumb(o, 's44'))}<div class="shm"><b class="ser" data-fit>${esc(o.ma)}</b><span class="shs">${tomTatSp(o.sp) ? `<i>${esc(tomTatSp(o.sp))}</i>` : ''}<em class="tag ${ttCls(o)}">${esc(o.tt)}</em></span></div>${slackBtn(o)}<button class="ib ${S.busy ? 'spin' : ''}" data-reload aria-label="Làm mới" style="margin-left:auto;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div>
   <main class="ctd" style="padding-bottom:40px"><div class="ccl">
   <div class="card" id="ttdon">${vTT(o)}</div>
   <div class="card" id="tien">${vTien(o)}</div></div><div class="ccr">
@@ -1736,7 +1736,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-04.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-05.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
