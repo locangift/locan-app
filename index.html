@@ -1094,7 +1094,8 @@ function vQT(o) {
     const thieu = !fail && i <= idx && need.some((d) => d[1] === false);
     return `<details class="gdd" data-k="${esc(key)}" ${open ? 'open' : ''}><summary><b>${i + 1}. ${g}</b><span class="gds ${thieu ? 'w' : ok === need.length ? 'g' : ''}">${ok}/${need.length} chứng từ${ss.length ? ' · ' + xong + '/' + ss.length + ' bước' : ''}</span></summary>${docs.map((d, j) => row(d, i, j)).join('')}${ss.length ? '<div class="gsub">Các bước</div>' + ss.map(step).join('') : ''}</details>`;
   }).join('');
-  return `<div class="hh2"><b>Quy trình đơn</b>${fail ? '<span class="tag t-idle">Failed · đơn không thành</span>' : `<span class="mut">đang ở ${esc(o.tt)}</span>`}</div><div class="gdl">${pill}</div>${L ? vBanCu() : HS.ma === o.ma && HS.err ? `<div class="err" style="margin:2px 0 6px">Chưa đọc được thư mục OneDrive: ${esc(HS.err)}</div>` : '<div class="mut" style="margin:2px 0 6px">Đang đối chiếu chứng từ với thư mục OneDrive…</div>'}${sec}`;
+  const nutFail = o.tt === 'Bid' && isNix() ? '<div style="margin:6px 0 10px"><button class="bpb2" data-tt="Failed" style="border-color:#B3261E;color:#B3261E">✕ Rớt thầu (chuyển Failed)</button></div>' : '';
+  return `<div class="hh2"><b>Quy trình đơn</b>${fail ? '<span class="tag t-idle">Failed · đơn không thành</span>' : `<span class="mut">đang ở ${esc(o.tt)}</span>`}</div><div class="gdl">${pill}</div>${nutFail}${L ? vBanCu() : HS.ma === o.ma && HS.err ? `<div class="err" style="margin:2px 0 6px">Chưa đọc được thư mục OneDrive: ${esc(HS.err)}</div>` : '<div class="mut" style="margin:2px 0 6px">Đang đối chiếu chứng từ với thư mục OneDrive…</div>'}${sec}`;
 }
 document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.classList && d.classList.contains('gdd')) QT[d.dataset.k] = d.open; }, true);
 /* ---------- Timeline 10 bước: bấm vào bước để xem quy tắc và xác nhận ---------- */
@@ -1183,9 +1184,11 @@ document.addEventListener('click', (e) => {
 /* Ô "Đã hoàn thành": phải đủ 3 người đồng ý (27/11 23:29 anh Nix). Đồng ý lưu ở máy chủ (data.duyet["mã|bước"] = {người: giờ}) */
 const BA_NGUOI = [['Nix', 'Nix'], ['anh Tâm', 'Tâm'], ['anh Trung', 'Trung']];
 /* 27/11 23:34 anh Nix: người xác nhận từng bước (Trung: 1, 8, 9 thu; Tâm: 2-7, 9 trả NCC; bước 10 cả 3). 23:35: anh Nix xác nhận được mọi bước, bước 1-9 anh xác nhận là xong luôn */
-const DUYET_AI = { 1: ['anh Trung'], 2: ['anh Tâm'], 3: ['anh Tâm'], 4: ['anh Tâm'], 5: ['anh Tâm'], 6: ['anh Tâm'], 7: ['anh Tâm'], 8: ['anh Trung'], 9: ['anh Trung', 'anh Tâm'], 10: ['Nix', 'anh Tâm', 'anh Trung'] };
+const DUYET_AI = { 1: ['anh Trung'], 2: ['anh Tâm'], 3: ['anh Tâm'], 4: ['anh Tâm'], 5: ['anh Tâm'], 6: ['anh Tâm'], 7: ['anh Tâm'], 8: ['anh Trung'], 9: ['anh Trung', 'anh Tâm'], 10: ['Nix'] };
 const duocDuyet = (so) => S.data && (S.data.nguoi === 'Nix' || (DUYET_AI[so] || []).includes(S.data.nguoi));
+/* 07/12/2026 12:58 anh Nix: bước 10 có nút Done, chỉ anh Nix bấm; đơn Bid có nút Failed (rớt thầu), chỉ anh Nix bấm. Ghi trạng thái qua action 'tt' của máy chủ */
 function vHoanThanh(o, s) {
+  if (s.so >= 10) return isNix() ? `<div class="htx"><div class="hth"><b>Chuyển đơn sang Done</b></div><div class="mut">Chỉ anh Nix chuyển được. Đơn sẽ sang trạng thái Done.</div><button class="hgo" data-tt="Done">✓ Done</button></div>` : `<div class="htx"><div class="hth"><b>Chuyển đơn sang Done</b></div><div class="mut" style="text-align:center">Chỉ anh Nix chuyển được trạng thái Done</div></div>`;
   const dy = ((S.data && S.data.duyet) || {})[o.ma + '|' + s.so] || {}, me = S.data.nguoi, can = DUYET_AI[s.so] || BA_NGUOI.map((x) => x[0]);
   const ai = BA_NGUOI.filter(([k]) => can.includes(k) || dy[k]), n = can.filter((k) => dy[k]).length, toi = !!dy[me];
   const ghi = s.so === 9 ? 'Trung xác nhận thu đủ, Tâm xác nhận trả đủ NCC' : s.so >= 10 ? 'Cần cả 3 người xác nhận' : '';
@@ -1204,6 +1207,19 @@ document.addEventListener('click', async (e) => {
     else toast(ok ? 'Đã ghi xác nhận, chờ người còn lại' : 'Đã bỏ xác nhận');
     paintTL();
   } catch (x) { alert('Chưa ghi được: ' + x.message); paintTL(); }
+});
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-tt]'); if (!b || !S.open) return;
+  const ma = S.open, tt = b.dataset.tt, o = S.data.orders.find((x) => x.ma === ma);
+  if (!isNix()) { alert('Chỉ anh Nix chuyển được trạng thái đơn.'); return; }
+  if (!o || (tt === 'Failed' && o.tt !== 'Bid') || (tt === 'Done' && o.tt === 'Bid')) return;
+  if (!confirm(tt === 'Done' ? 'Chuyển đơn ' + ma + ' sang Done?' : 'Đơn ' + ma + ' rớt thầu, chuyển sang Failed?')) return;
+  const nhan = b.textContent; b.disabled = true; b.textContent = 'Đang lưu…';
+  try {
+    await api({ action: 'tt', ma, tt });
+    o.tt = tt; toast(tt === 'Done' ? 'Đã chuyển đơn sang Done ✓' : 'Đã chuyển đơn sang Failed');
+    await load(S.code);
+  } catch (x) { b.disabled = false; b.textContent = nhan; alert('Chưa chuyển được: ' + x.message + (/action|không hỗ trợ|unknown/i.test(String(x.message)) ? '\n\nMáy chủ chưa có lệnh đổi trạng thái, cần cập nhật Apps Script.' : '')); }
 });
 /* Sơ đồ các bước (dùng ở chi tiết đơn và ở Tiến độ từng đơn) */
 function metroCua(o, sel) {
@@ -1736,7 +1752,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-05.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-07.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
