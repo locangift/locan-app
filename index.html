@@ -1753,7 +1753,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-10.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-10.02'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -1838,10 +1838,13 @@ function hon(f, cur) {
   if (pf !== pc && lech < 2 * 3600e3) return pf;
   return f.sua > cur.sua || (f.sua === cur.sua && pf);
 }
+/* 10/12 anh Nix: một file làm nhiều việc (vd file khách gửi = lệnh SX = file in). Tên file ghi các nhãn nối bằng ' + ' (vd "File khách gửi + LSX + File in - <mã đơn> - tên"); file hiện ở mọi nhóm đã ghi trên tên, chỉ lưu 1 bản trên OneDrive */
+const NHAN_K = { bg: 'Báo giá', dtkp: 'DTKP', lsx: 'LSX', hd: 'Hợp đồng', kh: 'File khách gửi', fsx: 'File in', mau: 'Mẫu duyệt', anh: 'Ảnh SP', gh: 'PGH', nt: 'UNC', hdk: 'Hóa đơn' };
+function loaiNhieu(f) { const m = String(f.ten || '').split(' - ')[0]; if (m.indexOf(' + ') < 0) return null; const ks = m.split(' + ').map((x) => Object.keys(NHAN_K).find((k) => NHAN_K[k] === x.trim())).filter(Boolean); return ks.length > 1 ? ks : null; }
 function locHoSo(files) {
   const by = {};
-  (files || []).forEach((f) => { const k = loaiFile(f); if (!k) return; const g = k + '|' + goc(f); const cur = by[g];
-    if (!cur || hon(f, cur)) by[g] = Object.assign({ k }, f); });
+  (files || []).forEach((f) => { const ks = loaiNhieu(f) || [loaiFile(f)]; ks.forEach((k) => { if (!k) return; const g = k + '|' + goc(f); const cur = by[g];
+    if (!cur || hon(f, cur)) by[g] = Object.assign({}, f, { k }); }); });
   return Object.values(by).sort((a, b) => (a.sua < b.sua ? 1 : -1));
 }
 /* 27/11 15:56 anh Nix: bỏ khung "Hồ sơ đơn hàng" (Quy trình đơn đã có ＋ và Mở cho từng chứng từ).
@@ -1937,6 +1940,15 @@ async function guiLo(ma, k, list) {
 }
 /* Chọn file bằng 1 ô chọn file cố định ngoài phần giao diện vẽ lại: trên iPhone, quay về từ màn hình chọn file app tự tải lại số liệu và vẽ lại, ô chọn file nằm trong đơn bị thay mới nên mất sự kiện chọn file (lỗi anh Nix báo 27/11 12:52) */
 const PICK = { ma: '', k: '', luc: 0 };
+/* Hỏi file này dùng cho những loại hồ sơ nào (mặc định đúng loại vừa bấm ＋); trả về mảng loại hoặc null nếu hủy */
+function hoiNhieuLoai(k0, files) {
+  return new Promise((ok) => {
+    const d = document.createElement('div'); d.className = 'mds giua'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35)';
+    d.innerHTML = `<div class="mdsb" role="dialog" aria-label="Chọn loại hồ sơ" style="max-width:420px;width:92%;max-height:86vh;overflow:auto"><div class="hh2"><b>File dùng cho loại hồ sơ nào?</b></div><div class="mut" style="margin:2px 0 8px">${files.length} file, chỉ lưu 1 bản trên OneDrive. Tick nhiều loại nếu một file làm nhiều việc.</div>${Object.keys(NHAN_K).map((k) => { const l = LOAI.find((x) => x[0] === k); return `<label style="display:flex;gap:8px;align-items:center;padding:6px 0"><input type="checkbox" value="${k}" ${k === k0 ? 'checked' : ''}> ${esc(l ? l[1] : k)}</label>`; }).join('')}<div class="fa" style="margin-top:10px"><button class="upb" data-ok>Gửi file</button> <button class="bpb2" data-huy>Hủy</button></div></div>`;
+    document.body.appendChild(d);
+    d.addEventListener('click', (e) => { if (e.target.closest('[data-ok]')) { const ks = [...d.querySelectorAll('input:checked')].map((x) => x.value); if (!ks.length) { alert('Chọn ít nhất một loại.'); return; } d.remove(); ok(ks); } else if (e.target.closest('[data-huy]') || e.target === d) { d.remove(); ok(null); } });
+  });
+}
 const tenLoaiNgan = (k) => ((LOAI.find((l) => l[0] === k) || [, ''])[1] || '').split(' / ')[0];
 function chonFile(ma, k, cb) {
   let i = document.getElementById('pick-in');
@@ -1948,7 +1960,7 @@ function chonFile(ma, k, cb) {
       const files = [...i.files], ma2 = PICK.ma, k2 = PICK.k, cb = PICK.cb; i.value = ''; PICK.luc = 0; PICK.cb = null;
       if (cb) { if (files.length) cb(files); return; }
       if (!files.length || !ma2 || !k2) return;
-      guiVaBao(ma2, k2, files);
+      hoiNhieuLoai(k2, files).then((ks) => { if (ks && ks.length) guiVaBao(ma2, ks.length > 1 ? ks : ks[0], files); });
     });
   }
   PICK.ma = ma; PICK.k = k; PICK.cb = cb || null; PICK.luc = Date.now(); i.click();
@@ -2125,6 +2137,7 @@ const POV = { mode: '' };
 const loaiDoan = (ten) => { const t = fold('/' + ten); if (BO.test(t)) return ''; const l = LOAI.find((x) => x[2].test(t)); return l ? l[0] : ''; };
 /* Tên file khi lưu vào đơn: <mã đơn> - <loại> - <tên gốc>; giữ tên gốc để không ghi đè file cùng loại */
 function tenHS(ma, k, name) {
+  if (Array.isArray(k)) { const dot2 = name.lastIndexOf('.'); return k.map((x) => NHAN_K[x] || x).join(' + ') + ' - ' + ma + ' - ' + (dot2 > 0 ? name.slice(0, dot2) : name).trim() + (dot2 > 0 ? name.slice(dot2) : ''); }
   const ten = (LOAI.find((l) => l[0] === k) || [, ''])[1].split(' / ')[0], dot = name.lastIndexOf('.');
   const du = dot > 0 ? name.slice(dot) : '', goc0 = (dot > 0 ? name.slice(0, dot) : name).trim();
   /* 01/12 anh Nix: tên file "<Loại> - <Mã đơn> - ver N"; máy chủ đánh số ver / Final ngay sau khi gửi */
@@ -2409,15 +2422,16 @@ function vNoteFile() {
     <select data-nfloai="${i}" aria-label="Loại hồ sơ"><option value="">— Chọn loại hồ sơ —</option>${optLoai(x.k)}</select></span><button class="hx" data-nfbo="${i}" aria-label="Bỏ file ${esc(x.f.name)}">✕</button></div>`).join('')
     + `<button type="button" class="nfadd" data-nfadd ${NOTE.busy ? 'disabled' : ''}><i aria-hidden="true">＋</i>${NOTE.files.length ? 'Thêm file / ảnh' : 'Đính kèm file hoặc ảnh'}</button>`;
 }
-async function guiVaBao(ma, k, files) {
-  hsChon(ma); toast('Đang gửi ' + files.length + ' file ' + tenLoaiNgan(k) + '…');
+async function guiVaBao(ma, kk, files) {
+  const ks = Array.isArray(kk) ? kk : [kk], k = ks[0], tenL = ks.map(tenLoaiNgan).join(' + ');
+  hsChon(ma); toast('Đang gửi ' + files.length + ' file ' + tenL + '…');
   const truoc = HS.up.length;
   try {
-    await guiLo(ma, k, files.map((f) => ({ f, ten: tenHS(ma, k, f.name) })));
+    await guiLo(ma, k, files.map((f) => ({ f, ten: tenHS(ma, ks.length > 1 ? ks : k, f.name) })));
     const moi = HS.up.slice(truoc); if (moi.some((u) => u.dung)) { toast('Đã dừng gửi file'); return; }
     const loi = moi.filter((u) => u.err).map((u) => u.ten + ': ' + u.err.replace(/^Gửi chưa được: /, ''));
     if (loi.length) alert('Chưa gửi được ' + loi.length + ' file:\n' + loi.join('\n') + '\n\nAnh chụp màn hình này gửi Lisa nhé.');
-    else toast('Đã lưu ' + files.length + ' file ' + tenLoaiNgan(k) + ' vào đơn ✓');
+    else toast('Đã lưu ' + files.length + ' file ' + tenL + ' vào đơn ✓');
   } catch (err) { alert('Chưa gửi được: ' + ((err && err.message) || err)); }
 }
 async function guiFileNote(ma, list) {
