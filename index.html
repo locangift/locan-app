@@ -1767,7 +1767,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-10.03'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-10.04'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -2797,8 +2797,11 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#pov
 function loadAv() { api({ action: 'av' }).then((av) => { if (S.data && av && Object.keys(av).length) { S.data.av = Object.assign({}, S.data.av || {}, av); S.avOd = av; render(); } }).catch(() => {}); }
 function load(code, force) {
   S.busy = true; S.err = ''; render();
-  const ok = (data) => { boBuocTronGoi(data); S.busy = false; if (force) toast('Đã cập nhật số liệu lúc ' + (data.docLuc || '').slice(0, 5)); if (S.avOd) data.av = Object.assign({}, data.av || {}, S.avOd); const first = !S.data; S.data = data; apBG(data); apDTKP(data); S.code = code; store.set('la-code', code); render(); setTimeout(hsNen, 2500); if (S.moSau) { const g = typeof S.moSau === 'string' ? { ma: S.moSau } : S.moSau; if (data.orders.some((o) => o.ma === g.ma)) { S.moSau = null; denDich(g); } else if (force) { S.moSau = null; toast('Chưa thấy đơn ' + g.ma + ' trong sổ'); } } if (first && !window.__MOCK) loadAv(); daTai(first); };
-  const fail = (e) => { S.busy = false; const m = (e && e.message) || String(e); if (/mã đăng nhập/i.test(m)) { S.data = null; store.set('la-code', null); } S.err = m; render(); };
+  /* 10/12 anh Nix: app chạy chậm. Mở lại là hiện ngay số liệu lần trước (lưu trên máy), số liệu mới tải ngầm rồi thay vào */
+  const luuDL = (data) => { try { store.set('la-dl', JSON.stringify({ c: code, d: data })); } catch (x) {} };
+  const ok = (data, tuMay) => { if (!tuMay) luuDL(data); boBuocTronGoi(data); S.busy = !!tuMay; S.luc = tuMay ? 0 : Date.now(); if (force) toast('Đã cập nhật số liệu lúc ' + (data.docLuc || '').slice(0, 5)); if (S.avOd) data.av = Object.assign({}, data.av || {}, S.avOd); const first = !S.data || S.tuMay; S.tuMay = !!tuMay; S.data = data; apBG(data); apDTKP(data); S.code = code; store.set('la-code', code); render(); if (!tuMay) setTimeout(hsNen, 2500); if (S.moSau) { const g = typeof S.moSau === 'string' ? { ma: S.moSau } : S.moSau; if (data.orders.some((o) => o.ma === g.ma)) { S.moSau = null; denDich(g); } else if (force) { S.moSau = null; toast('Chưa thấy đơn ' + g.ma + ' trong sổ'); } } if (first && !window.__MOCK) loadAv(); if (!tuMay) daTai(first); };
+  const fail = (e) => { S.busy = false; if (S.tuMay && S.data && !/mã đăng nhập/i.test((e && e.message) || '')) { S.tuMay = false; toast('Chưa cập nhật được số liệu mới, đang hiện số liệu lần trước'); render(); return; } const m = (e && e.message) || String(e); if (/mã đăng nhập/i.test(m)) { S.data = null; store.set('la-code', null); } S.err = m; render(); };
+  if (!S.data && !force && !window.__MOCK) { try { const c = JSON.parse(store.get('la-dl') || 'null'); if (c && c.c === code && c.d && c.d.orders) ok(c.d, true); } catch (x) {} }
   if (window.google && google.script && google.script.run) google.script.run.withSuccessHandler(ok).withFailureHandler(fail).layDuLieu(code);
   else if (!window.__MOCK) fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ code, force: !!force }) })
     .then((r) => r.json()).then((j) => (j.ok ? ok(j.data) : fail(new Error(j.error)))).catch(() => fail(new Error('Không kết nối được máy chủ. Kiểm tra mạng rồi bấm làm mới.')));
@@ -2818,7 +2821,7 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('submit', (e) => { e.preventDefault(); if (e.target.id === 'f-login') { const c = ($('#code').value || '').trim(); if (c) load(c); } });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.open) { S.open = null; render(); } });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || !S.data || !S.code) return; if (PICK.luc && Date.now() - PICK.luc < 120000) return; if (Date.now() - (S.kiemLuc || 0) > 600000) kiemBanMoi(); load(S.code); layMoCho().then((m) => { if (m) moTB(m); }); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || !S.data || !S.code) return; if (PICK.luc && Date.now() - PICK.luc < 120000) return; if (Date.now() - (S.kiemLuc || 0) > 600000) kiemBanMoi(); if (Date.now() - (S.luc || 0) > 45000) load(S.code); layMoCho().then((m) => { if (m) moTB(m); }); });
 /* Nút làm mới: nạp bản app mới nếu có, lấy số liệu mới nhất (bỏ qua bộ nhớ 60 giây của máy chủ), làm mới hồ sơ đơn đang mở và hộp thư đến */
 async function lamMoiTatCa() {
   if (S.busy) return;
