@@ -1095,7 +1095,8 @@ function vQT(o) {
     return `<details class="gdd" data-k="${esc(key)}" ${open ? 'open' : ''}><summary><b>${i + 1}. ${g}</b><span class="gds ${thieu ? 'w' : ok === need.length ? 'g' : ''}">${ok}/${need.length} chứng từ${ss.length ? ' · ' + xong + '/' + ss.length + ' bước' : ''}</span></summary>${docs.map((d, j) => row(d, i, j)).join('')}${ss.length ? '<div class="gsub">Các bước</div>' + ss.map(step).join('') : ''}</details>`;
   }).join('');
   const nutFail = o.tt === 'Bid' && isNix() ? '<div style="margin:6px 0 10px"><button class="bpb2" data-tt="Failed" style="border-color:#B3261E;color:#B3261E">✕ Rớt thầu (chuyển Failed)</button></div>' : '';
-  return `<div class="hh2"><b>Quy trình đơn</b>${fail ? '<span class="tag t-idle">Failed · đơn không thành</span>' : `<span class="mut">đang ở ${esc(o.tt)}</span>`}</div><div class="gdl">${pill}</div>${nutFail}${L ? vBanCu() : HS.ma === o.ma && HS.err ? `<div class="err" style="margin:2px 0 6px">Chưa đọc được thư mục OneDrive: ${esc(HS.err)}</div>` : '<div class="mut" style="margin:2px 0 6px">Đang đối chiếu chứng từ với thư mục OneDrive…</div>'}${sec}`;
+  const nutDone = isNix() && o.tt !== 'Bid' && o.tt !== 'Done' && o.tt !== 'Failed' && !(o.cur && o.cur.so === 10) ? '<div style="margin:6px 0 10px"><button class="bpb2" data-tt="Done" data-ep="1">✓ Chuyển Done (anh Nix, kể cả khi thiếu hồ sơ)</button></div>' : '';
+  return `<div class="hh2"><b>Quy trình đơn</b>${fail ? '<span class="tag t-idle">Failed · đơn không thành</span>' : `<span class="mut">đang ở ${esc(o.tt)}</span>`}</div><div class="gdl">${pill}</div>${nutFail}${nutDone}${L ? vBanCu() : HS.ma === o.ma && HS.err ? `<div class="err" style="margin:2px 0 6px">Chưa đọc được thư mục OneDrive: ${esc(HS.err)}</div>` : '<div class="mut" style="margin:2px 0 6px">Đang đối chiếu chứng từ với thư mục OneDrive…</div>'}${sec}`;
 }
 document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.classList && d.classList.contains('gdd')) QT[d.dataset.k] = d.open; }, true);
 /* ---------- Timeline 10 bước: bấm vào bước để xem quy tắc và xác nhận ---------- */
@@ -1213,10 +1214,10 @@ document.addEventListener('click', async (e) => {
   const ma = S.open, tt = b.dataset.tt, o = S.data.orders.find((x) => x.ma === ma);
   if (!isNix()) { alert('Chỉ anh Nix chuyển được trạng thái đơn.'); return; }
   if (!o || (tt === 'Failed' && o.tt !== 'Bid') || (tt === 'Done' && o.tt === 'Bid')) return;
-  if (!confirm(tt === 'Done' ? 'Chuyển đơn ' + ma + ' sang Done?' : 'Đơn ' + ma + ' rớt thầu, chuyển sang Failed?')) return;
+  if (!confirm(tt === 'Done' ? 'Chuyển đơn ' + ma + ' sang Done' + (b.dataset.ep ? ' dù chưa đủ bước/hồ sơ' : '') + '?' : 'Đơn ' + ma + ' rớt thầu, chuyển sang Failed?')) return;
   const nhan = b.textContent; b.disabled = true; b.textContent = 'Đang lưu…';
   try {
-    await api({ action: 'tt', ma, tt });
+    await api({ action: 'tt', ma, tt, ep: b.dataset.ep ? 1 : 0 });
     o.tt = tt; toast(tt === 'Done' ? 'Đã chuyển đơn sang Done ✓' : 'Đã chuyển đơn sang Failed');
     await load(S.code);
   } catch (x) { b.disabled = false; b.textContent = nhan; alert('Chưa chuyển được: ' + x.message + (/action|không hỗ trợ|unknown/i.test(String(x.message)) ? '\n\nMáy chủ chưa có lệnh đổi trạng thái, cần cập nhật Apps Script.' : '')); }
@@ -1752,7 +1753,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-07.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-10.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
