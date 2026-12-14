@@ -335,6 +335,9 @@ nav.tabs .tab{white-space:nowrap}.stats.st4{grid-template-columns:repeat(5,minma
 .tlh-t{font-size:12px;color:var(--nhat);text-align:center}.tlh-t b{color:var(--son)}
 .gdn{display:block;min-height:13px;font-size:11px;line-height:13px;font-weight:700;font-variant-numeric:tabular-nums;color:#2F7A4B;white-space:nowrap;margin-bottom:3px}.gdn.h{color:#8A5A00}
 .gdt{display:block;min-height:17px;margin-bottom:3px}.gdt:not(:empty){background:var(--son);color:#fff;border-radius:999px;padding:1px 7px;font-size:10.5px;line-height:15px;font-weight:700;white-space:nowrap;position:relative;z-index:1}.gd{align-items:center}
+.tqs{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-top:1px solid #E6DCCD}.tqs>span{font-weight:700;font-size:14.5px}.tqs>span small{margin-left:6px;font-size:11.5px;font-weight:400;color:var(--nhat)}.tqs>b{font-size:16px;font-variant-numeric:tabular-nums}.tqs>b small{margin-left:8px;font-size:13px;color:#1F5C37}
+.tqs.tqln>b{color:#1F5C37}.tqs.tqln.am>b,.tqs.tqln.am>b small{color:var(--bad)}.tqs:first-of-type{border-top:0;padding-top:2px}
+.tqbang{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 2px}.tqbang th{text-align:left;font-size:11.5px;font-weight:600;color:var(--nhat);padding:5px 4px;border-bottom:1px solid #E6DCCD;background:#FAF6EE}.tqbang th:nth-child(n+2),.tqbang td:nth-child(n+2){text-align:right}.tqbang td{padding:7px 4px;border-bottom:1px solid #EFE7DA;font-variant-numeric:tabular-nums;vertical-align:top}.tqbang tr:last-child td{border-bottom:0}.tqbang tr.kc td{color:var(--nhat)}.tqbang td em{font-size:11px}
 </style>
 </head>
 <body>
@@ -1020,7 +1023,13 @@ function vTT(o, chiCt) {
   const dau = `<div class="tqh"><span class="hlab">Tổng quan đơn hàng${coBG ? (B.tuGhi ? '<span>báo giá từ ghi chú</span>' : '') : '<span>chưa có báo giá</span>'}</span><span class="tqr">${tong}<button class="tqg" data-tqgon aria-expanded="${!tqGon}">${tqGon ? 'Mở ▾' : 'Thu gọn ▴'}</button></span></div>`;
   if (tqGon) return `${dau}<div class="tqf"><span>${cuoi}</span></div>`;
   if (chiCt) return vCT(o, B, r, { co, truoc, vm, ks, vs, tc, chuaRo, coBG });
-  return `${dau}${hang}${lech}<div class="tqf"><span>${cuoi}</span><button class="tqb" data-tqct>Chi tiết ›</button></div>${false ? `<div class="tqct">${vCT(o, B, r, { co, truoc, vm, ks, vs, tc, chuaRo, coBG })}<button class="tqdg" data-tqct data-cuon="ttdon">Thu gọn chi tiết ▴</button></div>` : ''}`;
+  /* 14/12 23:24 anh Nix: Tổng quan dạng bảng: Tổng doanh thu, từng hàng (SL, đơn giá, thành tiền), DTKP, Lợi nhuận + % */
+  const dtG = coBG && co.length ? tc : (o.dt || 0), k = o.dtkp || 0, ln = dtG - k, pt = dtG > 0 ? (ln / dtG * 100).toFixed(1).replace('.', ',') : '';
+  const lbV = tong ? (tong.match(/<small>(.*?)<\/small>/) || [])[1] || '' : '';
+  const hang2 = coBG ? `<table class="tqbang"><thead><tr><th>Hàng hoá</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>${B.items.map((x) => `<tr${x.cong ? '' : ' class="kc"'}><td>${esc(x.hh || 'Hàng hoá')}${x.cong ? '' : ' <em>không cộng</em>'}</td><td>${x.sl != null ? esc(soVN(x.sl) + (x.dvt ? ' ' + x.dvt : '')) : ''}</td><td>${x.dg != null ? esc(soVN(x.dg)) + 'đ' : ''}</td><td><b>${x.tt != null ? gon(x.tt) : '–'}</b></td></tr>`).join('')}</tbody></table>` : hang;
+  const bang = `<div class="tqs"><span>Tổng doanh thu${lbV ? `<small>${lbV}</small>` : ''}</span><b>${dtG > 0 ? gon(dtG) : '–'}</b></div>${hang2}<div class="tqs"><span>DTKP</span><b>${k > 0 ? gon(k) : 'chưa có'}</b></div><div class="tqs tqln${ln < 0 && k > 0 ? ' am' : ''}"><span>Lợi nhuận</span><b>${k > 0 && dtG > 0 ? gon(Math.abs(ln)).replace(/^/, ln < 0 ? '−' : '') + '<small>' + pt + '%</small>' : '–'}</b></div>`;
+  const dau2 = dau.replace(tong, '');
+  return `${dau2}${bang}${lech}<div class="tqf"><span>${cuoi}</span><button class="tqb" data-tqct>Chi tiết ›</button></div>${false ? `<div class="tqct">${vCT(o, B, r, { co, truoc, vm, ks, vs, tc, chuaRo, coBG })}<button class="tqdg" data-tqct data-cuon="ttdon">Thu gọn chi tiết ▴</button></div>` : ''}`;
 }
 const NHAN_ANH = { mau: 'Mẫu duyệt', anh: 'Ảnh thực tế', bg: 'Báo giá', kh: 'Khách gửi', hd: 'Chứng từ chốt', gh: 'Phiếu giao', nt: 'Chứng từ thu', hdk: 'Hóa đơn', lsx: 'Lệnh SX', fsx: 'File SX', dtkp: 'DTKP' };
 /* Phần "Chi tiết" (16:15 anh Nix: soạn lại cho đẹp, xổ ra đầy đủ, kèm hình ảnh) */
@@ -1914,7 +1923,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-14.20'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-14.21'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
