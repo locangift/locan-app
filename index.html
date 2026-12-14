@@ -231,7 +231,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--son)
 .it.bad{background:var(--badb)}.it.bad svg{color:var(--bad)}.it.bad .chs span{border-color:transparent;color:var(--bad)}
 .gdl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:6px 0 10px}
 .gd{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;font-size:12px;font-weight:600;color:var(--nhat);text-align:center}
-.gd:not(:last-child)::after{content:'';position:absolute;top:14px;left:calc(50% + 17px);right:calc(-50% + 17px);height:2px;background:var(--ke)}
+.gd:not(:last-child)::after{content:'';position:absolute;top:30px;left:calc(50% + 17px);right:calc(-50% + 17px);height:2px;background:var(--ke)}
 .gd i{width:30px;height:30px;border-radius:15px;display:grid;place-items:center;font-style:normal;background:var(--nga);color:var(--nhat);font-weight:700;font-size:13px}
 .gd.x i{background:var(--ok);color:#fff}.gd.x:not(:last-child)::after{background:var(--ok)}
 .gd.c i{background:var(--son);color:var(--kem);box-shadow:0 0 0 4px rgba(142,42,30,.15)}.gd.c{color:var(--son);font-weight:700}
@@ -323,7 +323,7 @@ nav.tabs .tab{white-space:nowrap}.stats.st4{grid-template-columns:repeat(5,minma
 .tnb{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-height:26px;align-content:center}.tnb b{font-size:14.5px}.tn:not(.x):not(.c):not(.t) .tnb b{color:var(--nhat);font-weight:600}
 .tnb b,.tnd,.tnp{white-space:nowrap}.tnd{font-size:13px;font-variant-numeric:tabular-nums;color:#2F7A4B;font-weight:700}.tn.c .tnd{color:var(--son)}.tn.t .tnd{color:var(--bad)}.tnp{font-size:12px;color:var(--nhat)}.tnp.bad{color:var(--bad);font-weight:700}
 .tl6t{margin:2px 0 6px 42px;font-size:12.5px;color:var(--nhat)}.tl6t b{color:var(--son)}
-.tlh{margin:4px 0 10px}.tlh-bar{position:relative;height:88px;margin:0 6px}.tlh-ln{position:absolute;left:2%;right:2%;top:42px;height:3px;border-radius:2px;background:#E6DCCD}
+.tlh{margin:4px 0 10px}.tlh-bar{position:relative;height:56px;margin:0 6px}.tlh-ln{position:absolute;left:2%;right:2%;top:42px;height:3px;border-radius:2px;background:#E6DCCD}
 .tlh-fill{position:absolute;top:42px;height:3px;border-radius:2px;background:#2F7A4B}
 .tlp{position:absolute;top:33px;transform:translateX(-50%);border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:inherit}
 .tlp i{width:21px;height:21px;border-radius:50%;background:var(--ok);color:#fff;font:700 11px/21px inherit;font-style:normal;text-align:center;border:2px solid #fff;box-shadow:0 0 0 1px var(--ok)}
@@ -333,6 +333,7 @@ nav.tabs .tab{white-space:nowrap}.stats.st4{grid-template-columns:repeat(5,minma
 .tlh-now{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;height:42px}.tlh-now b{font-size:11.5px;background:var(--son);color:#fff;border-radius:999px;padding:2px 9px;white-space:nowrap}
 .tlh-now::after{content:"";width:2px;flex:1;background:var(--son)}
 .tlh-t{font-size:12px;color:var(--nhat);text-align:center}.tlh-t b{color:var(--son)}
+.gdn{display:block;min-height:13px;font-size:11px;line-height:13px;font-weight:700;font-variant-numeric:tabular-nums;color:#2F7A4B;white-space:nowrap;margin-bottom:3px}.gdn.h{color:#8A5A00}
 </style>
 </head>
 <body>
@@ -1182,11 +1183,10 @@ function cayTG(o, r) {
   const dots = pts.sort((p, q) => p.d.localeCompare(q.d) || p.z.so - q.z.so).map((x) => {
     const L = +pc(x.d); row = L - prev < 13 ? 1 - row : 0; prev = L;
     const c = x.han ? (r.steps[4].tre ? 't' : 'h') : 'x';
-    return `<button class="tlp ${c} r${row}" style="left:${L}%" data-b6="${x.z.so}"><i>${x.han ? '5' : x.z.so}</i><span>${x.han ? 'hạn ' : ''}${dm(x.d)}</span></button>`;
+    return `<button class="tlp ${c} r${row}" style="left:${L}%" data-b6="${x.z.so}"><i>${x.han ? '5' : x.z.so}</i></button>`;
   }).join('');
   const fill = Math.max(0, Math.min(98, +pc(today) - 2));
-  const tong = days(today, a);
-  return `<div class="tlh"><div class="tlh-bar"><div class="tlh-ln"></div><div class="tlh-fill" style="left:2%;width:${fill}%"></div>${dots}<div class="tlh-now" style="left:${pc(today)}%"><b>Hôm nay ${dm(today)}</b></div></div><div class="tlh-t">Đã chạy <b>${tong} ngày</b> kể từ ${dm(a)} · chấm số = ngày xong bước đó, vòng nét đứt = hạn giao</div></div>`;
+    return `<div class="tlh"><div class="tlh-bar"><div class="tlh-ln"></div><div class="tlh-fill" style="left:2%;width:${fill}%"></div>${dots}<div class="tlh-now" style="left:${pc(today)}%"><b>Hôm nay ${dm(today)}</b></div></div></div>`;
 }
 function vQT(o) {
   const idx = GD.indexOf(o.tt), fail = o.tt === 'Failed', h = o.hoSo || {};
@@ -1207,7 +1207,7 @@ function vQT(o) {
   const row = ([ten, v, bb, k, op], gi, j) => { const [c, s] = em(v, bb), m = mo(k), tn = ten.replace(/\s*\(.*\)$/, ''), gn = ghiMuc(o, tn), sob = KBUOC_DOC[k] || ({ Bid: 1, Run: 2, 'Giao hàng': 8, Done: 9 })[GD[gi]] || 0; return `<div class="ck${gn.length ? ' coghi' : ''}" id="qck-${gi}-${j}"><em class="${c}">${s}</em><span>${esc(ten)}${op && op.ghi ? `<small class="ckt cki">${esc(op.ghi)}</small>` : ''}${conThem(k, v) ? '<small class="ckt">gửi thêm được tới khi đủ file</small>' : ''}${k === 'dtkp' && DK ? `<small class="ckt">từ ghi chú · ${tr(DK.tong)}${DK.thieu ? ' + ' + DK.thieu + ' khoản chưa có giá' : ''}</small>` : ''}${k === 'bg' && BGN ? `<small class="ckt">từ ghi chú · ${vnd(BGN.tc)} ${BGN.vat.v ? 'gồm VAT' : 'không VAT'}</small>` : ''}</span>${m ? '' : `<small>${v === 'cho' ? 'nút duyệt sắp có' : bb ? 'bắt buộc' : 'không bắt buộc'}</small>`}${m}${cong(ten, v, k, op)}${v === 'cho' ? '' : `<button class="qmo qghi" data-qghi="${esc(tn)}" data-qso="${sob}" aria-label="Ghi chú ${esc(tn)}">✏️${gn.length ? ` ${gn.length}` : ''}</button>`}${gn.length ? `<small class="ckg">📝 ${esc(gn[0].ai || '')} ${esc(gn[0].t || '')}: ${esc(String(gn[0].nd).slice(tn.length + 1).trim())}</small>` : ''}</div>`; };
   const step = (s) => { const c = s.tt === 'Xong' ? '#2F7A4B' : s.tt === 'Trễ' ? '#B3261E' : s.tt === 'Đang làm' ? '#2B5F9E' : '#D9CFC0'; return `<div class="sl"><i style="background:${c}"></i><b>${esc(s.ten.replace(/^\d+\.\s*/, ''))}</b><span class="tag ${s.tt === 'Xong' ? 't-ok' : s.tt === 'Trễ' ? 't-bad' : s.tt === 'Đang làm' ? 't-run' : 't-idle'}">${esc(s.tt)}</span>${(() => { const n = notesCua(o.ma).filter((x) => x.so === s.so).length; return `<button class="qmo qghi sghi" data-sghi="${s.so}" aria-label="Ghi chú bước ${esc(s.ten)}">✏️${n ? ' ' + n : ''}</button>`; })()}<small>${esc(s.ai)} · ${s.tt === 'Xong' ? 'xong ' + dm(s.xong) : 'hạn ' + dm(s.hx)}${s.viec ? ' · ' + esc(s.viec) : ''}</small></div>`; };
   const R6 = b6(o), dkh = R6.D;
-  const pill = B6.map((g, i) => { const z = R6.steps[i], c = fail ? 'f' : z.xong ? 'x' : R6.cur === z.so ? 'c' : ''; return `<div class="gd ${c}" data-b6="${z.so}" role="button" tabindex="0"><i>${c === 'x' ? '✓' : z.so}</i><span>${g.ten}</span></div>`; }).join('');
+  const ngT = fail ? [] : tlNgay(o, R6), pill = B6.map((g, i) => { const z = R6.steps[i], c = fail ? 'f' : z.xong ? 'x' : R6.cur === z.so ? 'c' : '', dn = ngT[i] ? dm(ngT[i]) : (z.so === 5 && !z.xong && o.han ? 'hạn ' + dm(o.han) : ''); return `<div class="gd ${c}" data-b6="${z.so}" role="button" tabindex="0"><small class="gdn${z.so === 5 && !z.xong && o.han && !ngT[i] ? ' h' : ''}">${dn}</small><i>${c === 'x' ? '✓' : z.so}</i><span>${g.ten}</span></div>`; }).join('');
   const s8 = (o.steps || []).find((y) => y.so === 8);
   const sec = B6.map((g, i) => {
     const z = R6.steps[i], docs = g.k.map((k) => dkh[k]).filter(Boolean), need = docs.filter((d) => d[2] && d[1] !== 'cho'), ok = need.filter((d) => d[1] === true).length;
@@ -1914,7 +1914,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-14.16'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-14.18'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
