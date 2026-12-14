@@ -1162,12 +1162,13 @@ function vQT(o) {
     const nGhi = notesCua(o.ma).filter((n) => CU2MOI[n.so] === g.so).length;
     const cap = z.xong ? 'xong' : need.length ? ok + '/' + need.length + ' chứng từ' : z.so === 5 ? 'chưa giao' : '';
     const nutX = isNix() && !fail && !z.xong && z.so >= 2 && z.so <= 5 ? `<div style="margin:8px 0 2px"><button class="bpb2" data-x6="${z.so}">✓ Xác nhận bước ${esc(g.ten)} xong${z.so === 2 && o.tt === 'Bid' ? ' (chuyển Run)' : z.so === 4 ? ' (chuyển Giao hàng)' : ''}</button></div>` : '';
+    const nutD6 = z.so === 6 && isNix() && !fail && o.tt !== 'Bid' ? (o.tt === 'Done' ? '<div class="mut" style="margin:8px 0 2px;font-weight:600">✓ Đơn đã Done</div>' : `<div style="margin:8px 0 2px"><button class="bpb2" data-tt="Done" data-ep="1">✓ Tick Done đơn này</button></div>`) : '';
     const giaoF = z.so === 5 && !z.xong && !fail ? hgForm(o, (String(s8 && s8.viec || '').match(/^Giao lúc (\d{1,2}:\d{2})/) || [])[1] || '') : '';
     const chuaDTKP = z.so === 2 && o.tt === 'Bid' && !R6.dtkpOK ? '<small class="ckt" style="display:block;margin:4px 0">Còn thiếu DTKP có giá nên đơn chưa sang Run được.</small>' : '';
-    return `<details class="gdd" id="qs-${z.so}" data-k="${esc(key)}" ${open ? 'open' : ''}><summary><b>${z.so}. ${g.ten}</b><span class="gds ${thieu ? 'w' : z.xong || (need.length && ok === need.length) ? 'g' : ''}">${cap}</span></summary>${docs.map((d, j) => row(d, i, j)).join('')}${chuaDTKP}${giaoF}${nutX}<div style="margin:6px 0 0"><button class="qmo qghi" data-sghi="${B6_GHI[g.so]}" aria-label="Ghi chú bước ${esc(g.ten)}">✏️ Ghi chú bước${nGhi ? ' (' + nGhi + ')' : ''}</button></div></details>`;
+    return `<details class="gdd" id="qs-${z.so}" data-k="${esc(key)}" ${open ? 'open' : ''}><summary><b>${z.so}. ${g.ten}</b><span class="gds ${thieu ? 'w' : z.xong || (need.length && ok === need.length) ? 'g' : ''}">${cap}</span></summary>${docs.map((d, j) => row(d, i, j)).join('')}${chuaDTKP}${giaoF}${nutX}${nutD6}<div style="margin:6px 0 0"><button class="qmo qghi" data-sghi="${B6_GHI[g.so]}" aria-label="Ghi chú bước ${esc(g.ten)}">✏️ Ghi chú bước${nGhi ? ' (' + nGhi + ')' : ''}</button></div></details>`;
   }).join('');
   const nutFail = o.tt === 'Bid' && isNix() ? '<div style="margin:6px 0 10px"><button class="bpb2" data-tt="Failed" style="border-color:#B3261E;color:#B3261E">✕ Rớt thầu (chuyển Failed)</button></div>' : '';
-  const nutDone = isNix() && o.tt !== 'Bid' && o.tt !== 'Done' && o.tt !== 'Failed' && !(o.cur && o.cur.so === 10) ? '<div style="margin:6px 0 10px"><button class="bpb2" data-tt="Done" data-ep="1">✓ Chuyển Done (anh Nix, kể cả khi thiếu hồ sơ)</button></div>' : '';
+  const nutDone = '';
   /* 10/12 anh Nix: tick nhanh "đã trả đủ nhà cung cấp" ngay trên đơn = xác nhận cùng lúc các bước NVL, In, Thành phẩm còn thiếu */
   const dsTra = (o.steps || []).filter((x) => x.so >= 5 && x.so <= 7 && x.tt !== 'Xong');
   const nutTra = isNix() && !o.tronGoi && !fail && (o.tt === 'Run' || o.tt === 'Giao hàng') && dsTra.length ? `<div style="margin:6px 0 10px"><button class="bpb2" data-tra="${esc(o.ma)}">✓ Đã trả đủ nhà cung cấp (${dsTra.map((x) => esc(x.ten || STEP[x.so - 1] || x.so)).join(', ')})</button></div>` : '';
@@ -1859,7 +1860,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-14.07'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-14.08'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
