@@ -1116,7 +1116,7 @@ function b6(o) {
   const steps = B6.map((g, i) => ({ so: g.so, ten: g.ten, xong: !!xong[i], tre: !xong[i] && ((g.so === 5 && !!o.tre) || (g.so === 6 && !!o.thuTre && idx >= 2)), ngay: ngay[i] }));
   const cur = (steps.find((z) => !z.xong) || steps[5]).so;
   let target = null, ly = '';
-  if (idx < 2 && giaoOK) { target = 2; ly = ev.giao ? 'có ghi chú đã giao hàng' : 'đã có ảnh thực tế sản phẩm'; }
+  if (idx < 2 && giaoOK && (idx >= 1 || dtkpOK)) { target = 2; ly = ev.giao ? 'có ghi chú đã giao hàng' : 'đã có ảnh thực tế sản phẩm'; }
   else if (idx < 1 && chotOK && dtkpOK) { target = 1; ly = (ev.nguon || 'đã có chứng từ chốt') + ' và đã có DTKP'; }
   return { steps, cur, target, ly, D, Q, dtkpOK, chotOK };
 }
@@ -1859,7 +1859,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-14.06'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-14.07'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
