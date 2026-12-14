@@ -323,6 +323,16 @@ nav.tabs .tab{white-space:nowrap}.stats.st4{grid-template-columns:repeat(5,minma
 .tnb{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-height:26px;align-content:center}.tnb b{font-size:14.5px}.tn:not(.x):not(.c):not(.t) .tnb b{color:var(--nhat);font-weight:600}
 .tnb b,.tnd,.tnp{white-space:nowrap}.tnd{font-size:13px;font-variant-numeric:tabular-nums;color:#2F7A4B;font-weight:700}.tn.c .tnd{color:var(--son)}.tn.t .tnd{color:var(--bad)}.tnp{font-size:12px;color:var(--nhat)}.tnp.bad{color:var(--bad);font-weight:700}
 .tl6t{margin:2px 0 6px 42px;font-size:12.5px;color:var(--nhat)}.tl6t b{color:var(--son)}
+.tlh{margin:4px 0 10px}.tlh-bar{position:relative;height:88px;margin:0 6px}.tlh-ln{position:absolute;left:2%;right:2%;top:42px;height:3px;border-radius:2px;background:#E6DCCD}
+.tlh-fill{position:absolute;top:42px;height:3px;border-radius:2px;background:#2F7A4B}
+.tlp{position:absolute;top:33px;transform:translateX(-50%);border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:inherit}
+.tlp i{width:21px;height:21px;border-radius:50%;background:var(--ok);color:#fff;font:700 11px/21px inherit;font-style:normal;text-align:center;border:2px solid #fff;box-shadow:0 0 0 1px var(--ok)}
+.tlp.h i{background:#fff;color:var(--nhat);border:2px dashed #8A5A00;box-shadow:none;line-height:17px}.tlp.t i{background:#fff;color:var(--bad);border:2px dashed var(--bad);box-shadow:none;line-height:17px}
+.tlp span{font-size:11.5px;font-variant-numeric:tabular-nums;color:#2F7A4B;font-weight:700;white-space:nowrap;margin-top:3px}.tlp.h span{color:#8A5A00}.tlp.t span{color:var(--bad)}.tlp.r1 span{margin-top:16px;position:absolute;top:21px}
+.tlp.r1::after{content:"";position:absolute;top:21px;height:14px;width:1px;background:#CFC3B2}
+.tlh-now{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;height:42px}.tlh-now b{font-size:11.5px;background:var(--son);color:#fff;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.tlh-now::after{content:"";width:2px;flex:1;background:var(--son)}
+.tlh-t{font-size:12px;color:var(--nhat);text-align:center}.tlh-t b{color:var(--son)}
 </style>
 </head>
 <body>
@@ -1161,18 +1171,22 @@ function tlNgay(o, r) {
 }
 function cayTG(o, r) {
   const today = S.data.today || new Date().toISOString().slice(0, 10), ng = tlNgay(o, r);
-  let truoc = '';
-  const nut = r.steps.map((z, i) => {
-    const d = ng[i], c = z.xong ? 'x' : z.tre ? 't' : r.cur === z.so ? 'c' : '';
-    let tg = '', ph = '';
-    if (z.xong && d) { tg = dm(d); if (truoc) { const k = days(d, truoc); ph = k > 0 ? '+' + k + ' ngày' : k === 0 ? 'cùng ngày' : ''; } truoc = d; }
-    else if (z.xong) tg = 'đã xong';
-    else if (z.so === 5 && o.han) { const k = days(o.han, today); tg = 'hạn ' + dm(o.han); ph = k < 0 ? 'trễ ' + (-k) + ' ngày' : k === 0 ? 'hôm nay' : 'còn ' + k + ' ngày'; }
-    else if (r.cur === z.so && truoc) { const k = days(today, truoc); tg = 'đang làm'; ph = k > 0 ? k + ' ngày kể từ bước trước' : ''; }
-    return `<div class="tn ${c}" data-b6="${z.so}" role="button" tabindex="0"><i>${z.xong ? '✓' : z.so}</i><div class="tnb"><b>${esc(z.ten)}</b><span class="tnd">${esc(tg)}</span>${ph ? `<span class="tnp ${z.tre || /^trễ/.test(ph) ? 'bad' : ''}">${esc(ph)}</span>` : ''}</div></div>`;
+  const pts = r.steps.map((z, i) => ({ z, d: ng[i], han: false })).filter((x) => x.d);
+  const g5 = r.steps[4];
+  if (!g5.xong && o.han) pts.push({ z: g5, d: o.han, han: true });
+  if (!pts.length) return '';
+  const ds = pts.map((x) => x.d).concat(today).sort(), a = ds[0], b = ds[ds.length - 1], span = Math.max(1, days(b, a));
+  const pc = (d) => (2 + (days(d, a) / span) * 96).toFixed(1);
+  const xs = pts.filter((x) => !x.han).sort((p, q) => p.d.localeCompare(q.d) || p.z.so - q.z.so);
+  let prev = -99, row = 0;
+  const dots = pts.sort((p, q) => p.d.localeCompare(q.d) || p.z.so - q.z.so).map((x) => {
+    const L = +pc(x.d); row = L - prev < 13 ? 1 - row : 0; prev = L;
+    const c = x.han ? (r.steps[4].tre ? 't' : 'h') : 'x';
+    return `<button class="tlp ${c} r${row}" style="left:${L}%" data-b6="${x.z.so}"><i>${x.han ? '5' : x.z.so}</i><span>${x.han ? 'hạn ' : ''}${dm(x.d)}</span></button>`;
   }).join('');
-  const dau = ng.find(Boolean), cuoi = [...ng].reverse().find(Boolean), tong = dau && cuoi && dau !== cuoi ? days(cuoi, dau) : 0;
-  return `<div class="tl6">${nut}</div>${tong > 0 ? `<div class="tl6t">Từ bước đầu đến mốc gần nhất: <b>${tong} ngày</b></div>` : ''}`;
+  const fill = Math.max(0, Math.min(98, +pc(today) - 2));
+  const tong = days(today, a);
+  return `<div class="tlh"><div class="tlh-bar"><div class="tlh-ln"></div><div class="tlh-fill" style="left:2%;width:${fill}%"></div>${dots}<div class="tlh-now" style="left:${pc(today)}%"><b>Hôm nay ${dm(today)}</b></div></div><div class="tlh-t">Đã chạy <b>${tong} ngày</b> kể từ ${dm(a)} · chấm số = ngày xong bước đó, vòng nét đứt = hạn giao</div></div>`;
 }
 function vQT(o) {
   const idx = GD.indexOf(o.tt), fail = o.tt === 'Failed', h = o.hoSo || {};
@@ -1212,7 +1226,7 @@ function vQT(o) {
   /* 10/12 anh Nix: tick nhanh "đã trả đủ nhà cung cấp" ngay trên đơn = xác nhận cùng lúc các bước NVL, In, Thành phẩm còn thiếu */
   const dsTra = (o.steps || []).filter((x) => x.so >= 5 && x.so <= 7 && x.tt !== 'Xong');
   const nutTra = isNix() && !o.tronGoi && !fail && (o.tt === 'Run' || o.tt === 'Giao hàng') && dsTra.length ? `<div style="margin:6px 0 10px"><button class="bpb2" data-tra="${esc(o.ma)}">✓ Đã trả đủ nhà cung cấp (${dsTra.map((x) => esc(x.ten || STEP[x.so - 1] || x.so)).join(', ')})</button></div>` : '';
-  return `<div class="hh2"><b>Quy trình đơn</b>${fail ? '<span class="tag t-idle">Failed · đơn không thành</span>' : `<span class="mut">đang ở ${esc(o.tt)} · bước ${R6.cur}/6</span>`}</div>${fail ? `<div class="gdl">${pill}</div>` : cayTG(o, R6)}${nutFail}${nutDone}${nutTra}${L ? vBanCu() : HS.ma === o.ma && HS.err ? `<div class="err" style="margin:2px 0 6px">Chưa đọc được thư mục OneDrive: ${esc(HS.err)}</div>` : '<div class="mut" style="margin:2px 0 6px">Đang đối chiếu chứng từ với thư mục OneDrive…</div>'}${sec}`;
+  return `<div class="hh2"><b>Quy trình đơn</b>${fail ? '<span class="tag t-idle">Failed · đơn không thành</span>' : `<span class="mut">đang ở ${esc(o.tt)} · bước ${R6.cur}/6</span>`}</div>${fail ? '' : cayTG(o, R6)}<div class="gdl">${pill}</div>${nutFail}${nutDone}${nutTra}${L ? vBanCu() : HS.ma === o.ma && HS.err ? `<div class="err" style="margin:2px 0 6px">Chưa đọc được thư mục OneDrive: ${esc(HS.err)}</div>` : '<div class="mut" style="margin:2px 0 6px">Đang đối chiếu chứng từ với thư mục OneDrive…</div>'}${sec}`;
 }
 document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.classList && d.classList.contains('gdd')) QT[d.dataset.k] = d.open; }, true);
 /* ---------- Timeline 10 bước: bấm vào bước để xem quy tắc và xác nhận ---------- */
@@ -1900,7 +1914,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-14.15'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-14.16'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
