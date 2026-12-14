@@ -496,8 +496,7 @@ function vThuChi() {
   <div class="card"><div class="row" style="margin:0"><h2 style="font-size:17px">Còn phải chi</h2><span class="mut">hạn sớm ở trên</span></div>
   ${chi.map((o) => { const late = o.han && o.han < t && !o.giaoXong; return ln(o, o.conChi, o.han ? 'Trả xưởng · ' + dm(o.han) : 'Trả xưởng', late ? 't-bad' : o.han && days(o.han, t) <= 5 ? 't-warn' : 't-idle', mc, '#8E2A1E'); }).join('')}
   ${T.chiCoDinh ? `<div class="ln" style="cursor:default"><span class="lt"><span>Chi cố định tháng tới</span><span class="lr"><b>${tr(T.chiCoDinh)}</b><span class="tag t-idle">Đầu tháng</span></span></span><span class="trk"><i style="width:${Math.max(3, Math.round(T.chiCoDinh / mc * 100))}%;background:#8E2A1E"></i></span></div>` : ''}</div>
-  <div class="mut">Hạn thu lấy theo bước "Nghiệm thu, thu tiền" trong tab Tiến độ của sổ. Hạn trả xưởng tạm lấy theo hạn giao.</div>
-  ${vHoaDon()}`;
+  <div class="mut">Hạn thu lấy theo bước "Nghiệm thu, thu tiền" trong tab Tiến độ của sổ. Hạn trả xưởng tạm lấy theo hạn giao.</div>`;
 }
 /* ---------- 02/12 09:46 anh Nix: danh sách hóa đơn cuối tab Thu chi (nhiệm vụ anh Tâm) ----------
    Chờ ghi HĐ nháp: đơn có xuất HĐ (hoặc chưa rõ), đã giao / đang giao / sắp giao, chưa có HĐ nháp.
@@ -1915,7 +1914,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-14.19'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-14.20'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
