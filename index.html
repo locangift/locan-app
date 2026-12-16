@@ -1480,7 +1480,7 @@ function render() {
   /* 27/11 22:59: chi tiết đơn cuộn bằng chính trang (không dùng khung cuộn riêng) để iPhone vẽ nội dung liền mạch khi kéo */
   const cu = document.querySelector('.sheet'), cuMa = cu && cu.dataset.ma, cuY = window.scrollY;
   if (o && cuMa !== o.ma && !cu) S.listY = cuY;
-  app.innerHTML = `<header><div class="hr"><div><div class="brand">LỘC ẤN</div><div class="sub">Chào ${esc(d.nguoi)} · số liệu lúc ${esc(d.docLuc || '')}</div></div><div class="hbtns"><button class="ib" data-tb aria-label="Thông báo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9"/><path d="M10.2 20.5a2 2 0 0 0 3.6 0"/></svg><i class="dot" ${tbDaBat() || tbChuaXem() ? 'hidden' : ''}></i><b class="bdg" ${tbChuaXem() ? '' : 'hidden'}>${tbChuaXem() > 9 ? '9+' : tbChuaXem()}</b></button><button class="ib ${S.busy ? 'spin' : ''}" data-reload aria-label="Làm mới số liệu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div></div>
+  app.innerHTML = `<header><div class="hr"><div><div class="brand">LỘC ẤN</div><div class="sub">Chào ${esc(d.nguoi)} · số liệu lúc ${esc(d.docLuc || '')}</div></div><div class="hbtns"><button class="ib" data-taodon aria-label="Tạo đơn hàng mới" title="Tạo đơn hàng mới"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="ib" data-tb aria-label="Thông báo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9"/><path d="M10.2 20.5a2 2 0 0 0 3.6 0"/></svg><i class="dot" ${tbDaBat() || tbChuaXem() ? 'hidden' : ''}></i><b class="bdg" ${tbChuaXem() ? '' : 'hidden'}>${tbChuaXem() > 9 ? '9+' : tbChuaXem()}</b></button><button class="ib ${S.busy ? 'spin' : ''}" data-reload aria-label="Làm mới số liệu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div></div>
   <button class="sbtn" data-search><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="sbt">Tìm đơn hàng, khách, sản phẩm…</span></button>
   ${S.view === 'tq' ? vStats() : ''}</header>
   <main>${S.err ? `<div class="err" style="margin-bottom:10px">${esc(S.err)}</div>` : ''}${V()}${noelCanh()}</main>
@@ -1923,7 +1923,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-14.21'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-16.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -2640,6 +2640,8 @@ function moNote(ma, so, muc) {
   if (NOTE.nd && !muc) doanNote();
   moP('note'); setTimeout(() => { const t = $('#nt'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 80);
 }
+/* 16/12 anh Nix: dấu + ở đầu app để tạo đơn mới ngay (dùng form Đơn mới / khách mới có sẵn; ghi chú không bắt buộc) */
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-taodon]'); if (!b) return; e.stopPropagation(); moNote(''); NOTE.ma = 'MOI'; NOTE.nd = ''; moP('note'); });
 /* Khung chờ gửi file (anh Nix 27/11 17:07): vòng xoay + "Đợi xíu nha bác …", kéo đi đâu cũng được nhưng luôn trong màn hình (dùng chung cách kéo của nút Ghi chú, nhớ chỗ ở la-upl). */
 const UPL = { dang: false, xongLuc: 0, html: '' };
 const tenBac = () => { const n = String((S.data && S.data.nguoi) || '').replace(/^(anh|chị|chi|em)\s+/i, '').trim(); return n || 'ơi'; };
@@ -2727,7 +2729,7 @@ function paintNoteBtn() {
 const NTB_BUT = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="M14.5 5.5l3 3"/></svg>';
 const NTB_NGT = '<svg class="ngt" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="27" r="3" fill="#2E2A26"/><circle cx="40" cy="27" r="3" fill="#2E2A26"/><circle cx="25" cy="26" r="1" fill="#fff"/><circle cx="41" cy="26" r="1" fill="#fff"/><circle cx="17" cy="36" r="4" fill="#F2A7A0" opacity=".55"/><circle cx="47" cy="36" r="4" fill="#F2A7A0" opacity=".55"/><g transform="rotate(8 30 35)"><rect x="27" y="32.2" width="3.2" height="5.6" rx="1.2" fill="#E88C9A"/><rect x="30" y="32.2" width="2.4" height="5.6" fill="#B9B2A8"/><rect x="32.4" y="32.2" width="11" height="5.6" fill="#E07A2E"/><path d="M32.4 35h11" stroke="#C2601B" stroke-width=".8"/><path d="M43.4 32.2 49.5 35 43.4 37.8Z" fill="#F5D6A8"/><path d="M47.4 34 49.5 35 47.4 36Z" fill="#2E2A26"/></g><circle cx="23" cy="43" r="1.6" fill="#2E2A26"/><circle cx="27.5" cy="46" r="1.6" fill="#2E2A26"/><circle cx="32.5" cy="47" r="1.6" fill="#2E2A26"/><circle cx="37.5" cy="46" r="1.6" fill="#2E2A26"/><circle cx="42" cy="43" r="1.6" fill="#2E2A26"/></svg>';
 async function luuNote(xong) {
-  const v = NOTE.nd.trim();
+  const v = NOTE.nd.trim() || (NOTE.ma === 'MOI' ? 'Mở đơn mới trên app' : '');
   if (!v) { NOTE.err = 'Anh gõ nội dung ghi chú trước.'; paintNS(); return; }
   if (!NOTE.ma) { NOTE.err = 'Anh chọn đơn hàng, hoặc chọn "Việc chung".'; paintNS(); return; }
   if (NOTE.files.length && NOTE.ma === 'CHUNG') { NOTE.err = 'Việc chung không có thư mục để lưu file: anh chọn 1 đơn, hoặc bỏ file đính kèm.'; paintNS(); return; }
