@@ -1924,7 +1924,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-16.03'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-16.07'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -2646,14 +2646,13 @@ async function xuatXlsx(ma) {
   const o = S.data.orders.find((x) => x.ma === ma); if (!o) return;
   const bt = document.querySelector('[data-xlsx]'); if (bt) { bt.disabled = true; bt.textContent = 'Đang tạo file…'; }
   try {
-    const X = await napJS('./lib/xlsx.full.min.js', 'XLSX'); if (!X) throw new Error('Không tải được bộ tạo Excel, anh thử lại khi có mạng.');
+    const EX = await napJS('./lib/exceljs.min.js', 'ExcelJS'); if (!EX) throw new Error('Không tải được bộ tạo Excel, anh thử lại khi có mạng.');
     const L = gdCua(o), thu = L.filter((x) => x[1] === 'T'), chi = L.filter((x) => x[1] === 'C'), DK = dtkpGhiChu(o), B = bgCua(o);
-    const so = (v) => (v == null || v === '' || isNaN(+v)) ? '' : Math.round(+v);
     const dtkp = DK ? DK.tong : o.dtkp || 0, dt = o.dt || 0, daThu = o.daThu || 0, daChi = o.daChi || 0;
     /* Khớp khoản chi thực tế vào từng khoản DTKP (cùng cách với phần Đã chi trong app) */
     const R = [], ngoai = HM.map(() => ({ tt: 0, no: 0 }));
     if (DK && DK.items.length) {
-      DK.items.forEach((x) => R.push({ ten: x.ten, ncc: x.ncc || '', mt: x.mt || '', dk: x.v, tt: 0, no: 0, hm: hmDK(x), tu: nd([x.ten, x.ncc, x.mt].join(' ')).split(/[^a-z0-9]+/).filter((w) => w.length >= 3) }));
+      DK.items.forEach((x) => R.push({ ten: x.ten, ncc: x.ncc || '', dk: x.v, tt: 0, no: 0, hm: hmDK(x), tu: nd([x.ten, x.ncc, x.mt].join(' ')).split(/[^a-z0-9]+/).filter((w) => w.length >= 3) }));
       chi.forEach((x) => {
         const cat = hmSo(x[2]), c = R.filter((r) => r.hm === cat), txt = nd(x[3] + ' ' + x[4]);
         if (!c.length) { ngoai[cat][x[6] ? 'tt' : 'no'] += x[5]; return; }
@@ -2661,55 +2660,93 @@ async function xuatXlsx(ma) {
         best[x[6] ? 'tt' : 'no'] += x[5];
       });
     } else {
-      const dk = HM.map(() => 0), tt = HM.map(() => 0), no = HM.map(() => 0);
+      const tt = HM.map(() => 0), no = HM.map(() => 0);
       chi.forEach((x) => { const i = hmSo(x[2]); if (x[6]) tt[i] += x[5]; else no[i] += x[5]; });
-      HM.forEach((h, i) => { if (tt[i] || no[i]) R.push({ ten: h, ncc: '', mt: '', dk: null, tt: tt[i], no: no[i] }); });
+      HM.forEach((h, i) => { if (tt[i] || no[i]) R.push({ ten: h, ncc: '', dk: null, tt: tt[i], no: no[i] }); });
     }
-    const wb = X.utils.book_new(), ws = (rows, cols) => { const w = X.utils.aoa_to_sheet(rows); w['!cols'] = cols.map((c) => ({ wch: c })); return w; };
-    /* 1. Tổng quan */
-    const ln = dt - dtkp, lnTT = daThu - daChi;
-    const t1 = [
-      ['CHI TIẾT ĐƠN HÀNG', o.ma], ['Khách', ((S.data.khach || []).find((k) => k.ma === o.kh) || {}).ten || o.kh || ''], ['Sản phẩm', o.sp || ''], ['Trạng thái', o.tt || ''], ['Ngày nhận', o.nhan ? dm(o.nhan) : ''], ['Hạn giao', o.han ? dm(o.han) : (o.hanText || '')], [],
-      ['', 'Dự kiến', 'Thực tế', 'Chênh lệch'],
-      ['Doanh thu (dự kiến / đã thu)', so(dt), so(daThu), { f: 'C9-B9' }],
-      ['Chi phí (DTKP / đã chi)', so(dtkp), so(daChi), { f: 'C10-B10' }],
-      ['Lợi nhuận', { f: 'B9-B10' }, { f: 'C9-C10' }, { f: 'C11-B11' }],
-      ['% lợi nhuận trên doanh thu', { f: 'IF(B9>0,B11/B9,0)' }, { f: 'IF(C9>0,C11/C9,0)' }, ''], [],
-      ['Còn phải thu', so(conThu(o))], ['Chưa trả nhà cung cấp', so(chi.filter((x) => !x[6]).reduce((a, x) => a + x[5], 0))], [],
-      ['Ghi chú', 'Dự kiến = doanh thu dự kiến − DTKP. Thực tế = đã thu − đã chi. Chênh lệch thực tế − dự kiến (số âm ở dòng Chi phí = chi ít hơn dự trù).'],
-      ['Xuất lúc', new Date().toLocaleString('vi-VN')]
-    ];
-    const w1 = ws(t1, [38, 18, 18, 18]);
-    ['B11', 'C11', 'D11'].forEach(() => {}); ['B12', 'C12'].forEach((c) => { if (w1[c]) w1[c].z = '0.0%'; });
-    ['B9', 'C9', 'D9', 'B10', 'C10', 'D10', 'B11', 'C11', 'D11', 'B14', 'B15'].forEach((c) => { if (w1[c]) w1[c].z = '#,##0'; });
-    X.utils.book_append_sheet(wb, w1, 'Tổng quan');
-    /* 2. DTKP vs thực tế */
-    const t2 = [['Khoản chi', 'Nhà cung cấp', 'Mô tả', 'DTKP', 'Đã chi thực tế', 'Chưa trả NCC', 'Chênh lệch (thực tế − DTKP)']];
-    R.forEach((r, i) => { const n = i + 2; t2.push([r.ten, r.ncc, r.mt, r.dk == null ? '' : so(r.dk), so(r.tt), so(r.no), { f: `E${n}-D${n}` }]); });
-    HM.forEach((h, i) => { if (ngoai[i].tt || ngoai[i].no) { const n = t2.length + 1; t2.push([h + ' (ngoài DTKP)', '', '', 0, so(ngoai[i].tt), so(ngoai[i].no), { f: `E${n}-D${n}` }]); } });
-    const nA = t2.length; if (nA > 1) t2.push(['TỔNG', '', '', { f: `SUM(D2:D${nA})` }, { f: `SUM(E2:E${nA})` }, { f: `SUM(F2:F${nA})` }, { f: `E${nA + 1}-D${nA + 1}` }]); else t2.push(['Chưa có khoản chi nào trong sổ']);
-    if (!DK) t2.push([], ['Lưu ý', 'DTKP trong sổ chỉ có tổng ' + (dtkp ? so(dtkp).toLocaleString('vi-VN') + 'đ' : '(chưa có)') + ', chưa chia từng khoản; gõ DTKP từng khoản ở Ghi chú (bước DTKP) để app chia và so sánh được.']);
-    const w2 = ws(t2, [34, 22, 30, 16, 16, 16, 22]);
-    for (let r = 2; r <= nA + 1; r++) ['D', 'E', 'F', 'G'].forEach((c) => { const k = c + r; if (w2[k]) w2[k].z = '#,##0'; });
-    X.utils.book_append_sheet(wb, w2, 'DTKP vs thực tế');
+    /* Form mẫu Lộc Ấn: nền trắng, son đô #8E2A1E chỉ làm điểm nhấn, chữ mực #2E2A26, ngà #EDE4D6, kẻ #DDD2C0, chân trang son đô */
+    const SON = 'FF8E2A1E', MUC = 'FF2E2A26', NGA = 'FFEDE4D6', KE = 'FFDDD2C0', XAM = 'FF655D54', XANH = 'FF1F5C37', FT = 'Arial', FS = 'Georgia';
+    const wb = new EX.Workbook(); wb.creator = 'Lộc Ấn'; wb.title = 'Chi tiết đơn ' + o.ma;
+    const ws = wb.addWorksheet('Chi tiết đơn', { views: [{ showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.2, footer: 0.3 } } });
+    ws.columns = [{ width: 40 }, { width: 24 }, { width: 17 }, { width: 17 }, { width: 17 }, { width: 19 }];
+    const NF = '#,##0', PF = '0.0%', COT = 6;
+    const bd = (c, k) => { c.border = Object.assign({}, c.border, k); };
+    const dong = (r, vals, o2 = {}) => { const row = ws.getRow(r); Array.from({ length: COT }, (_, i) => vals[i]).forEach((v, i) => { const c = row.getCell(i + 1); c.value = (v !== undefined && v !== null) ? v : ' '; c.font = Object.assign({ name: FT, size: 10, color: { argb: MUC } }, o2.font || {}); c.alignment = { vertical: 'middle', wrapText: true, horizontal: i === 0 ? 'left' : (o2.al || 'right') }; if (o2.fill) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: o2.fill } }; if (o2.keDuoi !== false) c.border = { bottom: { style: 'thin', color: { argb: KE } } }; }); if (vals.length < COT) ws.mergeCells(r, vals.length, r, COT); if (o2.h) row.height = o2.h; return row; };
+    const muc = (r, ten) => { ws.mergeCells(r, 1, r, COT); const c = ws.getCell(r, 1); c.value = ten; c.font = { name: FS, size: 12, bold: true, color: { argb: SON } }; c.alignment = { vertical: 'middle' }; ws.getRow(r).height = 24; };
+    const dau = (r, vals, canPhai) => { const row = dong(r, vals, { fill: NGA, font: { bold: true, size: 9.5 }, keDuoi: false, h: 22, al: 'right' }); for (let i = 1; i <= COT; i++) { const c = row.getCell(i); c.border = { top: { style: 'medium', color: { argb: SON } }, bottom: { style: 'thin', color: { argb: KE } } }; if (canPhai !== undefined && i - 1 < canPhai) c.alignment = Object.assign({}, c.alignment, { horizontal: 'left' }); } return row; };
+    const tong = (r, vals) => { const row = dong(r, vals, { fill: NGA, font: { bold: true }, keDuoi: false, h: 22 }); for (let i = 1; i <= COT; i++) row.getCell(i).border = { top: { style: 'thin', color: { argb: SON } }, bottom: { style: 'thin', color: { argb: SON } } }; return row; };
+    const fx = (f, v) => ({ formula: f, result: v });
+    /* Đầu trang: logo + tiêu đề */
+    try { const ab = await fetch('./icon-192.png').then((r) => r.arrayBuffer()); const id = wb.addImage({ buffer: ab, extension: 'png' }); ws.addImage(id, { tl: { col: 0.05, row: 0.1 }, ext: { width: 58, height: 58 } }); } catch (e) {}
+    ws.mergeCells('B1:C2'); ws.getCell('B1').value = 'LỘC ẤN'; ws.getCell('B1').font = { name: FS, size: 20, bold: true, color: { argb: SON } }; ws.getCell('B1').alignment = { vertical: 'middle', horizontal: 'left' };
+    ws.mergeCells('D1:F1'); ws.getCell('D1').value = 'CHI TIẾT ĐƠN HÀNG'; ws.getCell('D1').font = { name: FS, size: 17, bold: true, color: { argb: SON } }; ws.getCell('D1').alignment = { horizontal: 'right', vertical: 'middle' };
+    ws.mergeCells('D2:F2'); ws.getCell('D2').value = o.ma; ws.getCell('D2').font = { name: FT, size: 11, bold: true, color: { argb: MUC } }; ws.getCell('D2').alignment = { horizontal: 'right', vertical: 'middle' };
+    ws.getRow(1).height = 26; ws.getRow(2).height = 22; ws.getRow(3).height = 6;
+    for (let i = 1; i <= COT; i++) ws.getCell(3, i).border = { bottom: { style: 'medium', color: { argb: SON } } };
+    ws.mergeCells('A4:C4'); ws.getCell('A4').value = 'Pháp nhân đại diện thương hiệu LỘC ẤN:'; ws.getCell('A4').font = { name: FT, size: 9, italic: true, color: { argb: XAM } };
+    ws.mergeCells('A5:F5'); ws.getCell('A5').value = 'CÔNG TY TNHH TMDV QUẢNG CÁO HƯNG HƯNG THỊNH'; ws.getCell('A5').font = { name: FT, size: 10, bold: true, color: { argb: SON } };
+    ws.mergeCells('A6:F6'); ws.getCell('A6').value = 'MST 0318631254 · Hotline 0903 110 717 · contact@inhunghungthinh.com'; ws.getCell('A6').font = { name: FT, size: 9, color: { argb: XAM } };
+    /* Thông tin đơn */
+    const tenKh = ((S.data.khach || []).find((k) => k.ma === o.kh) || {}).ten || o.kh || '';
+    const han = o.han ? dm(o.han) : (o.hanText || ''), nhan = o.nhan ? dm(o.nhan) : '';
+    const tin = [['Khách hàng', tenKh, 'Trạng thái', o.tt || ''], ['Sản phẩm', o.sp || '', 'Ngày nhận', nhan], ['Mã đơn', o.ma, 'Hạn giao', han]];
+    tin.forEach((t, i) => { const r = 8 + i; ws.getCell(r, 1).value = t[0]; ws.getCell(r, 2).value = t[1]; ws.mergeCells(r, 2, r, 3); ws.getCell(r, 4).value = t[2]; ws.getCell(r, 5).value = t[3]; ws.mergeCells(r, 5, r, 6); [1, 4].forEach((k) => { ws.getCell(r, k).font = { name: FT, size: 9.5, bold: true, color: { argb: XAM } }; }); [2, 5].forEach((k) => { ws.getCell(r, k).font = { name: FT, size: 10, color: { argb: MUC } }; ws.getCell(r, k).alignment = { horizontal: 'left' }; }); });
+    /* 1. Tổng quan tài chính */
+    let r = 12; muc(r++, '1. TỔNG QUAN TÀI CHÍNH');
+    dau(r++, ['Chỉ tiêu', 'Dự kiến', 'Thực tế', 'Chênh lệch'], 1);
+    const rDT = r, rCP = r + 1, rLN = r + 2, rPT = r + 3;
+    dong(rDT, ['Doanh thu (dự kiến / đã thu)', dt, daThu, fx(`C${rDT}-B${rDT}`, daThu - dt)]).eachCell((c, i) => { if (i > 1) c.numFmt = NF; });
+    dong(rCP, ['Chi phí (DTKP / đã chi)', dtkp, daChi, fx(`C${rCP}-B${rCP}`, daChi - dtkp)]).eachCell((c, i) => { if (i > 1) c.numFmt = NF; });
+    const lnDK = dt - dtkp, lnTT = daThu - daChi;
+    tong(rLN, ['LỢI NHUẬN', fx(`B${rDT}-B${rCP}`, lnDK), fx(`C${rDT}-C${rCP}`, lnTT), fx(`C${rLN}-B${rLN}`, lnTT - lnDK)]).eachCell((c, i) => { if (i > 1) c.numFmt = NF; });
+    dong(rPT, ['% lợi nhuận trên doanh thu', fx(`IF(B${rDT}>0,B${rLN}/B${rDT},0)`, dt > 0 ? lnDK / dt : 0), fx(`IF(C${rDT}>0,C${rLN}/C${rDT},0)`, daThu > 0 ? lnTT / daThu : 0), '']).eachCell((c, i) => { if (i > 1) c.numFmt = PF; });
+    r = rPT + 1;
+    const conT = conThu(o), chuaTra = chi.filter((x) => !x[6]).reduce((a, x) => a + x[5], 0);
+    dong(r++, ['Còn phải thu khách', conT, '', '']).getCell(2).numFmt = NF;
+    dong(r++, ['Chưa trả nhà cung cấp', chuaTra, '', '']).getCell(2).numFmt = NF;
+    const gc = ws.getRow(r++); ws.mergeCells(gc.number, 1, gc.number, COT); const gcc = gc.getCell(1); gcc.value = 'Dự kiến = doanh thu dự kiến − DTKP. Thực tế = đã thu − đã chi. Chênh lệch = thực tế − dự kiến.'; gcc.font = { name: FT, size: 8.5, italic: true, color: { argb: XAM } };
+    r++;
+    /* 2. DTKP so với thực tế */
+    muc(r++, '2. DTKP SO VỚI THỰC TẾ TỪNG KHOẢN');
+    dau(r++, ['Khoản chi', 'Nhà cung cấp', 'DTKP', 'Đã chi thực tế', 'Chưa trả NCC', 'Chênh lệch'], 2);
+    const r0 = r; let sDK = 0, sTT = 0, sNo = 0;
+    const them = (ten, ncc, dk, tt, no) => { const row = dong(r, [ten, ncc, dk == null ? '' : dk, tt, no, fx(`D${r}-C${r}`, tt - (dk || 0))]); row.eachCell((c, i) => { if (i > 2) c.numFmt = NF; }); row.getCell(2).alignment = { horizontal: 'left', vertical: 'middle', wrapText: true }; const d = tt - (dk || 0); row.getCell(6).font = { name: FT, size: 10, bold: true, color: { argb: dk != null && d > 0 ? SON : dk != null && d < 0 ? XANH : MUC } }; sDK += dk || 0; sTT += tt; sNo += no; r++; };
+    R.forEach((x) => them(x.ten, x.ncc, x.dk, x.tt, x.no));
+    HM.forEach((h, i) => { if (ngoai[i].tt || ngoai[i].no) them(h + ' (ngoài DTKP)', '', 0, ngoai[i].tt, ngoai[i].no); });
+    if (r === r0) { ws.mergeCells(r, 1, r, COT); ws.getCell(r, 1).value = 'Chưa có khoản chi nào trong sổ.'; ws.getCell(r, 1).font = { name: FT, size: 10, italic: true, color: { argb: XAM } }; r++; }
+    else { tong(r, ['TỔNG', '', fx(`SUM(C${r0}:C${r - 1})`, sDK), fx(`SUM(D${r0}:D${r - 1})`, sTT), fx(`SUM(E${r0}:E${r - 1})`, sNo), fx(`D${r}-C${r}`, sTT - sDK)]).eachCell((c, i) => { if (i > 2) c.numFmt = NF; }); r++; }
+    if (!DK) { ws.mergeCells(r, 1, r, COT); const c = ws.getCell(r, 1); c.value = 'Lưu ý: DTKP trong sổ chỉ có tổng' + (dtkp ? ' ' + Math.round(dtkp).toLocaleString('vi-VN') + 'đ' : ' (chưa có)') + ', chưa chia từng khoản. Gõ DTKP từng khoản ở Ghi chú (bước DTKP) để app chia và so sánh từng khoản.'; c.font = { name: FT, size: 8.5, italic: true, color: { argb: XAM } }; c.alignment = { wrapText: true, vertical: 'top' }; ws.getRow(r).height = 26; r++; }
+    r++;
     /* 3. Đã thu */
-    const t3 = [['Ngày', 'Nội dung', 'Số tiền', 'Trạng thái']].concat(thu.map((x) => [x[0] || '', x[4] || '', so(x[5]), x[6] ? 'Đã thu' : 'Chưa thu']));
-    if (t3.length > 1) t3.push(['TỔNG', '', { f: `SUM(C2:C${t3.length})` }, '']); else t3.push(['Chưa có lần thu nào trong sổ']);
-    const w3 = ws(t3, [14, 60, 18, 14]); for (let r = 2; r <= t3.length; r++) if (w3['C' + r]) w3['C' + r].z = '#,##0';
-    X.utils.book_append_sheet(wb, w3, 'Đã thu');
+    muc(r++, '3. ĐÃ THU');
+    dau(r++, ['Nội dung', 'Ngày', 'Trạng thái', 'Số tiền'], 3);
+    const t0 = r; thu.forEach((x) => { const row = dong(r, [x[4] || '', x[0] || '', x[6] ? 'Đã thu' : 'Chưa thu', x[5]]); row.getCell(4).numFmt = NF; row.getCell(2).alignment = { horizontal: 'left' }; row.getCell(3).alignment = { horizontal: 'left' }; r++; });
+    if (r === t0) { ws.mergeCells(r, 1, r, COT); ws.getCell(r, 1).value = 'Chưa có lần thu nào trong sổ.'; ws.getCell(r, 1).font = { name: FT, size: 10, italic: true, color: { argb: XAM } }; r++; }
+    else { tong(r, ['TỔNG ĐÃ THU', '', '', fx(`SUM(D${t0}:D${r - 1})`, thu.reduce((a, x) => a + x[5], 0))]).getCell(4).numFmt = NF; r++; }
+    r++;
     /* 4. Đã chi */
-    const t4 = [['Ngày', 'Hạng mục', 'Khoản', 'Nội dung', 'Số tiền', 'Trạng thái']].concat(chi.map((x) => [x[0] || '', HM[hmSo(x[2])], x[3] || '', x[4] || '', so(x[5]), x[6] ? 'Đã trả' : 'Chưa trả']));
-    if (t4.length > 1) t4.push(['TỔNG', '', '', '', { f: `SUM(E2:E${t4.length})` }, '']); else t4.push(['Chưa có khoản chi nào trong sổ']);
-    const w4 = ws(t4, [14, 16, 24, 56, 18, 12]); for (let r = 2; r <= t4.length; r++) if (w4['E' + r]) w4['E' + r].z = '#,##0';
-    X.utils.book_append_sheet(wb, w4, 'Đã chi');
+    muc(r++, '4. ĐÃ CHI');
+    dau(r++, ['Khoản / nội dung', 'Hạng mục', 'Ngày', 'Trạng thái', 'Số tiền'], 4);
+    const c0 = r; chi.forEach((x) => { const row = dong(r, [[x[3], x[4]].filter(Boolean).join(' · '), HM[hmSo(x[2])], x[0] || '', x[6] ? 'Đã trả' : 'Chưa trả', x[5]]); row.getCell(5).numFmt = NF; [2, 3, 4].forEach((k) => { row.getCell(k).alignment = { horizontal: 'left', vertical: 'middle' }; }); r++; });
+    if (r === c0) { ws.mergeCells(r, 1, r, COT); ws.getCell(r, 1).value = 'Chưa có khoản chi nào trong sổ.'; ws.getCell(r, 1).font = { name: FT, size: 10, italic: true, color: { argb: XAM } }; r++; }
+    else { tong(r, ['TỔNG ĐÃ CHI', '', '', '', fx(`SUM(E${c0}:E${r - 1})`, chi.reduce((a, x) => a + x[5], 0))]).getCell(5).numFmt = NF; r++; }
+    r++;
     /* 5. Báo giá */
     if (B && B.items && B.items.length) {
-      const t5 = [['Hàng hoá', 'SL', 'ĐVT', 'Đơn giá', 'VAT %', 'Thành tiền (chưa VAT)', 'Cộng vào doanh thu']].concat(B.items.map((x) => [x.hh || '', x.sl == null ? '' : x.sl, x.dvt || '', so(x.dg), x.vat == null ? '' : x.vat, so(x.tt), x.cong ? 'Có' : 'Không']));
-      const w5 = ws(t5, [34, 10, 10, 14, 8, 22, 18]); for (let r = 2; r <= t5.length; r++) ['D', 'F'].forEach((c) => { if (w5[c + r]) w5[c + r].z = '#,##0'; });
-      X.utils.book_append_sheet(wb, w5, 'Báo giá');
+      muc(r++, '5. BÁO GIÁ KHÁCH (CHƯA VAT)');
+      dau(r++, ['Hàng hoá', 'Số lượng', 'Đơn giá', 'VAT', 'Thành tiền', 'Tính vào doanh thu'], 1);
+      const b0 = r; B.items.forEach((x) => { const row = dong(r, [x.hh || '', x.sl == null ? '' : soVN(x.sl) + (x.dvt ? ' ' + x.dvt : ''), x.dg == null ? '' : x.dg, x.vat == null ? '' : x.vat / 100, x.tt == null ? '' : x.tt, x.cong ? 'Có' : 'Không']); row.getCell(3).numFmt = NF; row.getCell(4).numFmt = '0%'; row.getCell(5).numFmt = NF; r++; });
+      r++;
     }
+    /* Chân trang Lộc Ấn */
+    ws.mergeCells(r, 1, r, COT); const ft = ws.getCell(r, 1); ft.value = 'LỘC ẤN - TRAO LỘC, IN ĐẬM DẤU ẤN THƯƠNG HIỆU | Hotline: 0903 110 717 | Cảm ơn quý khách đã tin tưởng!'; ft.font = { name: FT, size: 8.5, bold: true, color: { argb: SON } }; ft.alignment = { horizontal: 'center', vertical: 'middle' };
+    for (let i = 1; i <= COT; i++) ws.getCell(r, i).border = { top: { style: 'medium', color: { argb: SON } } };
+    ws.getRow(r).height = 22; ws.getRow(r + 1).getCell(1).value = 'Xuất từ app Lộc Ấn Điều Hành lúc ' + new Date().toLocaleString('vi-VN'); ws.mergeCells(r + 1, 1, r + 1, COT); ws.getRow(r + 1).getCell(1).font = { name: FT, size: 8, color: { argb: XAM } }; ws.getRow(r + 1).getCell(1).alignment = { horizontal: 'center' };
+    ws.pageSetup.printArea = 'A1:F' + (r + 1);
+    const buf = await wb.xlsx.writeBuffer();
     const ten = String(o.ma).replace(/[^\p{L}\p{N} ._-]/gu, ' ').replace(/\s+/g, ' ').trim() + ' - Chi tiet don.xlsx';
-    X.writeFile(wb, ten);
+    const url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })), a = document.createElement('a');
+    a.href = url; a.download = ten; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
     toast('Đã tạo file ' + ten);
   } catch (e) { toast('Không tạo được file: ' + (e.message || e)); }
   const b2 = document.querySelector('[data-xlsx]'); if (b2) { b2.disabled = false; b2.textContent = '⬇ Xuất Excel chi tiết đơn'; }
