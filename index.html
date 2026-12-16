@@ -338,6 +338,7 @@ nav.tabs .tab{white-space:nowrap}.stats.st4{grid-template-columns:repeat(5,minma
 .tqs{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-top:1px solid #E6DCCD}.tqs>span{font-weight:700;font-size:14.5px}.tqs>span small{margin-left:6px;font-size:11.5px;font-weight:400;color:var(--nhat)}.tqs>b{font-size:16px;font-variant-numeric:tabular-nums}.tqs>b small{margin-left:8px;font-size:13px;color:#1F5C37}
 .tqs.tqln>b{color:#1F5C37}.tqs.tqln.am>b,.tqs.tqln.am>b small{color:var(--bad)}.tqs:first-of-type{border-top:0;padding-top:2px}
 .tqbang{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 2px}.tqbang th{text-align:left;font-size:11.5px;font-weight:600;color:var(--nhat);padding:5px 4px;border-bottom:1px solid #E6DCCD;background:#FAF6EE}.tqbang th:nth-child(n+2),.tqbang td:nth-child(n+2){text-align:right}.tqbang td{padding:7px 4px;border-bottom:1px solid #EFE7DA;font-variant-numeric:tabular-nums;vertical-align:top}.tqbang tr:last-child td{border-bottom:0}.tqbang tr.kc td{color:var(--nhat)}.tqbang td em{font-size:11px}
+.xlb{display:block;width:100%;margin-top:10px;padding:12px;border:1.5px solid var(--son);border-radius:12px;background:#fff;color:var(--son);font:700 14.5px inherit;cursor:pointer}.xlb:disabled{opacity:.6}
 </style>
 </head>
 <body>
@@ -980,7 +981,7 @@ function vTien(o) {
     { const daTra = chi.filter((x) => x[6]).reduce((a, x) => a + x[5], 0), dkt = o.dtkp || 0, con = dkt - daTra;
       chiH += dkt > 0 ? `<div class="tncon ${con < 0 ? 'vuot' : ''}"><span>${con >= 0 ? 'Còn phải chi theo DTKP' : 'Đã chi vượt DTKP'}<small>DTKP ${tr(dkt)} − đã chi ${tr(daTra)}${o.dtkpTu ? ' · DTKP theo ghi chú' : ''}</small></span><b>${tr(Math.abs(con))}</b></div>` : '<div class="tncon"><span>Còn phải chi<small>Đơn chưa có DTKP để so</small></span><b>–</b></div>'; }
   }
-  return `<div class="mut" style="font-weight:600">Tiền của đơn</div>${bar('Đã thu', o.daThu, o.dt, '#2F7A4B', 't', thu.length ? thu.length + ' lần' : '')}${thuH ? `<div class="tnc">${thuH}<button class="tqdg" data-tn="t" data-cuon="tien">Thu gọn Đã thu ▴</button></div>` : ''}${bar('Đã chi', o.daChi, o.dtkp, '#8E2A1E', 'c', chi.length ? chi.length + ' khoản' : '')}${chiH ? `<div class="tnc">${chiH}<button class="tqdg" data-tn="c" data-cuon="tien">Thu gọn Đã chi ▴</button></div>` : ''}${(() => { /* 14/12 anh Nix: lợi nhuận thực tế = đã thu − đã chi, ngay dưới hàng Đã chi */ const ln = (o.daThu || 0) - (o.daChi || 0); return `<div class="lnth ${ln < 0 ? 'am' : ''}"><span>Lợi nhuận thực tế<small>đã thu ${tr(o.daThu || 0)} − đã chi ${tr(o.daChi || 0)}</small></span><b>${ln < 0 ? '−' : ''}${tr(Math.abs(ln))}</b></div>`; })()}${mo('t') || mo('c') ? '' : `<div class="mut" style="margin-top:8px">Doanh thu dự kiến ${tr(o.dt)} · DTKP ${tr(o.dtkp)}${o.dtkpTu ? ' (theo ghi chú)' : ''} · còn phải thu ${tr(conThu(o))}</div>`}`;
+  return `<div class="mut" style="font-weight:600">Tiền của đơn</div>${bar('Đã thu', o.daThu, o.dt, '#2F7A4B', 't', thu.length ? thu.length + ' lần' : '')}${thuH ? `<div class="tnc">${thuH}<button class="tqdg" data-tn="t" data-cuon="tien">Thu gọn Đã thu ▴</button></div>` : ''}${bar('Đã chi', o.daChi, o.dtkp, '#8E2A1E', 'c', chi.length ? chi.length + ' khoản' : '')}${chiH ? `<div class="tnc">${chiH}<button class="tqdg" data-tn="c" data-cuon="tien">Thu gọn Đã chi ▴</button></div>` : ''}${(() => { /* 14/12 anh Nix: lợi nhuận thực tế = đã thu − đã chi, ngay dưới hàng Đã chi */ const ln = (o.daThu || 0) - (o.daChi || 0); return `<div class="lnth ${ln < 0 ? 'am' : ''}"><span>Lợi nhuận thực tế<small>đã thu ${tr(o.daThu || 0)} − đã chi ${tr(o.daChi || 0)}</small></span><b>${ln < 0 ? '−' : ''}${tr(Math.abs(ln))}</b></div>`; })()}<button class="xlb" data-xlsx="${esc(o.ma)}">⬇ Xuất Excel chi tiết đơn</button>${mo('t') || mo('c') ? '' : `<div class="mut" style="margin-top:8px">Doanh thu dự kiến ${tr(o.dt)} · DTKP ${tr(o.dtkp)}${o.dtkpTu ? ' (theo ghi chú)' : ''} · còn phải thu ${tr(conThu(o))}</div>`}`;
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-tn]'); if (!b || !S.open) return;
@@ -1923,7 +1924,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-16.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-16.03'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -2640,6 +2641,80 @@ function moNote(ma, so, muc) {
   if (NOTE.nd && !muc) doanNote();
   moP('note'); setTimeout(() => { const t = $('#nt'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 80);
 }
+/* 16/12 anh Nix: nút Xuất Excel trong từng đơn: Tổng quan (doanh thu, DTKP, lợi nhuận dự kiến vs thực tế), DTKP vs thực tế từng khoản, Đã thu, Đã chi, Báo giá */
+async function xuatXlsx(ma) {
+  const o = S.data.orders.find((x) => x.ma === ma); if (!o) return;
+  const bt = document.querySelector('[data-xlsx]'); if (bt) { bt.disabled = true; bt.textContent = 'Đang tạo file…'; }
+  try {
+    const X = await napJS('./lib/xlsx.full.min.js', 'XLSX'); if (!X) throw new Error('Không tải được bộ tạo Excel, anh thử lại khi có mạng.');
+    const L = gdCua(o), thu = L.filter((x) => x[1] === 'T'), chi = L.filter((x) => x[1] === 'C'), DK = dtkpGhiChu(o), B = bgCua(o);
+    const so = (v) => (v == null || v === '' || isNaN(+v)) ? '' : Math.round(+v);
+    const dtkp = DK ? DK.tong : o.dtkp || 0, dt = o.dt || 0, daThu = o.daThu || 0, daChi = o.daChi || 0;
+    /* Khớp khoản chi thực tế vào từng khoản DTKP (cùng cách với phần Đã chi trong app) */
+    const R = [], ngoai = HM.map(() => ({ tt: 0, no: 0 }));
+    if (DK && DK.items.length) {
+      DK.items.forEach((x) => R.push({ ten: x.ten, ncc: x.ncc || '', mt: x.mt || '', dk: x.v, tt: 0, no: 0, hm: hmDK(x), tu: nd([x.ten, x.ncc, x.mt].join(' ')).split(/[^a-z0-9]+/).filter((w) => w.length >= 3) }));
+      chi.forEach((x) => {
+        const cat = hmSo(x[2]), c = R.filter((r) => r.hm === cat), txt = nd(x[3] + ' ' + x[4]);
+        if (!c.length) { ngoai[cat][x[6] ? 'tt' : 'no'] += x[5]; return; }
+        const best = c.reduce((a, r) => { const sc = r.tu.filter((w) => txt.includes(w)).length; return sc > a.sc ? { r, sc } : a; }, { r: c[0], sc: -1 }).r;
+        best[x[6] ? 'tt' : 'no'] += x[5];
+      });
+    } else {
+      const dk = HM.map(() => 0), tt = HM.map(() => 0), no = HM.map(() => 0);
+      chi.forEach((x) => { const i = hmSo(x[2]); if (x[6]) tt[i] += x[5]; else no[i] += x[5]; });
+      HM.forEach((h, i) => { if (tt[i] || no[i]) R.push({ ten: h, ncc: '', mt: '', dk: null, tt: tt[i], no: no[i] }); });
+    }
+    const wb = X.utils.book_new(), ws = (rows, cols) => { const w = X.utils.aoa_to_sheet(rows); w['!cols'] = cols.map((c) => ({ wch: c })); return w; };
+    /* 1. Tổng quan */
+    const ln = dt - dtkp, lnTT = daThu - daChi;
+    const t1 = [
+      ['CHI TIẾT ĐƠN HÀNG', o.ma], ['Khách', ((S.data.khach || []).find((k) => k.ma === o.kh) || {}).ten || o.kh || ''], ['Sản phẩm', o.sp || ''], ['Trạng thái', o.tt || ''], ['Ngày nhận', o.nhan ? dm(o.nhan) : ''], ['Hạn giao', o.han ? dm(o.han) : (o.hanText || '')], [],
+      ['', 'Dự kiến', 'Thực tế', 'Chênh lệch'],
+      ['Doanh thu (dự kiến / đã thu)', so(dt), so(daThu), { f: 'C9-B9' }],
+      ['Chi phí (DTKP / đã chi)', so(dtkp), so(daChi), { f: 'C10-B10' }],
+      ['Lợi nhuận', { f: 'B9-B10' }, { f: 'C9-C10' }, { f: 'C11-B11' }],
+      ['% lợi nhuận trên doanh thu', { f: 'IF(B9>0,B11/B9,0)' }, { f: 'IF(C9>0,C11/C9,0)' }, ''], [],
+      ['Còn phải thu', so(conThu(o))], ['Chưa trả nhà cung cấp', so(chi.filter((x) => !x[6]).reduce((a, x) => a + x[5], 0))], [],
+      ['Ghi chú', 'Dự kiến = doanh thu dự kiến − DTKP. Thực tế = đã thu − đã chi. Chênh lệch thực tế − dự kiến (số âm ở dòng Chi phí = chi ít hơn dự trù).'],
+      ['Xuất lúc', new Date().toLocaleString('vi-VN')]
+    ];
+    const w1 = ws(t1, [38, 18, 18, 18]);
+    ['B11', 'C11', 'D11'].forEach(() => {}); ['B12', 'C12'].forEach((c) => { if (w1[c]) w1[c].z = '0.0%'; });
+    ['B9', 'C9', 'D9', 'B10', 'C10', 'D10', 'B11', 'C11', 'D11', 'B14', 'B15'].forEach((c) => { if (w1[c]) w1[c].z = '#,##0'; });
+    X.utils.book_append_sheet(wb, w1, 'Tổng quan');
+    /* 2. DTKP vs thực tế */
+    const t2 = [['Khoản chi', 'Nhà cung cấp', 'Mô tả', 'DTKP', 'Đã chi thực tế', 'Chưa trả NCC', 'Chênh lệch (thực tế − DTKP)']];
+    R.forEach((r, i) => { const n = i + 2; t2.push([r.ten, r.ncc, r.mt, r.dk == null ? '' : so(r.dk), so(r.tt), so(r.no), { f: `E${n}-D${n}` }]); });
+    HM.forEach((h, i) => { if (ngoai[i].tt || ngoai[i].no) { const n = t2.length + 1; t2.push([h + ' (ngoài DTKP)', '', '', 0, so(ngoai[i].tt), so(ngoai[i].no), { f: `E${n}-D${n}` }]); } });
+    const nA = t2.length; if (nA > 1) t2.push(['TỔNG', '', '', { f: `SUM(D2:D${nA})` }, { f: `SUM(E2:E${nA})` }, { f: `SUM(F2:F${nA})` }, { f: `E${nA + 1}-D${nA + 1}` }]); else t2.push(['Chưa có khoản chi nào trong sổ']);
+    if (!DK) t2.push([], ['Lưu ý', 'DTKP trong sổ chỉ có tổng ' + (dtkp ? so(dtkp).toLocaleString('vi-VN') + 'đ' : '(chưa có)') + ', chưa chia từng khoản; gõ DTKP từng khoản ở Ghi chú (bước DTKP) để app chia và so sánh được.']);
+    const w2 = ws(t2, [34, 22, 30, 16, 16, 16, 22]);
+    for (let r = 2; r <= nA + 1; r++) ['D', 'E', 'F', 'G'].forEach((c) => { const k = c + r; if (w2[k]) w2[k].z = '#,##0'; });
+    X.utils.book_append_sheet(wb, w2, 'DTKP vs thực tế');
+    /* 3. Đã thu */
+    const t3 = [['Ngày', 'Nội dung', 'Số tiền', 'Trạng thái']].concat(thu.map((x) => [x[0] || '', x[4] || '', so(x[5]), x[6] ? 'Đã thu' : 'Chưa thu']));
+    if (t3.length > 1) t3.push(['TỔNG', '', { f: `SUM(C2:C${t3.length})` }, '']); else t3.push(['Chưa có lần thu nào trong sổ']);
+    const w3 = ws(t3, [14, 60, 18, 14]); for (let r = 2; r <= t3.length; r++) if (w3['C' + r]) w3['C' + r].z = '#,##0';
+    X.utils.book_append_sheet(wb, w3, 'Đã thu');
+    /* 4. Đã chi */
+    const t4 = [['Ngày', 'Hạng mục', 'Khoản', 'Nội dung', 'Số tiền', 'Trạng thái']].concat(chi.map((x) => [x[0] || '', HM[hmSo(x[2])], x[3] || '', x[4] || '', so(x[5]), x[6] ? 'Đã trả' : 'Chưa trả']));
+    if (t4.length > 1) t4.push(['TỔNG', '', '', '', { f: `SUM(E2:E${t4.length})` }, '']); else t4.push(['Chưa có khoản chi nào trong sổ']);
+    const w4 = ws(t4, [14, 16, 24, 56, 18, 12]); for (let r = 2; r <= t4.length; r++) if (w4['E' + r]) w4['E' + r].z = '#,##0';
+    X.utils.book_append_sheet(wb, w4, 'Đã chi');
+    /* 5. Báo giá */
+    if (B && B.items && B.items.length) {
+      const t5 = [['Hàng hoá', 'SL', 'ĐVT', 'Đơn giá', 'VAT %', 'Thành tiền (chưa VAT)', 'Cộng vào doanh thu']].concat(B.items.map((x) => [x.hh || '', x.sl == null ? '' : x.sl, x.dvt || '', so(x.dg), x.vat == null ? '' : x.vat, so(x.tt), x.cong ? 'Có' : 'Không']));
+      const w5 = ws(t5, [34, 10, 10, 14, 8, 22, 18]); for (let r = 2; r <= t5.length; r++) ['D', 'F'].forEach((c) => { if (w5[c + r]) w5[c + r].z = '#,##0'; });
+      X.utils.book_append_sheet(wb, w5, 'Báo giá');
+    }
+    const ten = String(o.ma).replace(/[^\p{L}\p{N} ._-]/gu, ' ').replace(/\s+/g, ' ').trim() + ' - Chi tiet don.xlsx';
+    X.writeFile(wb, ten);
+    toast('Đã tạo file ' + ten);
+  } catch (e) { toast('Không tạo được file: ' + (e.message || e)); }
+  const b2 = document.querySelector('[data-xlsx]'); if (b2) { b2.disabled = false; b2.textContent = '⬇ Xuất Excel chi tiết đơn'; }
+}
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-xlsx]'); if (!b) return; e.stopPropagation(); xuatXlsx(b.dataset.xlsx); });
 /* 16/12 anh Nix: dấu + ở đầu app để tạo đơn mới ngay (dùng form Đơn mới / khách mới có sẵn; ghi chú không bắt buộc) */
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-taodon]'); if (!b) return; e.stopPropagation(); moNote(''); NOTE.ma = 'MOI'; NOTE.nd = ''; moP('note'); });
 /* Khung chờ gửi file (anh Nix 27/11 17:07): vòng xoay + "Đợi xíu nha bác …", kéo đi đâu cũng được nhưng luôn trong màn hình (dùng chung cách kéo của nút Ghi chú, nhớ chỗ ở la-upl). */
