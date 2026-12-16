@@ -1846,7 +1846,7 @@ function lyDoLoc(o, fil) { return fil === 'x:giao' ? treGiao(o) : fil === 'x:sap
 function vStats() {
   const os = S.data.orders, g = os.filter(treGiao).length, sg = os.filter(sapGiao).length, tt = os.filter(treTT).length, hs = os.filter(thieuHS).length;
   const st = (fil, n, nhan, cls) => `<button class="st ${n ? 'hot' : ''} ${n && cls ? cls : ''}" data-fil="${fil}" aria-pressed="${S.fil === fil}"><b>${n}</b><span>${nhan}</span></button>`;
-  return `<div class="stats st4">${st('x:giao', g, 'trễ giao hàng')}${st('x:sap', sg, 'sắp giao hàng', 'sap')}${st('x:tt', tt, 'trễ thanh toán')}${st('x:hs', hs, 'thiếu hồ sơ')}<div class="st stcho" role="group" aria-label="Đơn đang chờ"><span>chờ</span>${CHO_NG.map((x) => `<button data-fil="cho:${x[0]}" aria-pressed="${S.fil === 'cho:' + x[0]}"><b>${os.filter((o) => choCua(o, x[2])).length}</b>${x[1]}</button>`).join('')}</div></div>`;
+  return `<div class="stats st4">${st('x:giao', g, 'trễ giao hàng')}${st('x:sap', sg, 'sắp giao hàng', 'sap')}${st('x:tt', tt, 'trễ thanh toán')}${st('x:hs', hs, 'thiếu hồ sơ')}</div>`;
 }
 function veStats() { const el = document.querySelector('header .stats'); if (el && S.data) el.outerHTML = vStats(); if (S.fil === 'x:hs' && !S.open && S.view === 'tq') { const y = window.scrollY; render(); window.scrollTo(0, y); } }
 /* Tải ngầm danh sách file của các đơn đang chạy (mỗi đơn 1 lần mỗi 30 phút) để đếm thiếu hồ sơ */
@@ -1934,7 +1934,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-16.12'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-16.13'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
