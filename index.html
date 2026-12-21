@@ -441,6 +441,27 @@ nav.tabs{padding-top:6px;padding-bottom:6px}
 /* ---- các tab: Tiến độ (dải 7 ngày), Thu chi (thác nước), KH/NCC (tỷ trọng) ---- */
 .h2i{display:flex;align-items:center;gap:6px;font-size:13px;margin:0 0 6px}
 .h2i .ic{color:var(--son);flex:none}
+/* 21/12: Giao dịch gần nhất (cuối tab Thu chi), chia trang */
+.gxl{display:flex;flex-direction:column;min-height:calc(var(--n) * 52px)}
+.gxi{display:grid;grid-template-columns:32px 24px minmax(0,1fr) auto;gap:7px;align-items:center;width:100%;height:52px;padding:0;border:0;border-top:1px solid var(--ke);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.gxi:first-child{border-top:0}
+div.gxi{cursor:default}
+.gxd{font-size:10px;color:var(--nhat);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gxd i{display:block;font-style:normal;font-size:9px;opacity:.85}
+.gxk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
+.gxk.up{background:var(--okb);color:var(--ok)}.gxk.dn{background:var(--badb);color:var(--bad)}
+.gxm{display:flex;flex-direction:column;gap:1px}
+.gxm b{font-size:11.5px;line-height:1.35;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gxm small{font-size:10px;line-height:1.35;color:var(--nhat);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gxa{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums}
+.gxa b{font-size:12px;line-height:1.3}.gxa.up b{color:var(--ok)}.gxa.dn b{color:var(--bad)}
+.gxp{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding-top:9px;border-top:1px solid var(--ke);font-size:10.5px;color:var(--nhat)}
+.gxp b{color:var(--muc)}
+.gxp button{display:inline-flex;align-items:center;gap:3px;border:0;border-radius:999px;background:var(--nga);color:var(--son);font:inherit;font-weight:700;padding:5px 8px 5px 11px;cursor:pointer}
+.gxp button.pv{padding:5px 11px 5px 8px}
+.gxp button:disabled{opacity:.4;cursor:default}
+.gxp .pv .ic{transform:rotate(180deg)}
+@media (min-width:1000px){.gxl{display:block;column-count:2;column-gap:36px;min-height:calc(var(--n) * 26px)}.gxi{break-inside:avoid;border-top:0;border-bottom:1px solid var(--ke)}.gxp{border-top:0;margin-top:0;padding-top:10px}}
 .leg{display:flex;gap:14px;margin-top:8px;font-size:10px;color:var(--nhat)}
 .leg span{display:inline-flex;align-items:center;gap:5px}
 .lg-s{width:16px;height:7px;border-radius:3px;background:var(--son)}
@@ -802,6 +823,37 @@ function thacNuoc(T) {
   const sp = mx - mn, pos = (x) => ((x - mn) / sp * 100).toFixed(1);
   return '<div class="wf" style="--n:' + C.length + '">' + C.map((c, i) => { const lo = Math.min(c.a, c.b), hi = Math.max(c.a, c.b), h = Math.max(2.5, (hi - lo) / sp * 100); return '<div class="wfc ' + c.k + '"><div class="wft"><i class="wfb" style="bottom:' + pos(lo) + '%;height:' + h.toFixed(1) + '%"></i>' + (i < C.length - 1 ? '<i class="wfl" style="bottom:' + pos(c.b) + '%"></i>' : '') + '<b class="wfv" style="bottom:calc(' + pos(hi) + '% + 3px)">' + (c.k === 'dn' ? '−' : c.k === 'up' ? '+' : '') + tr(Math.abs(c.v)) + '</b></div><span class="wfn">' + I(c.ic, 11) + c.n + '</span></div>'; }).join('') + '</div>';
 }
+/* 21/12 08:35 anh Nix: cuối tab Thu chi thêm các giao dịch gần nhất (mới → cũ), dài thì chia trang.
+   Gom mọi dòng thu/chi trong sổ (S.data.gd), xếp theo ngày giảm dần; bấm vào dòng để mở đơn. */
+const GXP = { p: 0, n: 10 };
+function gxTatCa() {
+  const gd = (S.data && S.data.gd) || {}, od = {}, rows = [];
+  (S.data.orders || []).forEach((o) => { od[String(o.ma).toLowerCase()] = o; });
+  Object.keys(gd).forEach((k) => (gd[k] || []).forEach((g, i) => { if (g[1] === 'T' || g[1] === 'C') rows.push({ g, k, i, o: od[k.toLowerCase()] || null }); }));
+  return rows.sort((a, b) => ngayGd(b.g[0]) - ngayGd(a.g[0]) || b.i - a.i || (a.k < b.k ? -1 : 1));
+}
+const gxNgay = (s) => {
+  const m = String(s || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (!m) return esc(String(s || ''));
+  return m[1].padStart(2, '0') + '/' + m[2].padStart(2, '0') + (m[3] === String((S.data && S.data.today) || '').slice(0, 4) ? '' : '<i>' + m[3] + '</i>');
+};
+function gxDong(r) {
+  const g = r.g, thu = g[1] === 'T', v = (thu ? 1 : -1) * (+g[5] || 0), len = v >= 0, chua = !g[6], ma = r.o ? r.o.ma : r.k;
+  const ten = thu ? thuVi(g[4], g[2]) : HM[hmSo(g[2])] + (g[3] ? ' · ' + g[3] : '');
+  const noi = `<span class="gxd">${gxNgay(g[0])}</span><span class="gxk ${len ? 'up' : 'dn'}">${I(len ? 'plus' : 'minus', 12)}</span><span class="gxm"><b>${esc(ten)}</b><small>${esc(ma)}${g[4] ? ' · ' + esc(g[4]) : ''}</small></span><span class="gxa ${len ? 'up' : 'dn'}"><b>${len ? '+' : '−'}${tr(Math.abs(v))}</b>${chua ? `<span class="tag t-warn">${I('hourglass', 10)}${thu ? 'chưa thu' : 'chưa trả'}</span>` : ''}</span>`;
+  return r.o ? `<button class="gxi" data-open="${esc(r.o.ma)}">${noi}</button>` : `<div class="gxi">${noi}</div>`;
+}
+function gxBox(rows) {
+  rows = rows || gxTatCa();
+  if (!rows.length) return '<div class="mut">Chưa có giao dịch nào trong sổ.</div>';
+  const np = Math.ceil(rows.length / GXP.n);
+  GXP.p = Math.min(Math.max(0, GXP.p), np - 1);
+  return `<div class="gxl" style="--n:${GXP.n}">${rows.slice(GXP.p * GXP.n, (GXP.p + 1) * GXP.n).map(gxDong).join('')}</div>`
+    + (np > 1 ? `<div class="gxp"><button class="pv" data-gxp="-1"${GXP.p <= 0 ? ' disabled' : ''}>${I('chev', 12)}Trước</button><span>Trang <b>${GXP.p + 1}</b>/${np}</span><button data-gxp="1"${GXP.p >= np - 1 ? ' disabled' : ''}>Sau${I('chev', 12)}</button></div>` : '');
+}
+function gxCard() {
+  const rows = gxTatCa();
+  return `<div class="card"><div class="row" style="margin:0"><h2 class="h2i" title="Mọi khoản thu chi ghi trong sổ, khoản mới nhất ở trên">${I('clock', 15)}Giao dịch gần nhất</h2><span class="tongno"><b>${rows.length}</b> khoản</span></div><div id="gxbox">${gxBox(rows)}</div></div>`;
+}
 /* 03/12 22:30 anh Nix: Khách còn nợ ghi tổng số tiền khách còn nợ ở bên phải tiêu đề (cộng đúng các dòng bên dưới) */
 function vThuChi() {
   const T = S.data.tong || {}, t = S.data.today;
@@ -814,7 +866,8 @@ function vThuChi() {
   ${thu.length ? thu.map((o) => { const late = o.thuTre || (o.hanThu && o.hanThu < t); return ln(o, o.phaiThu, late ? 'Quá hạn · ' + dm(o.hanThu) : o.hanThu ? dm(o.hanThu) : 'Chưa hẹn', late ? 't-bad' : o.hanThu && days(o.hanThu, t) <= 5 ? 't-warn' : 't-idle', mt, late ? '#B3261E' : '#2F7A4B'); }).join('') : '<div class="mut">Không còn khoản nào.</div>'}</div>
   <div class="card"><div class="row" style="margin:0"><h2 class="h2i" title="Hạn trả xưởng tạm lấy theo hạn giao">${I('building', 15)}Còn phải chi</h2></div>
   ${chi.map((o) => { const late = o.han && o.han < t && !o.giaoXong; return ln(o, o.conChi, o.han ? 'Trả xưởng · ' + dm(o.han) : 'Trả xưởng', late ? 't-bad' : o.han && days(o.han, t) <= 5 ? 't-warn' : 't-idle', mc, '#8E2A1E'); }).join('')}
-  ${T.chiCoDinh ? `<div class="ln" style="cursor:default"><span class="lt"><span>Chi cố định tháng tới</span><span class="lr"><b>${tr(T.chiCoDinh)}</b><span class="tag t-idle">${I('cal', 11)}Đầu tháng</span></span></span><span class="trk"><i style="width:${Math.max(3, Math.round(T.chiCoDinh / mc * 100))}%;background:#8E2A1E"></i></span></div>` : ''}</div>`;
+  ${T.chiCoDinh ? `<div class="ln" style="cursor:default"><span class="lt"><span>Chi cố định tháng tới</span><span class="lr"><b>${tr(T.chiCoDinh)}</b><span class="tag t-idle">${I('cal', 11)}Đầu tháng</span></span></span><span class="trk"><i style="width:${Math.max(3, Math.round(T.chiCoDinh / mc * 100))}%;background:#8E2A1E"></i></span></div>` : ''}</div>
+  ${gxCard()}`;
 }
 /* ---------- 02/12 09:46 anh Nix: danh sách hóa đơn cuối tab Thu chi (nhiệm vụ anh Tâm) ----------
    Chờ ghi HĐ nháp: đơn có xuất HĐ (hoặc chưa rõ), đã giao / đang giao / sắp giao, chưa có HĐ nháp.
@@ -930,6 +983,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-tq
 document.addEventListener('click', (e) => { const c = e.target.closest('[data-cuon]'); if (c) { const id = c.dataset.cuon; requestAnimationFrame(() => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < 0) cuonToi(el); }); } }, true);
 /* 01/12 23:25 anh Nix: bấm Chi tiết ở Tổng quan đơn hàng mở thành trang riêng, không lẫn với tiến độ bên dưới */
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-tqct]'); if (!b || !S.open) return; moP('ct'); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-gxp]'); if (!b || b.disabled) return; GXP.p += +b.dataset.gxp; const box = document.getElementById('gxbox'); if (box) box.innerHTML = gxBox(); });
 function vCtTrang() { const o = S.open && S.data.orders.find((x) => x.ma === S.open); $('#pov-t').textContent = o ? 'Chi tiết · ' + o.ma : 'Chi tiết đơn hàng'; $('#pres').innerHTML = o ? `<div class="card ctrang">${vTT(o, true)}</div>` : '<div class="mut">Không còn đơn này.</div>'; $('#pres').scrollTop = 0; }
 /* DTKP gõ bằng chữ (anh Nix 27/11 21:14): ghi chú nhanh của đơn ở bước DTKP, hoặc mở đầu "Dự trù kinh phí"/"DTKP",
    app tự tách từng khoản, đọc số tiền (500k, 1tr2, 1,5tr, 1.200.000đ, "24 ram x 511.000", "… = 12.264.000"), cộng tổng và trình bày gọn.
@@ -1798,6 +1852,7 @@ function render() {
   }
   const d = S.data, run = d.orders.filter((o) => o.tt === 'Run'), me = meRe();
   const V = { tq: vTongQuan, td: vLich, lg: vLich, tc: vThuChi, kh: vKhSup }[S.view] || vTongQuan;
+  if (S.view !== 'tc') GXP.p = 0;
   const tabs = [['tq', 'Tổng quan'], ['td', 'Tiến độ'], ['tc', 'Thu chi'], ['kh', 'KH/Sup']];
   const o = S.open && d.orders.find((x) => x.ma === S.open);
   /* 27/11 22:59: chi tiết đơn cuộn bằng chính trang (không dùng khung cuộn riêng) để iPhone vẽ nội dung liền mạch khi kéo */
@@ -2256,7 +2311,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-20.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-21.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
