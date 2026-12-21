@@ -2311,7 +2311,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-21.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-21.02'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -3028,6 +3028,17 @@ function moNote(ma, so, muc) {
   if (NOTE.nd && !muc) doanNote();
   moP('note'); setTimeout(() => { const t = $('#nt'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 80);
 }
+/* 21/12 anh Nix: file Excel của từng đơn, mục Đã chi: mọi khoản chi giao hàng gộp thành 1 dòng.
+   Trả về [nội dung, hạng mục, ngày, trạng thái, số tiền]; số tiền = tổng, ngày = khoảng ngày, trạng thái theo phần đã trả. */
+function gopGiaoHang(rows) {
+  const so = (x) => +x[5] || 0, tien = rows.reduce((a, x) => a + so(x), 0), chua = rows.filter((x) => !x[6]).reduce((a, x) => a + so(x), 0);
+  const ncc = [...new Set(rows.map((x) => String(x[3] || '').trim()).filter(Boolean))];
+  const okD = (s) => /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s);
+  const sx = rows.map((x) => String(x[0] || '').trim()).filter(Boolean).sort((a, b) => ngayGd(a) - ngayGd(b)), d0 = sx[0] || '', d1 = sx[sx.length - 1] || '';
+  const ngay = d0 === d1 ? d0 : !(okD(d0) && okD(d1)) ? (d1 || d0) : d0.slice(-4) === d1.slice(-4) ? d0.slice(0, d0.lastIndexOf('/')) + ' – ' + d1.slice(0, d1.lastIndexOf('/')) : d0 + ' – ' + d1;
+  const ten = 'Giao hàng (gộp ' + rows.length + ' khoản)' + (ncc.length ? ' · ' + ncc.slice(0, 3).join(', ') + (ncc.length > 3 ? '…' : '') : '') + (chua > 0 && chua < tien ? ' · chưa trả ' + Math.round(chua).toLocaleString('vi-VN') + 'đ' : '');
+  return [ten, HM[3], ngay, chua <= 0 ? 'Đã trả' : chua >= tien ? 'Chưa trả' : 'Trả một phần', tien];
+}
 /* 16/12 anh Nix: nút Xuất Excel trong từng đơn: Tổng quan (doanh thu, DTKP, lợi nhuận dự kiến vs thực tế), DTKP vs thực tế từng khoản, Đã thu, Đã chi, Báo giá */
 async function xuatXlsx(ma) {
   const o = S.data.orders.find((x) => x.ma === ma); if (!o) return;
@@ -3114,7 +3125,15 @@ async function xuatXlsx(ma) {
     /* 4. Đã chi */
     muc(r++, '4. ĐÃ CHI');
     dau(r++, ['Khoản / nội dung', 'Hạng mục', 'Ngày', 'Trạng thái', 'Số tiền'], 4);
-    const c0 = r; chi.forEach((x) => { const row = dong(r, [[x[3], x[4]].filter(Boolean).join(' · '), HM[hmSo(x[2])], x[0] || '', x[6] ? 'Đã trả' : 'Chưa trả', x[5]]); row.getCell(5).numFmt = NF; [2, 3, 4].forEach((k) => { row.getCell(k).alignment = { horizontal: 'left', vertical: 'middle' }; }); r++; });
+    /* 21/12 anh Nix: các khoản chi giao hàng gộp thành 1 dòng (đặt tại chỗ khoản giao hàng đầu tiên; chỉ có 1 khoản thì giữ nguyên) */
+    const ghCh = chi.filter((x) => hmSo(x[2]) === 3); let ghXong = false;
+    const c0 = r; chi.forEach((x) => {
+      let v = [[x[3], x[4]].filter(Boolean).join(' · '), HM[hmSo(x[2])], x[0] || '', x[6] ? 'Đã trả' : 'Chưa trả', x[5]], gop = false;
+      if (ghCh.length > 1 && hmSo(x[2]) === 3) { if (ghXong) return; ghXong = true; gop = true; v = gopGiaoHang(ghCh); }
+      const row = dong(r, v); row.getCell(5).numFmt = NF; [2, 3, 4].forEach((k) => { row.getCell(k).alignment = { horizontal: 'left', vertical: 'middle' }; });
+      if (gop) { row.height = 13 * Math.ceil(v[0].length / 38) + 4; row.getCell(1).font = { name: FT, size: 10, bold: true, color: { argb: MUC } }; }
+      r++;
+    });
     if (r === c0) { ws.mergeCells(r, 1, r, COT); ws.getCell(r, 1).value = 'Chưa có khoản chi nào trong sổ.'; ws.getCell(r, 1).font = { name: FT, size: 10, italic: true, color: { argb: XAM } }; r++; }
     else { tong(r, ['TỔNG ĐÃ CHI', '', '', '', fx(`SUM(E${c0}:E${r - 1})`, chi.reduce((a, x) => a + x[5], 0))]).getCell(5).numFmt = NF; r++; }
     r++;
