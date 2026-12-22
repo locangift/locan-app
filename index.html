@@ -538,6 +538,7 @@ header .stats.st4 .st .ic{width:16px;height:16px}
 <div class="sov" id="sov" hidden role="dialog" aria-label="Tìm đơn hàng"><div class="stop"><div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E2A1E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Mã đơn, khách, sản phẩm…" aria-label="Từ khoá"><button id="sclr" aria-label="Xoá chữ" hidden>✕</button></div><button class="sx" id="sclose">Đóng</button></div><div class="sbody" id="sres"></div></div>
 <div class="sov" id="pov" hidden role="dialog" aria-labelledby="pov-t"><div class="stop"><button class="back" data-pback aria-label="Quay lại trang trước" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="pov-t" style="flex:1;color:var(--kem);font-size:14px;padding-left:4px">Lộc Ấn</b><button class="ib" data-reload aria-label="Làm mới" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button><button class="sx" id="pclose">Đóng</button></div><div class="sbody" id="pres"></div></div>
 
+<script src="trao-doi.js?v=2026-12-23.01"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -670,9 +671,11 @@ function thumb(o, cls, style) {
   return `<span class="th ini ${cls || ''}" style="background:hsl(${h} 35% 42%);${style || ''}">${/\bs(26|28)\b/.test(cls || '') ? '' : P(loaiSp(o))}<em>${esc(k || '?')}</em></span>`;
 }
 const ico = (k, s) => `<svg width="${s || 34}" height="${s || 34}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k] || ICON.giay}</svg>`;
-const svgTab = { tq: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>', td: '<path d="M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z"/>', lg: '<path d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5"/>', tc: '<circle cx="12" cy="12" r="8"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>', kh: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M15.5 5.3a3 3 0 0 1 0 5.6M17.5 14.2c1.6.6 2.7 2.2 3 4.8"/>' };
+const svgTab = { tq: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>', td: '<path d="M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z"/>', lg: '<path d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5"/>', tc: '<circle cx="12" cy="12" r="8"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>', tr: '<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4.5 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 9.5h8M8 12.5h5"/>', kh: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M15.5 5.3a3 3 0 0 1 0 5.6M17.5 14.2c1.6.6 2.7 2.2 3 4.8"/>' };
 
 const S = { data: null, view: (store.get('la-view') === 'lg' ? 'td' : store.get('la-view')) || 'tq', fil: 'Run', open: null, err: '', busy: false, code: store.get('la-code') || '' };
+/* Trao đổi (trao-doi.js): đưa các hàm của app cho module dùng; gọi theo tên lúc cần nên không vướng thứ tự khai báo */
+if (window.TR) TR.bind({ S, esc, store, api: (b) => api(b), toast: (m) => toast(m), khCua: (o) => khCua(o), b6: (o) => b6(o), ttCls: (o) => ttCls(o), render: () => render(), moTB: (m) => moTB(m) });
 
 const meRe = () => { const n = (S.data && S.data.nguoi || '').toLowerCase(); return n.includes('tâm') ? /tâm/i : n.includes('trung') ? /trung/i : /nix/i; };
 const initials = (ai) => /tâm/i.test(ai) ? 'T' : /trung/i.test(ai) ? 'Tr' : /nix/i.test(ai) ? 'N' : '?';
@@ -1853,9 +1856,9 @@ function render() {
     return;
   }
   const d = S.data, run = d.orders.filter((o) => o.tt === 'Run'), me = meRe();
-  const V = { tq: vTongQuan, td: vLich, lg: vLich, tc: vThuChi, kh: vKhSup }[S.view] || vTongQuan;
+  const V = { tq: vTongQuan, td: vLich, lg: vLich, tr: () => (window.TR ? TR.view() : '<div class="note">Trao đổi đang tải…</div>'), tc: vThuChi, kh: vKhSup }[S.view] || vTongQuan;
   if (S.view !== 'tc') GXP.p = 0;
-  const tabs = [['tq', 'Tổng quan'], ['td', 'Tiến độ'], ['tc', 'Thu chi'], ['kh', 'KH/Sup']];
+  const tabs = [['tq', 'Tổng quan'], ['td', 'Tiến độ'], ['tr', 'Trao đổi'], ['tc', 'Thu chi'], ['kh', 'KH/Sup']];
   const o = S.open && d.orders.find((x) => x.ma === S.open);
   /* 27/11 22:59: chi tiết đơn cuộn bằng chính trang (không dùng khung cuộn riêng) để iPhone vẽ nội dung liền mạch khi kéo */
   const cu = document.querySelector('.sheet'), cuMa = cu && cu.dataset.ma, cuY = window.scrollY;
@@ -1864,7 +1867,7 @@ function render() {
   <button class="sbtn" data-search><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="sbt">Tìm đơn, khách…</span></button>
   ${S.view === 'tq' ? vStats() : ''}</header>
   <main>${S.err ? `<div class="err" style="margin-bottom:10px">${esc(S.err)}</div>` : ''}${V()}${noelCanh()}</main>
-  <nav class="tabs" aria-label="Mục">${tabs.map((t) => `<button class="tab" data-view="${t[0]}" ${S.view === t[0] ? 'aria-current="page"' : ''}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svgTab[t[0]]}</svg>${t[1]}</button>`).join('')}</nav>
+  <nav class="tabs" aria-label="Mục">${tabs.map((t) => `<button class="tab" data-view="${t[0]}" ${S.view === t[0] ? 'aria-current="page"' : ''}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svgTab[t[0]]}</svg>${t[1]}${t[0] === 'tr' && window.TR ? TR.huy() : ''}</button>`).join('')}</nav>
   ${o ? `<div class="sbbar"></div><div class="sheet" role="dialog" aria-label="${esc(o.ma)}" data-ma="${esc(o.ma)}">${vChiTiet(o)}</div>` : ''}`;
   app.classList.toggle('co-don', !!o);
   if (o) window.scrollTo(0, cuMa === o.ma ? cuY : 0);
@@ -2313,7 +2316,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-22.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-23.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -3324,7 +3327,7 @@ const tenMay = () => laIOS ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'A
 let swReg = null;
 if ('serviceWorker' in navigator && window.isSecureContext && !window.__MOCK) {
   navigator.serviceWorker.register('./sw.js').then((r) => { swReg = r; }).catch(() => {});
-  navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.moTB) moTB(e.data.moTB); else if (e.data && e.data.mo) moLink(e.data.mo); if (e.data && e.data.tb) tbTai(); });
+  navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.moTB) moTB(e.data.moTB); else if (e.data && e.data.mo) moLink(e.data.mo); if (e.data && e.data.tb) tbTai(); if (e.data && e.data.chat && window.TR) TR.ping(); });
 }
 function moLink(url) { moTB({ link: url }); }
 /* Bấm thông báo (hoặc 1 dòng trong chuông): mở đơn và cuộn tới đúng phần việc.
@@ -3341,6 +3344,7 @@ function dichTB(m) {
   if (m.g) return m.g;
   let q; try { q = new URL(m.link || './', location.href).searchParams; } catch (e) { q = new URLSearchParams(); }
   const ma = q.get('don') || '', loai = String(m.tag || '').split('-')[0];
+  if (q.has('tr') || loai === 'chat') return { tr: q.get('tr') || '' };
   if (q.has('hop') || loai === 'hop') return { hop: 1 };
   if (!ma) return loai === 'han' ? { view: 'td' } : {};
   let so = 0;
@@ -3354,6 +3358,7 @@ function moTB(m) {
   if (!m) return;
   if (m.t) { if (m.t === MO_DA) return; MO_DA = m.t; caches.open('la-tb').then((c) => c.delete(MO_KEY())).catch(() => {}); }
   const g = dichTB(m);
+  if (g.tr != null) { if (!S.data) { S.moTr = g.tr; return; } dongP(); dongTim(); S.open = null; if (S.view !== 'tr') { S.view = 'tr'; store.set('la-view', 'tr'); render(); } if (window.TR) TR.moKhoa(g.tr); return; }
   if (!S.data) { S.moSau = g.ma ? g : null; return; }
   if (g.hop) { dongP(); dongTim(); hopLoad(false).then(() => moP('hop')); return; }
   if (g.view) { dongP(); dongTim(); S.open = null; S.view = g.view === 'lg' ? 'td' : g.view; render(); window.scrollTo(0, 0); return; }
@@ -3444,6 +3449,7 @@ function vTB() {
 }
 /* Sau mỗi lần tải số liệu */
 function daTai(first) {
+  if (window.TR) TR.init();
   if (window.__MOCK) return;
   paintHopBtn(); paintBell(); tbTai();
   if (!first) { hopLoad(true); return; }

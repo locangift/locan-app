@@ -46,6 +46,10 @@ self.addEventListener('push', (e) => {
 /* Lưu lịch sử thông báo trên máy (200 cái mới nhất) để chuông trong app hiện lại; báo app đang mở tải lại danh sách */
 async function luuTB(d) {
   if (d.tag === 'thu') return;
+  if (/^chat-/.test(d.tag || '')) { /* tin Trao đổi: không ghi vào chuông thông báo, chỉ báo app đang mở tải tin mới */
+    try { (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).forEach((w) => w.postMessage({ chat: 1 })); } catch (x) {}
+    return;
+  }
   try {
     const c = await caches.open('la-tb'), k = SCOPE + '_tb', r = await c.match(k), ds = r ? await r.json() : [];
     ds.unshift({ t: Date.now(), td: d.title || 'Lộc Ấn', nd: d.body || '', link: d.link || '', tag: d.tag || '' });
