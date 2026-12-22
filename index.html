@@ -812,16 +812,18 @@ function vLich() {
   ${noHan.length ? `<div class="card"><div class="mut h2i" style="font-weight:600">${I('cal', 14)}Chưa có hạn giao (${noHan.length})</div>${noHan.map((o) => `<div class="nhg"><button class="nhm" data-open="${esc(o.ma)}">${esc(o.ma)}${o.hanText ? `<small>${esc(o.hanText)}</small>` : ''}</button>${hgForm(o, '', true)}</div>`).join('')}</div>` : ''}`;
 }
 
-/* 20/12 anh Nix: sơ đồ thác nước: Số dư → + phải thu → − phải chi → (− chi cố định) → = còn lại; cột nổi theo mức tiền đang có sau mỗi bước */
+/* 20/12 anh Nix: sơ đồ cột: Số dư → + phải thu (đặt trên số dư) → − phải chi → (− chi cố định) → = còn lại.
+   22/12 anh Nix: cột Phải chi (và cột Cố định/Khác nếu có) nằm sát đáy như Số dư và Còn lại, để so chiều cao cùng một mức.
+   Nét đứt chỉ nối khi cột sau bắt đầu đúng ở mức cột trước kết thúc (Số dư → Phải thu). */
 function thacNuoc(T) {
   const sd = T.soDu || 0, pt = T.phaiThu || 0, pc = T.phaiChi || 0, cl = T.conLai == null ? sd + pt - pc : T.conLai;
   const du = Math.round(cl - (sd + pt - pc)), cd = T.chiCoDinh || 0;
-  const C = [{ n: 'Số dư', ic: 'bank', v: sd, k: 'tot', a: 0, b: sd }, { n: 'Phải thu', ic: 'plus', v: pt, k: 'up', a: sd, b: sd + pt }, { n: 'Phải chi', ic: 'minus', v: -pc, k: 'dn', a: sd + pt, b: sd + pt - pc }];
-  if (Math.abs(du) >= 50000) C.push({ n: Math.abs(du + cd) < 500000 ? 'Cố định' : 'Khác', ic: Math.abs(du + cd) < 500000 ? 'cal' : 'minus', v: du, k: du < 0 ? 'dn' : 'up', a: sd + pt - pc, b: sd + pt - pc + du });
+  const C = [{ n: 'Số dư', ic: 'bank', v: sd, k: 'tot', a: 0, b: sd }, { n: 'Phải thu', ic: 'plus', v: pt, k: 'up', a: sd, b: sd + pt }, { n: 'Phải chi', ic: 'minus', v: -pc, k: 'dn', a: 0, b: pc }];
+  if (Math.abs(du) >= 50000) C.push({ n: Math.abs(du + cd) < 500000 ? 'Cố định' : 'Khác', ic: Math.abs(du + cd) < 500000 ? 'cal' : 'minus', v: du, k: du < 0 ? 'dn' : 'up', a: 0, b: Math.abs(du) });
   C.push({ n: 'Còn lại', ic: 'flag', v: cl, k: 'end', a: 0, b: cl });
   const mx = Math.max(1, ...C.map((c) => Math.max(c.a, c.b))), mn = Math.min(0, ...C.map((c) => Math.min(c.a, c.b)));
   const sp = mx - mn, pos = (x) => ((x - mn) / sp * 100).toFixed(1);
-  return '<div class="wf" style="--n:' + C.length + '">' + C.map((c, i) => { const lo = Math.min(c.a, c.b), hi = Math.max(c.a, c.b), h = Math.max(2.5, (hi - lo) / sp * 100); return '<div class="wfc ' + c.k + '"><div class="wft"><i class="wfb" style="bottom:' + pos(lo) + '%;height:' + h.toFixed(1) + '%"></i>' + (i < C.length - 1 ? '<i class="wfl" style="bottom:' + pos(c.b) + '%"></i>' : '') + '<b class="wfv" style="bottom:calc(' + pos(hi) + '% + 3px)">' + (c.k === 'dn' ? '−' : c.k === 'up' ? '+' : '') + tr(Math.abs(c.v)) + '</b></div><span class="wfn">' + I(c.ic, 11) + c.n + '</span></div>'; }).join('') + '</div>';
+  return '<div class="wf" style="--n:' + C.length + '">' + C.map((c, i) => { const lo = Math.min(c.a, c.b), hi = Math.max(c.a, c.b), h = Math.max(2.5, (hi - lo) / sp * 100); return '<div class="wfc ' + c.k + '"><div class="wft"><i class="wfb" style="bottom:' + pos(lo) + '%;height:' + h.toFixed(1) + '%"></i>' + (i < C.length - 1 && c.b !== 0 && Math.abs(C[i + 1].a - c.b) < 1 ?'<i class="wfl" style="bottom:' + pos(c.b) + '%"></i>' : '') + '<b class="wfv" style="bottom:calc(' + pos(hi) + '% + 3px)">' + (c.k === 'dn' ? '−' : c.k === 'up' ? '+' : '') + tr(Math.abs(c.v)) + '</b></div><span class="wfn">' + I(c.ic, 11) + c.n + '</span></div>'; }).join('') + '</div>';
 }
 /* 21/12 08:35 anh Nix: cuối tab Thu chi thêm các giao dịch gần nhất (mới → cũ), dài thì chia trang.
    Gom mọi dòng thu/chi trong sổ (S.data.gd), xếp theo ngày giảm dần; bấm vào dòng để mở đơn. */
@@ -2311,7 +2313,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-21.02'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-22.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
