@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="dns-prefetch" href="https://script.google.com">
+<link rel="dns-prefetch" href="https://script.googleusercontent.com">
 <title>Lộc Ấn Điều Hành</title>
 <meta name="theme-color" content="#8E2A1E">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -403,6 +407,13 @@ header .sbtn{padding:8px 12px}
 .mb{display:flex;height:4px;border-radius:2px;overflow:hidden;background:var(--nga);margin-top:5px}
 .mb i{display:block;height:100%}.mb .c{background:#E6B9B2}.mb .l{background:#5BA877}.mb.lo .c{background:#D4685D}
 .ora{flex:none;align-self:center}
+/* 23/12 21:03 anh Nix: vòng tròn % ở Tổng quan đổi thành chữ Chat + icon chat = khung chat của đúng đơn đó */
+.cht{position:relative;flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:46px;height:46px;padding:0 6px;box-sizing:border-box;border-radius:12px;background:var(--kem);border:1px solid var(--nga);color:var(--son);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cht svg{width:18px;height:18px;display:block}.cht b{font-size:10px;font-weight:700;line-height:1;letter-spacing:.01em}
+.cht:active{background:var(--nga)}.cht:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
+.cht.co{background:var(--son);border-color:var(--son);color:#fff}.cht.co:active{background:#6e2017}
+.cht .bdg{position:absolute;top:-7px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#E5484D;color:#fff;font-size:10px;font-weight:700;line-height:15px;text-align:center;border:1.5px solid #fff;box-sizing:border-box;font-style:normal}
+.cht .bdg.at{background:#D6A324;color:#2E2A26}
 .rg{--s:38px;position:relative;flex:none;width:var(--s);height:var(--s);border-radius:50%;background:conic-gradient(var(--c) calc(var(--p) * 1%),var(--nga) 0);display:grid;place-items:center}
 .rg::before{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--rgbg,#fff)}
 .rg b{position:relative;font-size:9.5px;font-weight:700;color:var(--muc);font-variant-numeric:tabular-nums}
@@ -549,7 +560,7 @@ header .stats.st4 .st .ic{width:16px;height:16px}
 <div class="sov" id="sov" hidden role="dialog" aria-label="Tìm đơn hàng"><div class="stop"><div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E2A1E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Mã đơn, khách, sản phẩm…" aria-label="Từ khoá"><button id="sclr" aria-label="Xoá chữ" hidden>✕</button></div><button class="sx" id="sclose">Đóng</button></div><div class="sbody" id="sres"></div></div>
 <div class="sov" id="pov" hidden role="dialog" aria-labelledby="pov-t"><div class="stop"><button class="back" data-pback aria-label="Quay lại trang trước" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="pov-t" style="flex:1;color:var(--kem);font-size:14px;padding-left:4px">Lộc Ấn</b><button class="ib" data-reload aria-label="Làm mới" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button><button class="sx" id="pclose">Đóng</button></div><div class="sbody" id="pres"></div></div>
 
-<script src="trao-doi.js?v=2026-12-23.10"></script>
+<script src="trao-doi.js?v=2026-12-23.11"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -748,6 +759,10 @@ const trGon = (v) => tr(v);
 /* 01/12 23:16 anh Nix: icon ghi chú dưới doanh thu trên thẻ đơn = ghi chú nhanh cho đúng đơn đó (không mở đơn) */
 document.addEventListener('click', (e) => { const g = e.target.closest && e.target.closest('[data-cardghi]'); if (!g) return; e.preventDefault(); e.stopPropagation(); moNote(g.dataset.cardghi, buocDangLam(g.dataset.cardghi)); }, true);
 document.addEventListener('keydown', (e) => { const g = e.target.closest && e.target.closest('[data-cardghi]'); if (!g || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); e.stopPropagation(); moNote(g.dataset.cardghi, buocDangLam(g.dataset.cardghi)); }, true);
+/* 23/12 anh Nix: nút Chat trên thẻ đơn mở đúng khung chat của đơn đó, không mở trang đơn */
+function moChatThe(g) { if (window.TR && TR.moDon) TR.moDon(g.dataset.cardchat); }
+document.addEventListener('click', (e) => { const g = e.target.closest && e.target.closest('[data-cardchat]'); if (!g) return; e.preventDefault(); e.stopPropagation(); moChatThe(g); }, true);
+document.addEventListener('keydown', (e) => { const g = e.target.closest && e.target.closest('[data-cardchat]'); if (!g || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); e.stopPropagation(); moChatThe(g); }, true);
 /* 01/12 23:49 anh Nix: ghi chú cho 1 đơn thì chọn sẵn bước đang làm (bước ngay sau các bước đã tick xong); đơn báo giá chọn sẵn bước Chốt */
 function buocDangLam(ma) { const o = S.data && S.data.orders.find((x) => x.ma === ma); if (!o) return 0; if (o.cur) return o.cur.so; return o.tt === 'Bid' ? 1 : 0; }
 /* Hình minh hoạ cho chỗ trống: hộp rỗng */
@@ -768,10 +783,10 @@ function mocDon2(o) {
 /* Ba số của đơn (doanh thu, chi phí, lợi nhuận) kèm icon; dùng chung cho thẻ đơn và dòng tổng nhóm */
 const bo3 = (f, dai) => { const dt = f.dt, k = f.k, ln = f.ln; return `<span class="tcs"><span title="Doanh thu">${SV_DT}<b>${dt > 0 ? tr(dt) : '–'}</b></span><span title="${f.tt ? 'Chi phí thực tế' : 'Chi phí'}"${f.tt ? ' class="tt"' : ''}>${SV_CP}<b>${k > 0 ? tr(k) : '–'}</b></span><span title="Lợi nhuận">${SV_LN}<b class="${dt > 0 && k > 0 && ln < 0 ? 'am' : ''}">${dt > 0 && k > 0 ? tr(ln) : '–'}</b></span></span>`; };
 function card(o, lyDo) {
-  const m = mocDon2(o), f = soTienDon(o), pc = f.dt > 0 && f.k > 0 ? Math.round(f.ln / f.dt * 100) : null;
+  const m = mocDon2(o), f = soTienDon(o);
   const cho = o.cur && o.tt === 'Run' ? `<span class="mi cho" title="Đang chờ ${esc(o.cur.ai)}">${I('hourglass', 11)}${esc(o.cur.ai)}</span>` : '';
   const n = notesCua(o.ma).length;
-  return `<button class="ord${o.daThu > 0 && conThu(o) === 0 ? ' ord-du' : o.tre ? ' ord-tre' : ''}" data-open="${esc(o.ma)}">${thumb(o)}<span class="om"><span class="oh"><b>${esc(o.ma)}</b><span class="cghi" role="button" tabindex="0" data-cardghi="${esc(o.ma)}" aria-label="Ghi chú nhanh cho đơn ${esc(o.ma)}" title="Ghi chú nhanh">${I('pencil', 13)}${n ? `<i>${n}</i>` : ''}</span></span><span class="mr"><span class="mi${m.ok ? ' ok' : ''}">${I(m.ic, 12)}${esc(m.t)}</span>${m.tag ? `<span class="tag ${m.tag[1]}">${I(m.tag[2], 11)}${esc(m.tag[0])}</span>` : ''}${cho}</span>${lyDo ? `<small class="lydo">${esc(lyDo)}</small>` : ''}${bo3(f)}${mbar(f.dt, f.k)}</span>${pc != null ? `<span class="ora">${ringPct(pc)}</span>` : ''}</button>`;
+  return `<button class="ord${o.daThu > 0 && conThu(o) === 0 ? ' ord-du' : o.tre ? ' ord-tre' : ''}" data-open="${esc(o.ma)}">${thumb(o)}<span class="om"><span class="oh"><b>${esc(o.ma)}</b><span class="cghi" role="button" tabindex="0" data-cardghi="${esc(o.ma)}" aria-label="Ghi chú nhanh cho đơn ${esc(o.ma)}" title="Ghi chú nhanh">${I('pencil', 13)}${n ? `<i>${n}</i>` : ''}</span></span><span class="mr"><span class="mi${m.ok ? ' ok' : ''}">${I(m.ic, 12)}${esc(m.t)}</span>${m.tag ? `<span class="tag ${m.tag[1]}">${I(m.tag[2], 11)}${esc(m.tag[0])}</span>` : ''}${cho}</span>${lyDo ? `<small class="lydo">${esc(lyDo)}</small>` : ''}${bo3(f)}${mbar(f.dt, f.k)}</span><span class="ora">${window.TR && TR.nutThe ? TR.nutThe(o) : ''}</span></button>`;
 }
 
 function vTongQuan() {
@@ -2330,7 +2345,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-23.10'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-23.11'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };

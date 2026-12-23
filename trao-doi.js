@@ -16,10 +16,13 @@
     ds: null, loi: '', chuaCo: false, dsLuc: 0, dangDs: null,
     p: null, c: null, tin: {}, loc: '', hd: 0, chay: false, mang: true, vt: null, moi: 0, keo: false, daUrl: false,
     tdDs: 0, tdTin: 0,
-    tab: 'chat', muc: 'chat', loai: 'toi', mo: {}, mt: null, vf: null, vdang: {}, lisaDang: {}, lisaThu: {}, vsig: '', dk: {}, sel: '', fu: {}, lu: {}, lisaLuu: {}, lisaXong: {}, tl: {}, lp: 0, nhay: false, vl: null, tepUp: {}, guiDang: false
+    tab: 'chat', muc: 'chat', loai: 'toi', mo: {}, mt: null, vf: null, vdang: {}, lisaDang: {}, lisaThu: {}, vsig: '', dk: {}, sel: '', fu: {}, lu: {}, lisaLuu: {}, lisaXong: {}, tl: {}, lp: 0, nhay: false, vl: null, tepUp: {}, guiDang: false,
+    tim: {}, timBan: {}, timDang: {}, ver4: false,
+    dl: {}, luuT: {}, nenLuc: {}, nenDang: false, dsHyd: false
   };
   TR._s = X;
   TR._S = () => S; /* chỉ để bài thử đọc số liệu */
+  TR._ht = () => { const st = X.c && X.tin[X.c.key]; return st ? htmlTin(st) : ''; }; /* chỉ để bài thử so danh sách đã vẽ với bản vẽ mới hoàn toàn */
 
   /* ---------- tiện ích ---------- */
   const $id = (i) => document.getElementById(i);
@@ -57,6 +60,8 @@
     cong: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     clip: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5l-8.6 8.6a5.2 5.2 0 0 1-7.4-7.4l8.8-8.8a3.5 3.5 0 0 1 5 5l-8.8 8.8a1.8 1.8 0 0 1-2.5-2.5l8-8"/></svg>',
     reply: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v3"/></svg>',
+    tim: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+    timS: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
     copy: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.7a2.2 2.2 0 0 0-2.2-2.2H6.7a2.2 2.2 0 0 0-2.2 2.2v6.6a2.2 2.2 0 0 0 2.2 2.2h1.8"/></svg>',
     tick: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     sao: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>'
@@ -137,7 +142,7 @@ html.tdo-khoa,html.tdo-khoa body{overflow:hidden}
 @media (max-width:340px){.tdo-gh .l1 span{display:none}}
 .tdo-gh .tdo-pg i{width:100%;flex:1}
 .tdo-gh .tdo-pg{width:100%}
-.tdo-m{display:flex;flex-direction:column;align-items:flex-start;max-width:84%;align-self:flex-start}
+.tdo-m{display:flex;flex-direction:column;align-items:flex-start;max-width:96%;align-self:flex-start}
 .tdo-m.me{align-self:flex-end;align-items:flex-end}
 .tdo-m.gop{margin-top:-5px}
 .tdo-an{font-size:10.5px;margin:0 8px 2px;display:flex;gap:6px;align-items:center;color:var(--nhat)}
@@ -201,7 +206,7 @@ html.tdo-khoa,html.tdo-khoa body{overflow:hidden}
 .tdo-m.me .tdo-nh{background:rgba(255,255,255,.24);color:#fff}
 .tdo-m.me .tdo-nh.me{background:rgba(255,255,255,.36)}
 .tdo-atb{font-style:normal;font-size:10.5px;font-weight:800;min-width:19px;height:19px;border-radius:10px;background:var(--warn);color:#fff;display:inline-grid;place-items:center;padding:0 5px}
-.tdo-m.lisa{align-self:flex-start;max-width:94%}
+.tdo-m.lisa{align-self:flex-start;max-width:98%}
 .tdo-m.lisa .tdo-bb{background:#FFF8E8;border-color:#E6D3A3;border-left:4px solid var(--vang);border-radius:6px 14px 14px 6px}
 .tdo-m.lisa .tdo-an{align-items:center}
 .tdo-m.lisa .tdo-an b{color:#8A5A00;display:inline-flex;align-items:center;gap:4px}
@@ -233,13 +238,13 @@ html.tdo-khoa,html.tdo-khoa body{overflow:hidden}
 .tdo-bf{padding:4px 4px 5px;white-space:normal}
 .tdo-bf .tdo-ct{padding:4px 7px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .tdo-bf .tdo-tm{display:block;float:none;text-align:right;margin:2px 6px 0}
-.tdo-gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;width:min(240px,66vw)}
+.tdo-gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;width:min(240px,calc(100vw - 140px))}
 .tdo-gr.n1{grid-template-columns:minmax(0,1fr)}
 .tdo-gi{position:relative;border:0;padding:0;margin:0;background:var(--nga);border-radius:10px;overflow:hidden;aspect-ratio:1/1;cursor:zoom-in;display:block;color:var(--nhat);font:inherit;font-size:11px}
 .tdo-gr.n1 .tdo-gi{aspect-ratio:4/3}
 .tdo-gi.cho{display:grid;place-items:center}
 .tdo-gi img{width:100%;height:100%;object-fit:cover;display:block}
-.tdo-fc{display:flex;align-items:center;gap:9px;width:min(250px,70vw);text-align:left;border:0;background:rgba(46,42,38,.07);border-radius:10px;padding:7px 9px;margin-top:3px;color:inherit;cursor:pointer;font:inherit}
+.tdo-fc{display:flex;align-items:center;gap:9px;width:min(250px,calc(100vw - 140px));text-align:left;border:0;background:rgba(46,42,38,.07);border-radius:10px;padding:7px 9px;margin-top:3px;color:inherit;cursor:pointer;font:inherit}
 .tdo-gr+.tdo-fc{margin-top:4px}
 .tdo-m.me .tdo-fc{background:rgba(255,255,255,.16)}
 .tdo-m.me .tdo-fc .ex{background:#fff;color:var(--son)}
@@ -253,14 +258,24 @@ html.tdo-khoa,html.tdo-khoa body{overflow:hidden}
 .tdo-ac2 button{border:1px solid var(--ke);background:#fff;color:var(--son);border-radius:999px;min-height:32px;padding:0 13px;font-size:11.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .tdo-ac2 .pri{background:var(--son);border-color:var(--son);color:#fff}
 .tdo-m{position:relative;touch-action:pan-y}
-.tdo-row{position:relative;max-width:100%;display:flex;flex-direction:column;align-items:inherit}
+.tdo-row{position:relative;max-width:100%;display:flex;flex-direction:row;align-items:center;gap:4px}
+.tdo-m.me .tdo-row{flex-direction:row-reverse}
+.tdo-row>.tdo-bb{min-width:0;flex:0 1 auto}
 .tdo-m.sw{transition:none}
 .tdo-m.sw-end{transition:transform .18s ease-out}
 .tdo-sw{position:absolute;left:-38px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:14px;background:var(--nga);color:var(--son);display:grid;place-items:center;opacity:var(--sw,0);transform:scale(calc(.6 + var(--sw,0) * .4));pointer-events:none}
-.tdo-rh{display:none;position:absolute;top:50%;margin-top:-14px;width:28px;height:28px;border-radius:14px;border:1px solid var(--ke);background:#fff;color:var(--son);place-items:center;cursor:pointer;padding:0;opacity:0;transition:opacity .12s}
-.tdo-m:not(.me) .tdo-rh{left:100%;margin-left:5px}
-.tdo-m.me .tdo-rh{right:100%;margin-right:5px}
-@media (hover:hover) and (pointer:fine){.tdo-rh{display:grid}.tdo-row:hover .tdo-rh,.tdo-rh:focus-visible{opacity:1}}
+/* nut ben canh moi tin (23/12/2026 anh Nix: giong Zalo): Tra loi, Giao viec, Tha tim; tin cua minh nam ben trai */
+.tdo-sb{flex:none;display:flex;align-items:center;gap:3px}
+.tdo-sb button{width:26px;height:26px;border-radius:13px;border:0;background:rgba(46,42,38,.07);color:var(--nhat);display:grid;place-items:center;padding:0;cursor:pointer;opacity:.78;transition:opacity .12s,background .12s,color .12s}
+.tdo-sb button:hover,.tdo-sb button:focus-visible{opacity:1;background:var(--nga);color:var(--son)}
+.tdo-sb button:active{background:var(--son);color:#fff;opacity:1}
+.tdo-sb .tdo-tmb.on{color:#C2334B;opacity:1;background:rgba(194,51,75,.12)}
+.tdo-sb .tdo-tmb.on svg{fill:currentColor}
+.tdo-hc{border:1px solid var(--ke);background:#fff;color:#C2334B;border-radius:999px;min-height:22px;padding:0 9px 0 7px;font-size:10.5px;font-weight:600;display:inline-flex;align-items:center;gap:4px;margin:-4px 8px 0;cursor:pointer;box-shadow:0 1px 2px rgba(46,42,38,.12);position:relative}
+.tdo-hc span{color:var(--muc);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tdo-sn{align-self:flex-end;display:flex;align-items:center;gap:3px;margin:-5px 4px 0;color:var(--nhat);font-size:10px;cursor:pointer;background:none;border:0;padding:2px;font-family:inherit}
+.tdo-sn i{width:16px;height:16px;border-radius:8px;color:#fff;font-style:normal;font-size:8.5px;font-weight:700;display:grid;place-items:center;line-height:1}
+.tdo-sn em{font-style:normal;font-size:9.5px}
 .tdo-qt{display:flex;align-items:center;gap:8px;text-align:left;white-space:normal;border-left:3px solid var(--qc,var(--son));background:rgba(46,42,38,.07);border-radius:4px 8px 8px 4px;padding:4px 8px;margin:0 0 5px;cursor:pointer;min-width:120px;max-width:100%;box-sizing:border-box}
 .tdo-m.me .tdo-qt{background:rgba(255,255,255,.17);border-left-color:#fff}
 .tdo-qt .qb{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -529,12 +544,21 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     const u = chua(keyDon(o));
     return '<button class="ib tdo-dn" data-tdo-dn="' + E(o.ma) + '" aria-label="Chat đơn này' + (u ? ' (' + u + ' tin chưa đọc)' : '') + '">' + IC.chatS + (u ? '<span class="bdg">' + (u > 99 ? '99+' : u) + '</span>' : '') + '</button>';
   }
+  /* nút Chat trên thẻ đơn ở Tổng quan (thay vòng tròn %): icon + chữ Chat + số tin chưa đọc; bấm mở đúng chat của đơn, lùi 1 bước là về Tổng quan */
+  function nutTheHtml(o) {
+    const k = keyDon(o), u = chua(k), nh = coNhac(k), ic = IC.chatS.replace('width="20" height="20"', 'width="18" height="18"');
+    return '<span class="cht' + (u ? ' co' : '') + '" role="button" tabindex="0" data-cardchat="' + E(o.ma) + '" data-s="' + u + (nh ? '@' : '') + '" aria-label="Chat đơn ' + E(o.ma) + (u ? ' (' + u + ' tin chưa đọc' + (nh ? ', có tin nhắc đến anh' : '') + ')' : '') + '" title="Chat đơn này">'
+      + ic + '<b>Chat</b>' + (u ? '<i class="bdg' + (nh ? ' at' : '') + '">' + (nh ? '@' : '') + (u > 99 ? '99+' : u) + '</i>' : '') + '</span>';
+  }
+  function lamMoiDs() { const n = Date.now(); if (n - X.dsLuc > 20000 && n - (X.dsTry || 0) > 8000) { X.dsTry = n; taiDs(); } }
+  TR.nutThe = (o) => { if (!S || !o) return ''; lamMoiDs(); return nutTheHtml(o); };
   TR.theDon = (o) => { if (!S || !o) return ''; if (Date.now() - X.dsLuc > 12000) taiDs(); return '<div class="card tdo-dc" data-tdo-dcw="' + E(o.ma) + '">' + theDonHtml(o) + '</div>'; };
   TR.nutDon = (o) => (S && o ? nutDonHtml(o) : '');
   function donCua(ma) { return ((S.data && S.data.orders) || []).find((x) => x.ma === ma); }
   function capThe() {
     if (!S || !S.data) return;
     document.querySelectorAll('[data-tdo-dcw]').forEach((w) => { const o = donCua(w.getAttribute('data-tdo-dcw')); if (o) w.innerHTML = theDonHtml(o); });
+    document.querySelectorAll('[data-cardchat]').forEach((b) => { const o = donCua(b.getAttribute('data-cardchat')); if (!o) return; const w = document.createElement('div'); w.innerHTML = nutTheHtml(o); const n = w.firstChild; if (n && n.getAttribute('data-s') !== b.getAttribute('data-s')) b.replaceWith(n); });
     document.querySelectorAll('[data-tdo-dn]').forEach((b) => { const o = donCua(b.getAttribute('data-tdo-dn')); if (o) { const t = document.createElement('div'); t.innerHTML = nutDonHtml(o); b.replaceWith(t.firstChild); } });
   }
   /* mở thẳng chủ đề của đơn từ trang chi tiết đơn; lùi 1 bước là về lại đơn */
@@ -686,20 +710,64 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
   }
 
   /* ---------- tin nhắn ---------- */
+  /* ---------- hiện người đã đọc (seen) dưới tin (23/12/2026 anh Nix) ----------
+     Máy chủ bản 4 trả số tin của chủ đề (n) và mỗi người đã đọc tới tin thứ mấy (dd). Tin đầu của khung đang tải có số thứ tự base + 1.
+     Mỗi người hiện 1 lần, dưới tin cuối cùng họ đã đọc mà không do chính họ viết. Máy chủ chưa có bản 4 thì không hiện gì. */
+  const ver4 = () => !!(X.ver4 || (X.ds && X.ds.ver >= 4));
+  const ini1 = (ten) => { const w = String(ten || '?').trim().split(/\s+/); return String(w[w.length - 1] || '?').charAt(0).toUpperCase(); };
+  function tinXem(st) {
+    if (!ver4() || !st.dd || st.base == null) return null;
+    const L = []; st.m.forEach((m, i) => { if (m.id) L.push(i); });
+    const nL = L.length, base = st.base; if (!nL || base < 0) return null;
+    const out = {}, tenMinh = me();
+    Object.keys(st.dd).forEach((p) => {
+      if (p === tenMinh || p === LISA) return;
+      const c = parseInt(st.dd[p], 10) || 0; if (c <= base) return;
+      let k = Math.min(nL - 1, c - base - 1);
+      while (k >= 0 && st.m[L[k]].ai === p) k--;
+      if (k < 0) return;
+      (out[L[k]] = out[L[k]] || []).push(p);
+    });
+    return out;
+  }
+  function seenHtml(ds) {
+    if (!ds || !ds.length) return '';
+    const ten = ds.join(', ');
+    return '<button type="button" class="tdo-sn" data-tdo-sn="' + E(ten) + '" aria-label="Đã xem: ' + E(ten) + '" title="Đã xem: ' + E(ten) + '">Đã xem'
+      + ds.slice(0, 4).map((p) => '<i style="background:' + mauNguoi(p) + '">' + E(ini1(p)) + '</i>').join('') + (ds.length > 4 ? '<em>+' + (ds.length - 4) + '</em>' : '') + '</button>';
+  }
+  /* ---------- trái tim: "em đã ghi nhận tin này" (chỉ thả cho tin của người khác) ---------- */
+  const timCua = (m) => (m && m.id && ver4() ? (X.tim[m.id] || []) : []);
+  function htmlTim(m) {
+    const L = timCua(m); if (!L.length) return '';
+    const ten = L.join(', '), ngan = L.length <= 2 ? ten : L.length + ' người';
+    return '<button type="button" class="tdo-hc" data-tdo-hc="' + E(ten) + '" aria-label="Đã thả tim: ' + E(ten) + '" title="Đã thả tim: ' + E(ten) + '">' + IC.timS + '<span>' + E(ngan) + '</span></button>';
+  }
+  /* nút bên cạnh tin: Trả lời, Giao việc, Thả tim (tin của mình: Trả lời, Giao việc, nằm bên trái) */
+  const IC_VIEC_S = (IC.viec || '').replace(/width="19" height="19"/, 'width="15" height="15"');
+  function nutBen(m) {
+    if (!duocTl(m)) return '';
+    const k = E(mk(m)), mine = m.ai === me(), on = timCua(m).indexOf(me()) >= 0;
+    return '<div class="tdo-sb"><button type="button" class="tdo-rh" data-tdo-tl="' + k + '" aria-label="Trả lời tin này" title="Trả lời">' + IC.reply + '</button>'
+      + '<button type="button" class="tdo-gv" data-tdo-gv="' + k + '" aria-label="Giao việc từ tin này" title="Giao việc">' + IC_VIEC_S + '</button>'
+      + (ver4() && !mine ? '<button type="button" class="tdo-tmb' + (on ? ' on' : '') + '" data-tdo-tim="' + k + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Bỏ thả tim' : 'Thả tim, báo đã ghi nhận tin này') + '" title="' + (on ? 'Bỏ tim' : 'Thả tim (đã ghi nhận)') + '">' + IC.tim + '</button>' : '')
+      + '</div>';
+  }
   function htmlTin(st) {
     const ms = st.m, c = X.c;
     if (!st.ok && !ms.length) return '<div class="tdo-trong"><span>' + (st.loi ? E(st.loi) : 'Đang tải tin nhắn…') + '</span>' + (st.loi ? '<button class="tdo-bt" data-tdo-thu>Thử lại</button>' : '') + '</div>';
     let h = '';
     if (!st.het && ms.some((m) => m.id)) h += '<button class="tdo-cu" data-tdo-cu>Xem tin cũ hơn</button>';
     if (!ms.length) h += '<div class="tdo-trong"><b>Chưa có tin nhắn</b><span>Viết dòng đầu tiên cho ' + (c.cd ? 'đơn này' : 'nhóm') + '.</span></div>';
-    const u0 = st.u0 || 0, chia = u0 > 0 && u0 < ms.length ? ms.length - u0 : -1;
+    const u0 = st.u0 || 0, chia = u0 > 0 && u0 < ms.length ? ms.length - u0 : -1, xem = tinXem(st);
     let ngay = '', tr = null;
     ms.forEach((m, i) => {
       const nh = ngayNhan(m.t); if (nh !== ngay) { ngay = nh; tr = null; h += '<div class="tdo-day">' + E(nh) + '</div>'; }
       if (i === chia) { h += '<div class="tdo-new">Tin mới</div>'; tr = null; }
-      if (m.lo === 'sys') { h += '<div class="tdo-sys">' + E(m.nd) + '</div>'; tr = null; return; }
-      if (m.lo === 'task') { h += htmlViecTin(m); tr = null; return; }
-      if (m.ai === LISA) { h += htmlLisa(m); tr = null; return; }
+      const sx = xem && xem[i] ? seenHtml(xem[i]) : '';
+      if (m.lo === 'sys') { h += '<div class="tdo-sys">' + E(m.nd) + '</div>' + sx; tr = null; return; }
+      if (m.lo === 'task') { h += htmlViecTin(m) + sx; tr = null; return; }
+      if (m.ai === LISA) { h += htmlLisa(m) + sx; tr = null; return; }
       const mine = m.ai === me(), gop = tr && tr.ai === m.ai && m.t - tr.t < 240000;
       const vai = c.ph !== 'CHUNG' ? vaiCua(c.ph, m.ai) : '';
       const lf = m.lo === 'file', nf = lf ? dsF(m).length : 0;
@@ -707,24 +775,51 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
         + (!mine && !gop ? '<div class="tdo-an"><b style="color:' + mauNguoi(m.ai) + '">' + E(m.ai) + '</b>' + (vai ? '<i>' + E(vai) + '</i>' : '') + '</div>' : '')
         + '<div class="tdo-row"><div class="tdo-bb' + (lf ? ' tdo-bf' : '') + '" data-tdo-chon="' + E(mk(m)) + '">' + htmlQt(m)
         + (lf ? htmlFile(m) + (m.nd ? '<div class="tdo-ct">' + vanBanNhac(m.nd) + '</div>' : (nf ? '' : '<div class="tdo-ct">📎 File đính kèm</div>')) : vanBanNhac(m.nd))
-        + '<span class="tdo-tm">' + hhmm(m.t || Date.now()) + (mine ? (m.loi ? ' ⚠' : m.tam ? ' ◌' : ' ✓') : '') + '</span></div>' + nutRh(m) + '</div>'
-        + htmlUp(m)
+        + '<span class="tdo-tm">' + hhmm(m.t || Date.now()) + (mine ? (m.loi ? ' ⚠' : m.tam ? ' ◌' : ' ✓') : '') + '</span></div>' + nutBen(m) + '</div>'
+        + htmlTim(m) + htmlUp(m)
         + (m.loi ? '<div class="tdo-lo">Chưa gửi được' + (lf && m.loi ? ': ' + E(m.loi) : '') + ' · <button data-tdo-lai="' + E(m.cid) + '">Gửi lại</button> · <button data-tdo-bo="' + E(m.cid) + '">Xoá</button></div>' : '')
-        + barSao(m) + '</div>';
-      tr = m;
+        + barSao(m) + '</div>' + sx;
+      tr = sx ? null : m;
     });
     if ((X.lisaLuu[c.key] || 0) > 0) h += '<div class="tdo-sys">✨ Lisa đang lưu vào đơn…</div>';
     return h;
+  }
+  /* phần trăm tiến độ do capTienDo cập nhật tại chỗ, không tính là thay đổi */
+  const chuanH = (s) => s.replace(/(<u style=")width:\d+%/g, '$1').replace(/Đang gửi file \d+%/g, 'Đang gửi file');
+  /* ---------- Cập nhật danh sách tin chỉ ở chỗ đổi (23/12/2026) ----------
+     Trước đây mỗi lần có thay đổi (tin mới, dòng "Đã xem" dịch chỗ, thả tim) là vẽ lại cả danh sách: mất vùng bôi chọn chữ, ảnh nhấp nháy.
+     Giờ so từng khối: tin cũ không đổi thì giữ nguyên nút DOM, chỉ thêm khối mới, bỏ khối cũ, và đổi lớp (gop) khi nội dung tin vẫn y nguyên.
+     Mỗi khối ghi dấu vết (__s) lúc tạo; khối giữ lại luôn theo đúng thứ tự cũ nên không phải di chuyển (di chuyển sẽ làm mất vùng chọn). */
+  const trongH = (s) => s.slice(s.indexOf('>') + 1);
+  function doiDs(L, html) {
+    const tp = document.createElement('template'); tp.innerHTML = html;
+    const moi = Array.from(tp.content.children);
+    moi.forEach((n) => { n.__s = chuanH(n.outerHTML); const b = n.classList.contains('tdo-m') ? n.querySelector('[data-tdo-chon]') : null; n.__k = b ? 'm|' + b.getAttribute('data-tdo-chon') : 's|' + n.__s; });
+    const cu = Array.from(L.children), ct = new Map();
+    cu.forEach((o, i) => { if (!o.__k) return; (ct.get(o.__k) || ct.set(o.__k, []).get(o.__k)).push(i); });
+    const giu = new Set(), ra = []; let p = 0;
+    moi.forEach((n) => {
+      const ds = ct.get(n.__k); let j = -1;
+      if (ds) for (let t = 0; t < ds.length; t++) if (ds[t] >= p) { j = ds[t]; break; }
+      const o = j >= 0 ? cu[j] : null;
+      if (o && (o.__s === n.__s || (n.__k.charAt(0) === 'm' && trongH(o.__s) === trongH(n.__s)))) {
+        if (o.__s !== n.__s) { o.className = n.className; o.__s = n.__s; }
+        giu.add(o); ra.push(o); p = j + 1;
+      } else ra.push(n);
+    });
+    cu.forEach((o) => { if (!giu.has(o)) o.remove(); });
+    let cur = L.firstChild;
+    ra.forEach((n) => { if (n === cur) cur = cur.nextSibling; else L.insertBefore(n, cur); });
   }
   function paintTin(opt) {
     opt = opt || {};
     const L = $id('tdo-list'); if (!L || !X.c) return;
     const st = X.tin[X.c.key]; if (!st) return;
-    const html = htmlTin(st), key = html.replace(/(<u style=")width:\d+%/g, '$1').replace(/Đang gửi file \d+%/g, 'Đang gửi file'); /* phần trăm tiến độ do capTienDo cập nhật tại chỗ, không tính là thay đổi */
+    const html = htmlTin(st), key = chuanH(html);
     if (L.__h === key && !opt.truoc) { if (opt.xuong || X.keo) { L.scrollTop = L.scrollHeight; X.keo = false; X.moi = 0; X.gan = true; capPill(); } return; }
     L.__h = key;
     const gan = L.scrollHeight - L.scrollTop - L.clientHeight < 100, h0 = L.scrollHeight, y0 = L.scrollTop;
-    L.innerHTML = html;
+    doiDs(L, html);
     if (opt.xuong || X.keo || gan) { L.scrollTop = L.scrollHeight; X.keo = false; X.moi = 0; X.gan = true; }
     else if (opt.truoc) { L.scrollTop = y0 + (L.scrollHeight - h0); }
     else { L.scrollTop = y0; X.moi += opt.moi || 0; X.gan = false; }
@@ -746,29 +841,152 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     st.m.sort((a, b) => (a.id || 1e15) - (b.id || 1e15) || (a.t || 0) - (b.t || 0));
     return them;
   }
-  function daDoc(k) { const t = tomOf(k); if (t) { t.d = t.n; capHuy(); capThe(); } }
-  async function taiTin(truoc) {
-    const c = X.c; if (!c) return;
+  /* ---------- Lưu chat trên máy (23/12/2026 anh Nix: "Tải tin nhắn lâu quá, cải thiện tải tin nhắn nhanh hơn gấp 3 lần") ----------
+     Mở lại chat thì hiện ngay tin đã lưu rồi chỉ tải phần mới. Mỗi chủ đề giữ tối đa 60 tin mới nhất, tối đa 25 chủ đề gần đây.
+     Mỗi bản lưu ghi tên người dùng: đổi người đăng nhập thì bản của người khác bị bỏ và xoá. Lưu lỗi (đầy bộ nhớ) thì bỏ qua, app vẫn chạy bình thường. */
+  const LS_TM = 'la-trm:', LS_IDX = 'la-trm-idx', LS_DS = 'la-trds', LS_MAX = 25, LS_TIN = 60, LS_HAN = 30 * 864e5, LS_DS_HAN = 12 * 36e5;
+  const lsDoc = (k) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } };
+  const lsGhi = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+  const lsBo = (k) => { try { localStorage.removeItem(k); } catch (e) { /* bỏ qua */ } };
+  const idxDoc = () => { const L = lsDoc(LS_IDX); return Array.isArray(L) ? L.filter((x) => x && typeof x.k === 'string') : []; };
+  function giuMoi(L, giu) { L.sort((a, b) => (b.t || 0) - (a.t || 0)); L.slice(giu).forEach((x) => lsBo(LS_TM + x.k)); return L.slice(0, giu); }
+  function luuTinNgay(c) {
+    const st = X.tin[c.key], u = me(); if (!st || !u || !st.ok) return;
+    const xs = st.m.filter((x) => x.id && !x.tam); if (!xs.length) return;
+    const cat = xs.slice(-LS_TIN), tim = {};
+    cat.forEach((m) => { if (X.tim[m.id] && X.tim[m.id].length) tim[m.id] = X.tim[m.id]; });
+    const e = { v: 1, u, t: Date.now(), last: st.last || 0, het: !!(st.het && xs.length <= LS_TIN), m: cat, tim };
+    let s; try { s = JSON.stringify(e); } catch (er) { return; }
+    if (s.length > 300000) return;
+    let L = idxDoc().filter((x) => x.k !== c.key); L.unshift({ k: c.key, t: e.t, u }); L = giuMoi(L, LS_MAX);
+    if (!lsGhi(LS_TM + c.key, s)) { /* bộ nhớ đầy: bỏ bớt chủ đề cũ rồi thử lại 1 lần */
+      L = giuMoi(L, Math.max(3, L.length >> 1));
+      if (!lsGhi(LS_TM + c.key, s)) { L = L.filter((x) => x.k !== c.key); lsGhi(LS_IDX, JSON.stringify(L)); return; }
+    }
+    lsGhi(LS_IDX, JSON.stringify(L));
+  }
+  function luuTin(c) {
+    if (!c) return; const o = X.luuT[c.key]; if (o) clearTimeout(o.t);
+    X.luuT[c.key] = { c, t: setTimeout(() => { delete X.luuT[c.key]; luuTinNgay(c); }, 600) };
+  }
+  function luuHet() { Object.keys(X.luuT).forEach((k) => { const o = X.luuT[k]; clearTimeout(o.t); delete X.luuT[k]; luuTinNgay(o.c); }); }
+  function napTin(c, st) {
+    const u = me(); if (!u) return false;
+    const e = lsDoc(LS_TM + c.key); if (!e) return false;
+    if (e.u !== u) { lsBo(LS_TM + c.key); return false; } /* bản của người khác: không dùng, xoá */
+    if (e.v !== 1 || !Array.isArray(e.m) || Date.now() - (e.t || 0) > LS_HAN) { lsBo(LS_TM + c.key); return false; }
+    const m = e.m.filter((x) => x && x.id && x.ai !== undefined); if (!m.length) return false;
+    m.sort((a, b) => a.id - b.id);
+    st.m = m; st.last = Math.max(parseInt(e.last, 10) || 0, m[m.length - 1].id); st.het = !!e.het; st.ok = true; st.hyd = true;
+    if (e.tim && typeof e.tim === 'object') Object.keys(e.tim).forEach((id) => { if (Array.isArray(e.tim[id]) && !(X.timBan[id] > Date.now())) X.tim[id] = e.tim[id]; });
+    return true;
+  }
+  function luuDs() {
+    clearTimeout(X.luuDsT);
+    X.luuDsT = setTimeout(() => {
+      const u = me(); if (!u || !X.ds || !X.ds.tom || X.chuaCo || X.dsHyd) return;
+      let s; try { s = JSON.stringify({ u, t: Date.now(), ds: X.ds }); } catch (e) { return; }
+      if (s.length > 400000) return; lsGhi(LS_DS, s);
+    }, 800);
+  }
+  function napDs() { /* danh sách chat lần trước: hiện ngay, máy chủ trả lời xong thì thay bằng số mới */
+    if (X.ds) return; const u = me(), e = lsDoc(LS_DS); if (!e || !u) return;
+    if (e.u !== u) { lsBo(LS_DS); return; }
+    if (!e.ds || !e.ds.tom || Date.now() - (e.t || 0) > LS_DS_HAN) return;
+    X.ds = e.ds; X.dsLuc = 0; X.dsHyd = true; capHuy(); capThe();
+    const d = $id('tdo-ds'); if (d && S.view === 'tr') veDs(d);
+  }
+  function donCache() { /* bỏ bản lưu của người dùng khác (đổi người đăng nhập trên cùng trình duyệt) */
+    const u = me(); if (!u) return; const L = idxDoc(), giu = L.filter((x) => x.u === u);
+    L.filter((x) => x.u !== u).forEach((x) => lsBo(LS_TM + x.k)); if (giu.length !== L.length) lsGhi(LS_IDX, JSON.stringify(giu));
+  }
+
+  /* "Đã đọc" của chat đang mở. Máy chủ bản 3 tự ghi đã đọc khi tải tin; bản 4 chỉ ghi khi app báo (lệnh trdoc), để tải trước không làm mất dấu tin chưa đọc.
+     X.dl giữ mốc đã đọc ngay tại máy trong lúc chờ máy chủ ghi xong, để số tin chưa đọc không nhấp nháy hiện lại. */
+  function daDoc(k, n) {
+    const t = tomOf(k); if (!t) return;
+    if (n != null) { if (n > (t.n || 0)) t.n = n; t.d = Math.max(t.d || 0, n); } else t.d = t.n;
+    capHuy(); capThe();
+  }
+  function aplDl() {
+    const tom = (X.ds && X.ds.tom) || {}, now = Date.now();
+    Object.keys(X.dl).forEach((k) => {
+      const t = tom[k], o = X.dl[k];
+      if (!t || !o || now - o.t > 300000 || (t.d || 0) >= o.v) { delete X.dl[k]; return; }
+      if ((t.n || 0) < o.v) t.n = o.v;
+      t.d = o.v;
+    });
+  }
+  function danhDauDoc(c, st, r) {
+    if (!(r && r.ver >= 4 && r.n != null)) { daDoc(c.key); return; } /* máy chủ bản 3: đã tự ghi đã đọc */
+    const n = parseInt(r.n, 10) || 0, ptr = r.dd && typeof r.dd === 'object' ? (parseInt(r.dd[me()], 10) || 0) : 0;
+    X.dl[c.key] = { v: Math.max(n, (X.dl[c.key] && X.dl[c.key].v) || 0), t: Date.now() };
+    daDoc(c.key, n);
+    if (n > Math.max(ptr, st.docN || 0) && vis() && !st.docDang && Date.now() - (st.docLuc || 0) > 2500) {
+      st.docDang = true; st.docLuc = Date.now();
+      apiT({ action: 'trdoc', phong: c.ph, chude: c.cd, n }, 15000)
+        .then(() => { st.docN = Math.max(st.docN || 0, n); })
+        .catch(() => { /* lần tải kế tiếp thấy mốc đọc trên máy chủ chưa tới n thì gửi lại */ })
+        .finally(() => { st.docDang = false; });
+    }
+  }
+
+  async function taiTin(truoc) { if (X.c) return taiTinC(X.c, truoc, false); }
+  /* nen = tải nền (đọc trước chủ đề sắp mở): không vẽ, không báo lỗi, không đánh dấu đã đọc */
+  async function taiTinC(c, truoc, nen) {
+    if (!c) return;
     const st = X.tin[c.key] || (X.tin[c.key] = { m: [], last: 0, het: false, ok: false, dang: false, u0: 0 });
     if (st.dang) return; st.dang = true;
     try {
-      const body = { action: 'trtin', phong: c.ph, chude: c.cd };
+      if (!st.ok && !st.m.length && !truoc) napTin(c, st); /* có bản lưu trên máy: chỉ tải phần mới */
+      const body = { action: 'trtin', phong: c.ph, chude: c.cd, kd: 1 };
       if (truoc) body.truoc = truoc; else if (st.ok) body.sau = st.last || 0;
+      const mi = st.m.find((x) => x.id); if (mi && !truoc) body.tmin = mi.id;
       const r = await apiT(body);
+      const fore = !nen || !!(X.c && X.c.key === c.key); /* tải nền mà chủ đề vừa được mở thì xử lý như tải thường */
       X.mang = true; st.loi = '';
       /* Đủ một trang tin mới (60) thì có thể còn tin ở giữa chưa lấy: bỏ phần đã nhớ để danh sách luôn liền mạch, "tin cũ hơn" sẽ nạp lại dần. */
       const tran = !truoc && st.ok && (r.m || []).length >= 60;
       if (tran) { st.m = st.m.filter((x) => !x.id); st.het = false; }
       const them = hopTin(st, r);
+      apPhu(st, r);
       if (!truoc && (r.last || 0) > (st.last || 0)) st.last = r.last;
       if (!st.ok || truoc) st.het = !!r.het;
       const dau = !st.ok || tran; st.ok = true;
-      daDoc(c.key);
-      if (X.c && X.c.key === c.key) { paintTin(dau ? { xuong: true } : { truoc: !!truoc, moi: them }); capMang(); if (them && !dau) capGui(); cuuLisa(); }
+      if (st.hyd) { /* khung đã hiện từ bản lưu: số tin chưa đọc lấy từ mốc đọc thật của máy chủ */
+        st.hyd = false;
+        if (fore) st.u0 = r.ver >= 4 && r.n != null ? Math.max(0, (parseInt(r.n, 10) || 0) - ((r.dd && parseInt(r.dd[me()], 10)) || 0)) : (st.u0h || 0);
+      }
+      st.nLuc = Date.now(); luuTin(c);
+      if (fore) {
+        danhDauDoc(c, st, r);
+        if (X.c && X.c.key === c.key) { paintTin(dau ? { xuong: true } : { truoc: !!truoc, moi: them }); capMang(); if (them && !dau) capGui(); cuuLisa(); }
+      }
     } catch (e) {
-      X.mang = false; st.loi = (e && e.message) || 'Lỗi mạng';
-      if (X.c && X.c.key === c.key) { capMang(); if (!st.ok) paintTin(); }
+      if (!nen || (X.c && X.c.key === c.key)) {
+        X.mang = false; st.loi = (e && e.message) || 'Lỗi mạng';
+        if (X.c && X.c.key === c.key) { capMang(); if (!st.ok) paintTin(); }
+      }
     } finally { st.dang = false; }
+  }
+  /* Tải trước (chỉ khi máy chủ bản 4, vì tải tin không còn tự ghi đã đọc): tối đa 3 chủ đề chưa đọc hoặc mới nhất, mỗi chủ đề không quá 1 lần mỗi 90 giây */
+  async function napTruoc() {
+    if (X.nenDang || !vis() || !X.ds || !(X.ds.ver >= 4) || !X.ds.tom || !S.data) return;
+    if (navigator.connection && navigator.connection.saveData) return;
+    X.nenDang = true;
+    try {
+      const tom = X.ds.tom, now = Date.now(), chuaN = (t) => Math.max(0, (t.n || 0) - (t.d || 0));
+      const L = Object.keys(tom).filter((k) => tom[k] && tom[k].n > 0 && !(X.c && X.c.key === k))
+        .sort((a, b) => ((chuaN(tom[b]) > 0) - (chuaN(tom[a]) > 0)) || (tom[b].t || 0) - (tom[a].t || 0)).slice(0, 8)
+        .filter((k) => { const st = X.tin[k]; return !(st && st.ok && st.n === tom[k].n) && now - (X.nenLuc[k] || 0) > 90000; }).slice(0, 3);
+      for (const k of L) {
+        if (!vis() || !X.ds || !(X.ds.ver >= 4) || !S.data) break;
+        if (X.c && X.c.key === k) continue; /* người dùng đã mở chủ đề này: tải thường lo rồi */
+        X.nenLuc[k] = Date.now();
+        const i = k.indexOf('|');
+        await taiTinC({ key: k, ph: i < 0 ? k : k.slice(0, i), cd: i < 0 ? '' : k.slice(i + 1) }, 0, true);
+      }
+    } finally { X.nenDang = false; }
   }
   const docNhap = (k) => store.get('la-tdo-' + k) || '';
   function luuNhap(v) { if (X.c) store.set('la-tdo-' + X.c.key, v ? v : null); }
@@ -869,6 +1087,7 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
       st.m.sort((a, b) => (a.id || 1e15) - (b.id || 1e15) || (a.t || 0) - (b.t || 0));
       if (!X.ds) X.ds = { tom: {}, nhom: {}, nguoi: [], vt: [] };
       if (r.tom) X.ds.tom[c.key] = r.tom; else { const t = tomOf(c.key); if (t) { t.n++; t.d = t.n; } }
+      luuTin(c);
     } catch (e) { m.tam = false; m.loi = (e && e.message) || 'Lỗi'; X.mang = !/kết nối|fetch|network|Failed/i.test(m.loi) && X.mang; }
     if (X.c && X.c.key === c.key) { paintTin(); capMang(); }
     capHuy(); capThe();
@@ -942,7 +1161,51 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
   }
   const barSao = (m) => (X.sel === mk(m) ? '<div class="tdo-ac2">' + (duocTl(m) ? '<button type="button" class="pri" data-tdo-tl="' + E(mk(m)) + '">' + IC.reply + 'Trả lời</button>' : '')
     + '<button type="button" data-tdo-sao="' + E(mk(m)) + '">' + IC.copy + 'Sao chép tin nhắn</button></div>' : '');
-  const nutRh = (m) => (duocTl(m) ? '<button type="button" class="tdo-rh" data-tdo-tl="' + E(mk(m)) + '" aria-label="Trả lời tin này" title="Trả lời">' + IC.reply + '</button>' : '');
+  /* ---------- Giao việc từ 1 tin (23/12/2026 anh Nix): mở khung giao việc, tên việc lấy từ tin, ghi chú nhớ tin gốc ---------- */
+  const ngayDm = (ms) => { const d = new Date(ms); return p2(d.getDate()) + '/' + p2(d.getMonth() + 1); };
+  function preTuTin(k) {
+    const c = X.c, st = c && X.tin[c.key], m = st && st.m.find((x) => mk(x) === k); if (!m) return null;
+    const t = timNhac(String(m.nd || '')); let r = '', p = 0;
+    t.vt.forEach((v) => { r += t.s.slice(p, v.i); p = v.j; }); r += t.s.slice(p);
+    r = r.replace(/📎[\s\S]*$/, '');
+    const L = dsF(m); let ten = gon1(r.split('\n')[0], 120);
+    if (!ten) ten = L.length ? 'Xử lý ' + (laAnhF(L[0]) ? 'ảnh ' : 'file ') + gon1(L[0].ten, 60) : 'Việc từ tin nhắn';
+    const goc = String(m.nd || '').replace(/📎[\s\S]*$/, '').replace(/\s+/g, ' ').trim() || (L.length ? 'file ' + L[0].ten : '');
+    const tag = (t.ten || []).filter((x) => x !== LISA);
+    return { ten, ghi: gon1('Từ tin của ' + (m.ai === me() ? 'anh' : m.ai) + ' lúc ' + hhmm(m.t || Date.now()) + ' ' + ngayDm(m.t || Date.now()) + (goc ? ': ' + goc : ''), 480), ng: tag.length ? tag : [me()] };
+  }
+  async function thaTim(k) {
+    const c = X.c, st = c && X.tin[c.key], m = st && st.m.find((x) => mk(x) === k);
+    if (!m || !m.id || !ver4() || m.ai === me() || X.timDang[m.id]) return;
+    X.timDang[m.id] = 1;
+    const ten = me(), cu = (X.tim[m.id] || []).slice(), bat = cu.indexOf(ten) < 0, moi = bat ? cu.concat([ten]) : cu.filter((x) => x !== ten);
+    if (moi.length) X.tim[m.id] = moi; else delete X.tim[m.id];
+    X.timBan[m.id] = Date.now() + 9000; paintTin();
+    try {
+      const r = await apiT({ action: 'trtim', phong: c.ph, chude: c.cd, id: m.id, on: bat ? 1 : 0 }, 15000);
+      const L = Array.isArray(r && r.n) ? r.n : moi;
+      if (L.length) X.tim[m.id] = L; else delete X.tim[m.id];
+      X.timBan[m.id] = Date.now() + 1500;
+    } catch (e) {
+      if (cu.length) X.tim[m.id] = cu; else delete X.tim[m.id];
+      delete X.timBan[m.id]; toast('Chưa thả tim được, anh thử lại nhé.');
+    } finally { delete X.timDang[m.id]; luuTin(c); if (X.c && X.c.key === c.key) paintTin(); }
+  }
+  /* phần phụ của máy chủ bản 4 trong câu trả lời trtin: số tin, người đã đọc, trái tim */
+  function apPhu(st, r) {
+    if (!r || !(r.ver >= 4)) return;
+    X.ver4 = true;
+    if (r.n != null) { const nL = st.m.filter((x) => x.id).length; st.n = parseInt(r.n, 10) || 0; st.base = st.n - nL; }
+    if (r.dd && typeof r.dd === 'object') st.dd = r.dd;
+    if (r.tim && typeof r.tim === 'object') {
+      const now = Date.now();
+      st.m.forEach((m) => {
+        if (!m.id || (X.timBan[m.id] || 0) > now) return;
+        const L = r.tim[m.id];
+        if (Array.isArray(L) && L.length) X.tim[m.id] = L; else delete X.tim[m.id];
+      });
+    }
+  }
   function capTl() {
     const e = $id('tdo-rp'); if (!e) return;
     const t = X.c ? X.tl[X.c.key] : null, L = $id('tdo-list');
@@ -1192,7 +1455,7 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     } finally { m.ac = null; }
   }
   document.addEventListener('click', (e) => {
-    const el = e.target.closest && e.target.closest('[data-tdo-dkc],[data-tdo-dkx],[data-tdo-fv],[data-tdo-sao],[data-tdo-dung],[data-tdo-tl],[data-tdo-tlx],[data-tdo-qt],[data-tdo-chon]'); if (!el || !X.c) return;
+    const el = e.target.closest && e.target.closest('[data-tdo-dkc],[data-tdo-dkx],[data-tdo-fv],[data-tdo-sao],[data-tdo-dung],[data-tdo-tl],[data-tdo-tlx],[data-tdo-qt],[data-tdo-gv],[data-tdo-tim],[data-tdo-hc],[data-tdo-sn],[data-tdo-chon]'); if (!el || !X.c) return;
     if (el.hasAttribute('data-tdo-dkc')) { chonFileDk(); return; }
     if (el.hasAttribute('data-tdo-dkx')) { boDk(el.getAttribute('data-tdo-dkx')); return; }
     if (el.hasAttribute('data-tdo-fv')) { moFileTin(el.getAttribute('data-tdo-fv')); return; }
@@ -1200,6 +1463,10 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     if (el.hasAttribute('data-tdo-dung')) { dungGui(el.getAttribute('data-tdo-dung')); return; }
     if (el.hasAttribute('data-tdo-tl')) { traLoiTin(el.getAttribute('data-tdo-tl')); return; }
     if (el.hasAttribute('data-tdo-tlx')) { boTl(); return; }
+    if (el.hasAttribute('data-tdo-gv')) { const pre = preTuTin(el.getAttribute('data-tdo-gv')); if (pre) moVF(0, pre); return; }
+    if (el.hasAttribute('data-tdo-tim')) { thaTim(el.getAttribute('data-tdo-tim')); return; }
+    if (el.hasAttribute('data-tdo-hc')) { toast('Đã thả tim: ' + el.getAttribute('data-tdo-hc')); return; }
+    if (el.hasAttribute('data-tdo-sn')) { toast('Đã xem: ' + el.getAttribute('data-tdo-sn')); return; }
     if (el.hasAttribute('data-tdo-qt')) { nhayTin(el.getAttribute('data-tdo-qt')); return; }
     if (e.target.closest('a')) return;
     const sl = window.getSelection && window.getSelection(); if (sl && String(sl).length > 0) return; /* đang bôi chọn chữ: không bật thanh sao chép */
@@ -1559,7 +1826,7 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
   }
   function htmlLisa(m) {
     return '<div class="tdo-m lisa"><div class="tdo-an"><b>' + IC.sao + 'Lisa</b>' + (m.pu && m.pu.auto ? '<i>báo cáo tự động từ dữ liệu app</i>' : '') + '</div>'
-      + '<div class="tdo-row"><div class="tdo-bb" data-tdo-chon="' + E(mk(m)) + '">' + vanBanNhac(m.nd) + '<span class="tdo-tm">' + hhmm(m.t || Date.now()) + '</span></div>' + nutRh(m) + '</div>' + barSao(m) + '</div>';
+      + '<div class="tdo-row"><div class="tdo-bb" data-tdo-chon="' + E(mk(m)) + '">' + vanBanNhac(m.nd) + '<span class="tdo-tm">' + hhmm(m.t || Date.now()) + '</span></div>' + nutBen(m) + '</div>' + htmlTim(m) + barSao(m) + '</div>';
   }
 
   /* ---------- hai tab trong chủ đề: Chat | Việc ---------- */
@@ -1654,22 +1921,23 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
 
   /* ---------- form giao việc / sửa việc ---------- */
   const chipNguoi = (f, ok) => dsNguoi().map((p) => '<button type="button" data-tdo-vfn="' + E(p) + '" class="' + (f.nguoi.indexOf(p) >= 0 ? 'on' : '') + '"' + (ok ? '' : ' disabled') + '>' + E(p) + '</button>').join('');
-  function moVF(id) {
+  function moVF(id, pre) {
     const c = X.c; if (!c) return;
     let f;
     if (id) {
       const v = timViec(id); if (!v) return;
       f = { id, ph: v.ph, cd: v.cd, ten: v.ten, nguoi: v.ng.slice(), bd: v.bd, han: v.han, ghi: v.ghi || '', luu: false, loi: '', cid: '', hx: false, tuNhap: '' };
     } else {
-      const ta = $id('tdo-ta'), nhap = X.tab === 'chat' && ta ? ta.value.trim() : '';
-      let ten = '', ng = [me()];
-      if (nhap) {
+      const ta = $id('tdo-ta'), nhap = !pre && X.tab === 'chat' && ta ? ta.value.trim() : '';
+      let ten = '', ng = [me()], ghi0 = '';
+      if (pre) { ten = pre.ten || ''; ghi0 = pre.ghi || ''; if (pre.ng && pre.ng.length) ng = pre.ng.slice(); }
+      else if (nhap) {
         const t = timNhac(nhap); let p = 0, r = '';
         t.vt.forEach((v) => { r += t.s.slice(p, v.i); p = v.j; }); r += t.s.slice(p);
         ten = r.split('\n')[0].replace(/\s+/g, ' ').trim().slice(0, 120);
         const tag = t.ten.filter((x) => x !== LISA); if (tag.length) ng = tag;
       }
-      f = { id: 0, ph: c.ph, cd: c.cd, ten, nguoi: ng, bd: homNayIso(), han: '', ghi: '', luu: false, loi: '', cid: 'v' + cid(), hx: false, tuNhap: nhap };
+      f = { id: 0, ph: c.ph, cd: c.cd, ten, nguoi: ng, bd: homNayIso(), han: '', ghi: ghi0, luu: false, loi: '', cid: 'v' + cid(), hx: false, tuNhap: nhap };
     }
     X.vf = f; X.vt = null; dongMT(); veVF();
   }
@@ -1845,6 +2113,8 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     X.c = { key: khoa(p.key, cd), ph: p.key, cd: cd || '', tenPh: p.ten, tenCd: p.chung ? 'Cả công ty' : cd ? (o ? tenDon(o) : cd) : 'Chung của khách' };
     const st = X.tin[X.c.key] || (X.tin[X.c.key] = { m: [], last: 0, het: false, ok: false, dang: false, u0: 0 });
     st.u0 = u0;
+    if (!st.ok && !st.m.length) napTin(X.c, st); /* có bản lưu trên máy: hiện ngay, tải phần mới ở bước sau */
+    if (st.hyd) { st.u0h = u0; st.u0 = 0; } /* chưa biết tin mới nằm ở đâu: chưa vẽ vạch "Tin mới" */
     X.moi = 0; X.gan = true; X.vt = null; X.vf = null; X.vl = null; X.mt = null;
     X.tab = X.tabMo === 'viec' ? 'viec' : 'chat'; X.tabMo = null;
     if (!tuLS) dayLS();
@@ -1884,9 +2154,10 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
   function taiDs() {
     if (X.dangDs) return X.dangDs;
     X.dangDs = (async () => {
+      let ok = false;
       try {
         const r = await apiT({ action: 'trds' });
-        X.ds = r; X.loi = ''; X.chuaCo = false; X.dsLuc = Date.now(); X.mang = true;
+        X.ds = r; X.loi = ''; X.chuaCo = false; X.dsLuc = Date.now(); X.mang = true; X.dsHyd = false; aplDl(); ok = true;
       } catch (e) {
         const m = (e && e.message) || '';
         if (/Không rõ thao tác/i.test(m)) X.chuaCo = true; else if (!/mã đăng nhập/i.test(m)) X.loi = m;
@@ -1896,6 +2167,7 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
       if (X.p && !X.c) { const b = $id('tdo-pbd'); if (b) b.innerHTML = thanPhong(); }
       if (X.c) capGhim();
       if (vsig() !== X.vsig) capViec();
+      if (ok) { luuDs(); setTimeout(napTruoc, 300); }
     })().finally(() => { X.dangDs = null; });
     return X.dangDs;
   }
@@ -1908,11 +2180,12 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     clearTimeout(X.tdTin); if (!X.chay || !X.c) return;
     X.tdTin = setTimeout(async () => { if (S.data && S.code && vis() && X.c) await taiTin(); vongTin(); }, X.mang ? 4000 : 9000);
   }
-  document.addEventListener('visibilitychange', () => { if (!vis() || !X.chay || !S.data) return; taiDs(); if (X.c) { taiTin(); vongTin(); } vongDs(); });
+  document.addEventListener('visibilitychange', () => { if (!vis()) { luuHet(); return; } if (!X.chay || !S.data) return; taiDs(); if (X.c) { taiTin(); vongTin(); } vongDs(); });
+  window.addEventListener('pagehide', luuHet);
   if (window.visualViewport) { window.visualViewport.addEventListener('resize', fitVV); window.visualViewport.addEventListener('scroll', fitVV); }
   TR.init = function () {
     if (!S || !S.data) return;
-    if (!X.chay) { X.chay = true; taiDs(); vongDs(); }
+    if (!X.chay) { X.chay = true; donCache(); napDs(); taiDs(); vongDs(); }
     if (!X.daUrl) {
       X.daUrl = true;
       const q = new URLSearchParams(location.search);
