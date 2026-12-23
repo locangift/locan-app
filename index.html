@@ -549,7 +549,7 @@ header .stats.st4 .st .ic{width:16px;height:16px}
 <div class="sov" id="sov" hidden role="dialog" aria-label="Tìm đơn hàng"><div class="stop"><div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E2A1E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Mã đơn, khách, sản phẩm…" aria-label="Từ khoá"><button id="sclr" aria-label="Xoá chữ" hidden>✕</button></div><button class="sx" id="sclose">Đóng</button></div><div class="sbody" id="sres"></div></div>
 <div class="sov" id="pov" hidden role="dialog" aria-labelledby="pov-t"><div class="stop"><button class="back" data-pback aria-label="Quay lại trang trước" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="pov-t" style="flex:1;color:var(--kem);font-size:14px;padding-left:4px">Lộc Ấn</b><button class="ib" data-reload aria-label="Làm mới" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button><button class="sx" id="pclose">Đóng</button></div><div class="sbody" id="pres"></div></div>
 
-<script src="trao-doi.js?v=2026-12-23.09"></script>
+<script src="trao-doi.js?v=2026-12-23.10"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -2330,7 +2330,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-23.09'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-23.10'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -2822,10 +2822,15 @@ async function luuTuChat(ma, nd0, ai, opt) {
         if (K.xong) { /* bước xong: giống nút "Lưu ghi chú · ✓ xong" của Ghi chú nhanh */
           const X0 = K.xong, tb = 'Bước ' + X0.so + '. ' + (STEP[X0.so - 1] || '');
           if (r.note.xong) {
-            if (X0.ngay !== S.data.today) { try { await api({ action: 'buocngay', ma, so: X0.so, nx: X0.ngay }); } catch (x) {} }
+            let loiNgay = ''; /* chỉnh ngày xong bị máy chủ từ chối thì nói thật, không báo ngày chưa đặt được */
+            if (X0.ngay !== S.data.today) { try { await api({ action: 'buocngay', ma, so: X0.so, nx: X0.ngay }); } catch (x) { loiNgay = String((x && x.message) || 'lỗi không rõ'); } }
+            const ngayXong = loiNgay ? S.data.today : X0.ngay;
             const sx = (o.steps || []).find((x) => x.so === X0.so);
-            if (sx) { sx.tt = 'Xong'; sx.xong = X0.ngay; o.daXong = o.steps.filter((x) => x.tt === 'Xong').length; o.cur = o.steps.find((x) => x.tt !== 'Xong') || null; }
-            kq.viec.push({ k: 'xong', ok: true, dong: tb + ': đã tính xong, ngày ' + dm(X0.ngay) + ' (' + X0.ly + ')' });
+            if (sx) { sx.tt = 'Xong'; sx.xong = ngayXong; o.daXong = o.steps.filter((x) => x.tt === 'Xong').length; o.cur = o.steps.find((x) => x.tt !== 'Xong') || null; }
+            if (loiNgay) {
+              kq.viec.push({ k: 'xong', ok: true, dong: tb + ': đã tính xong, ngày ' + dm(ngayXong) });
+              kq.viec.push({ k: 'xongngay', ok: false, dong: 'Ngày xong của bước ' + X0.so + ' chưa chỉnh được về ' + dm(X0.ngay) + ' (' + loiNgay + '), đang để hôm nay. Anh chỉnh ngày ở bước này trong đơn.' });
+            } else kq.viec.push({ k: 'xong', ok: true, dong: tb + ': đã tính xong, ngày ' + dm(X0.ngay) + ' (' + X0.ly + ')' });
           } else kq.viec.push({ k: 'xong', ok: false, dong: tb + ': em đã ghi chú nhưng máy chủ chưa đánh dấu xong, anh xác nhận trong đơn.' });
         }
         try { boBuocTronGoi(S.data); apBG(S.data); apDTKP(S.data); render(); } catch (e2) {}
