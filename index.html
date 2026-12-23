@@ -175,8 +175,19 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--son)
 .upr.er{background:var(--badb);color:var(--bad)}
 .grp{font-size:10px;font-weight:700;color:var(--nhat);text-transform:uppercase;letter-spacing:.04em;margin:12px 0 2px}
 .lbx{position:fixed;inset:0;z-index:120;background:rgba(20,16,14,.92);display:grid;place-items:center;padding:20px}
-.lbx img{max-width:100%;max-height:80vh;border-radius:10px;background:#fff}
-.lbx button{position:absolute;top:calc(36px + env(safe-area-inset-top));right:14px;width:42px;height:42px;border-radius:21px;border:0;background:var(--kem);font-size:15.5px}
+.lbx img{max-width:100%;max-height:72vh;border-radius:10px;background:#fff}
+.lbx .lbc{position:absolute;top:calc(36px + env(safe-area-inset-top));right:14px;width:42px;height:42px;border-radius:21px;border:0;background:var(--kem);font-size:15.5px}
+/* 23/12 anh Nix: mọi file đều có nút Tải về, hoặc Gửi (Zalo, Mail…) */
+.lbb{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 16px}
+.lbb button{min-height:50px;padding:0 20px;border-radius:25px;border:0;background:var(--kem);color:var(--muc);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.lbb button:disabled{opacity:.55;cursor:default}.lbb button[hidden]{display:none}
+.fcard{position:fixed;left:12px;right:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:100;max-width:520px;margin:0 auto;background:#fff;border:1px solid var(--ke);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.fcard b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:34px}
+.fcard small{color:var(--nhat);font-size:11.5px}
+.fcard .fcb{display:flex;gap:8px}
+.fcard .fcb button{flex:1;min-height:46px;border-radius:12px;border:1.5px solid var(--son);background:#fff;color:var(--son);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.fcard .fcb button.pri{background:var(--son);color:#fff}
+.fcard .fcx{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:transparent;font-size:16px;color:var(--nhat);cursor:pointer}
 /* Xem file ngay trong app (27/11 22:20): PDF, Excel, Word/PowerPoint; không nhảy sang link tải OneDrive */
 .xem{position:fixed;inset:0;z-index:115;background:#3B3633;display:flex;flex-direction:column}.xem[hidden]{display:none}
 .xemh{flex:none;display:flex;align-items:center;gap:6px;padding:calc(30px + env(safe-area-inset-top)) 8px 8px;background:var(--son2);color:var(--kem)}
@@ -538,7 +549,7 @@ header .stats.st4 .st .ic{width:16px;height:16px}
 <div class="sov" id="sov" hidden role="dialog" aria-label="Tìm đơn hàng"><div class="stop"><div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E2A1E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Mã đơn, khách, sản phẩm…" aria-label="Từ khoá"><button id="sclr" aria-label="Xoá chữ" hidden>✕</button></div><button class="sx" id="sclose">Đóng</button></div><div class="sbody" id="sres"></div></div>
 <div class="sov" id="pov" hidden role="dialog" aria-labelledby="pov-t"><div class="stop"><button class="back" data-pback aria-label="Quay lại trang trước" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="pov-t" style="flex:1;color:var(--kem);font-size:14px;padding-left:4px">Lộc Ấn</b><button class="ib" data-reload aria-label="Làm mới" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button><button class="sx" id="pclose">Đóng</button></div><div class="sbody" id="pres"></div></div>
 
-<script src="trao-doi.js?v=2026-12-23.04"></script>
+<script src="trao-doi.js?v=2026-12-23.05"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -2055,7 +2066,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-bgnf]');
   if (b) {
     const f = [...(BGN.files || []), ...(MAU.files || [])].find((x) => x.id === b.dataset.bgnf); if (!f) return;
-    xemFile(() => api({ action: 'tai', id: f.id }).then((r) => { if (!r || !r.url) throw new Error('Chưa lấy được link file, anh thử lại.'); return r.url; }), b.dataset.ten || bgnTen(f), f.loai);
+    xemFile(() => api({ action: 'tai', id: f.id }).then((r) => { if (!r || !r.url) throw new Error('Chưa lấy được link file, anh thử lại.'); return r.url; }), b.dataset.ten || bgnTen(f), f.loai, f.ten);
     return;
   }
   if (e.target.closest('[data-bgnlai]')) bgnTai(true);
@@ -2317,7 +2328,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-23.04'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-23.05'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -2521,7 +2532,50 @@ document.addEventListener('click', (e) => {
   const q = e.target.closest('[data-qup]'); if (q && S.open) { dongMDS(); chonFile(S.open, q.dataset.qup); return; }
   const qm = e.target.closest('[data-qmo]'); if (qm && S.open) { moMDS(qm.dataset.qmo); return; }
 });
-function openLb(src) { const d = document.createElement('div'); d.className = 'lbx'; d.innerHTML = `<button aria-label="Đóng">✕</button><img alt="">`; d.querySelector('img').src = src; d.addEventListener('click', () => d.remove()); document.body.appendChild(d); }
+/* ---------- Tải về / Gửi file (Zalo, Mail…): dùng chung cho ảnh, file trong khung xem và file Excel xuất ra ----------
+   23/12/2026 anh Nix: "tất cả file đều có nút tải về, hoặc gửi trực tiếp qua Zalo". "Gửi" = bảng chia sẻ của điện thoại (có Zalo).
+   Phải gọi ngay lúc bấm nút và file phải đã nằm sẵn trong máy, nếu không iPhone từ chối mở bảng chia sẻ. */
+const TGF_MIME = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', csv: 'text/csv', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', zip: 'application/zip' };
+const TGF = {
+  tu(b, ten) { const e = ((String(ten).match(/\.([a-z0-9]+)$/i) || [])[1] || '').toLowerCase(); return new File([b], ten, { type: b.type && b.type !== 'application/octet-stream' ? b.type : (TGF_MIME[e] || b.type || 'application/octet-stream') }); },
+  coChia(b, ten) { try { return !!(navigator.canShare && navigator.canShare({ files: [TGF.tu(b, ten)] })); } catch (e) { return false; } },
+  tai(b, ten) { const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = ten; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); },
+  async chia(b, ten) {
+    if (TGF.coChia(b, ten)) { try { await navigator.share({ files: [TGF.tu(b, ten)], title: ten }); return 'chia'; } catch (e) { if (e && e.name === 'AbortError') return 'huy'; } }
+    TGF.tai(b, ten); toast('Không mở được bảng chia sẻ, đã tải file về máy.'); return 'tai';
+  }
+};
+function openLb(src, ten) {
+  const nm = ten || 'anh.jpg', d = document.createElement('div'); let blob = null; d.className = 'lbx';
+  d.innerHTML = `<button class="lbc" aria-label="Đóng">✕</button><img alt=""><div class="lbb"><button data-lb="tai" aria-label="Tải ảnh về máy" disabled>⬇ Tải về</button><button data-lb="chia" aria-label="Gửi ảnh qua Zalo, Mail…" hidden>⤴ Gửi (Zalo, Mail…)</button></div>`;
+  d.querySelector('img').src = src;
+  const bt = d.querySelector('[data-lb="tai"]'), bc = d.querySelector('[data-lb="chia"]');
+  /* tải sẵn ảnh về máy để bấm Gửi là mở được bảng chia sẻ ngay; không tải được (mạng, link hết hạn) thì nút Tải về mở ảnh trong tab mới */
+  fetch(src).then((r) => (r.ok ? r.blob() : null)).then((b) => { bt.disabled = false; if (b) { blob = b; bc.hidden = !TGF.coChia(b, nm); } }).catch(() => { bt.disabled = false; });
+  d.addEventListener('click', (e) => {
+    const x = e.target.closest('[data-lb]');
+    if (!x) { if (!e.target.closest('.lbb')) d.remove(); return; }
+    e.stopPropagation();
+    if (x.dataset.lb === 'chia') { if (blob) TGF.chia(blob, nm); }
+    else if (blob) { TGF.tai(blob, nm); toast('Đã tải ảnh về máy.'); }
+    else window.open(src, '_blank');
+  });
+  document.body.appendChild(d);
+}
+/* Thẻ "file đã sẵn sàng": nút Tải về và nút Gửi (bảng chia sẻ: Zalo, Mail…). Bấm nút mới mở bảng chia sẻ nên iPhone cho phép. */
+function theFile(blob, ten) {
+  const cu = document.getElementById('fcard'); if (cu) cu.remove();
+  const c = document.createElement('div'); c.id = 'fcard'; c.className = 'fcard'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'File đã sẵn sàng');
+  c.innerHTML = `<button class="fcx" data-fc="dong" aria-label="Đóng">✕</button><div><b>${esc(ten)}</b><small>File đã sẵn sàng</small></div><div class="fcb"><button data-fc="tai">⬇ Tải về</button>${TGF.coChia(blob, ten) ? '<button class="pri" data-fc="chia">⤴ Gửi (Zalo, Mail…)</button>' : ''}</div>`;
+  c.addEventListener('click', (e) => {
+    const x = e.target.closest('[data-fc]'); if (!x) return; e.stopPropagation();
+    if (x.dataset.fc === 'dong') c.remove();
+    else if (x.dataset.fc === 'tai') { TGF.tai(blob, ten); toast('Đã tải file về máy.'); }
+    else TGF.chia(blob, ten);
+  });
+  document.body.appendChild(c);
+  clearTimeout(theFile.t); theFile.t = setTimeout(() => { if (c.isConnected) c.remove(); }, 120000);
+}
 document.addEventListener('click', (e) => {
   const cb = e.target.closest('[data-cuxoa],[data-cugiu]');
   if (cb && S.open && HS.d && HS.d.cu && HS.d.cu.length) {
@@ -2541,16 +2595,16 @@ document.addEventListener('click', (e) => {
   const layLink = () => api({ action: 'tai', id }).then((r) => { if (!r || !r.url) throw new Error('Chưa lấy được link file, anh thử lại.'); return r.url; });
   /* 27/11 22:20 anh Nix: "mở các file lâu quá, cứ load hoài" (link tải OneDrive trên iPhone quay mãi) → xem ngay trong app */
   if (v.dataset.fopen) { xemFile(conHan ? f.url : layLink, f ? f.ten : 'File', f ? f.loai : ''); return; }
-  if (conHan) { openLb(f.url); return; }
+  if (conHan) { openLb(f.url, f.ten); return; }
   v.disabled = true;
-  layLink().then((u) => { v.disabled = false; openLb(u); }).catch((x) => { v.disabled = false; alert(x.message); });
+  layLink().then((u) => { v.disabled = false; openLb(u, f && f.ten); }).catch((x) => { v.disabled = false; alert(x.message); });
 }, true);
 /* ---------- Xem file ngay trong app (27/11/2026) ----------
    Trước đây nút Mở nhảy sang link tải của OneDrive (microsoftpersonalcontent.com): link dạng "tải về" nên trình duyệt
    nhỏ của iPhone quay mãi. Nay app tự tải nội dung file rồi vẽ trong khung: PDF bằng pdf.js, Excel/CSV bằng SheetJS
    (2 thư viện để sẵn trong lib/, chỉ nạp khi mở loại file đó), ảnh bằng khung xem ảnh, Word/PowerPoint bằng trình xem
    Office của Microsoft. Nút ⤴: chia sẻ file (Zalo, Mail…) hoặc lưu vào Tệp. Không tải được thì có nút mở bằng trình duyệt. */
-const XEM = { n: 0, ten: '', url: '', blob: null, pdf: null, wb: null, z: 1, io: null };
+const XEM = { n: 0, ten: '', file: '', url: '', blob: null, pdf: null, wb: null, z: 1, io: null };
 const LIBJS = {};
 function napJS(src, ten) {
   if (window[ten]) return Promise.resolve(window[ten]);
@@ -2572,9 +2626,15 @@ function kieuXem(ten, loai) {
 function xemKhung() {
   let d = document.getElementById('xem'); if (d) return d;
   d = document.createElement('div'); d.id = 'xem'; d.className = 'xem'; d.hidden = true; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-  d.innerHTML = '<div class="xemh"><button data-xem="dong" aria-label="Đóng">✕</button><b id="xem-t"></b><button data-xem="nho" aria-label="Thu nhỏ" hidden>－</button><button data-xem="lon" aria-label="Phóng to" hidden>＋</button><button data-xem="chia" aria-label="Chia sẻ hoặc lưu file" hidden>⤴</button></div><div class="xemb" id="xem-b"></div>';
+  d.innerHTML = '<div class="xemh"><button data-xem="dong" aria-label="Đóng">✕</button><b id="xem-t"></b><button data-xem="nho" aria-label="Thu nhỏ" hidden>－</button><button data-xem="lon" aria-label="Phóng to" hidden>＋</button><button data-xem="tai" aria-label="Tải file về máy" hidden>⬇</button><button data-xem="chia" aria-label="Gửi file qua Zalo, Mail…" hidden>⤴</button></div><div class="xemb" id="xem-b"></div>';
   document.body.appendChild(d); return d;
 }
+/* nút ⬇ Tải về và ⤴ Gửi chỉ hiện khi file đã tải xong về máy; máy không có bảng chia sẻ (máy tính) thì chỉ còn nút ⬇ */
+const xemNut = (an) => {
+  const d = document.getElementById('xem'); if (!d) return;
+  const t = d.querySelector('[data-xem="tai"]'), c = d.querySelector('[data-xem="chia"]');
+  t.hidden = !an; c.hidden = !an || (!!XEM.blob && !TGF.coChia(XEM.blob, XEM.file || XEM.ten || 'file'));
+};
 const xemBody = (html) => { const b = document.getElementById('xem-b'); if (b) b.innerHTML = html; };
 const xemMsg = (html) => xemBody(`<div class="xemm">${html}</div>`);
 function dongXem() {
@@ -2584,30 +2644,29 @@ function dongXem() {
   if (d) { d.hidden = true; xemBody(''); }
   document.documentElement.style.overflow = '';
 }
-async function xemFile(src, ten, loai) {
+async function xemFile(src, ten, loai, tenFile) {
   const k = kieuXem(ten, loai), d = xemKhung(), n = ++XEM.n;
-  Object.assign(XEM, { ten: ten || 'file', url: '', blob: null, pdf: null, wb: null, z: 1 });
+  Object.assign(XEM, { ten: ten || 'file', file: tenFile || ten || 'file', url: '', blob: null, pdf: null, wb: null, z: 1 });
   if (XEM.io) { XEM.io.disconnect(); XEM.io = null; }
   document.getElementById('xem-t').textContent = ten || 'File';
   d.querySelectorAll('[data-xem="nho"],[data-xem="lon"]').forEach((b) => { b.hidden = k !== 'pdf'; });
-  d.querySelector('[data-xem="chia"]').hidden = true;
+  xemNut(false);
   xemMsg('<span class="xsp"></span><br>Đang mở file…'); d.hidden = false; document.documentElement.style.overflow = 'hidden';
   try {
     const url = typeof src === 'function' ? await src() : src; if (n !== XEM.n) return; XEM.url = url;
-    if (k === 'anh') { dongXem(); openLb(url); return; }
+    if (k === 'anh') { dongXem(); openLb(url, tenFile || ten); return; }
     if (k === 'office') {
       xemBody(`<iframe class="xemf" src="https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}" title="${esc(ten)}"></iframe>`);
-      d.querySelector('[data-xem="chia"]').hidden = false;
-      fetch(url).then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b && n === XEM.n) XEM.blob = b; }).catch(() => {});
+      fetch(url).then((r) => (r.ok ? r.blob() : null)).then((b) => { if (n !== XEM.n) return; if (b) XEM.blob = b; xemNut(true); }).catch(() => { if (n === XEM.n) xemNut(true); });
       return;
     }
     const r = await fetch(url);
     if (!r.ok) throw new Error('OneDrive báo lỗi ' + r.status + (r.status === 401 || r.status === 403 ? ': link đã hết hạn, anh bấm làm mới rồi mở lại.' : '.'));
     const blob = await r.blob(); if (n !== XEM.n) return;
-    XEM.blob = blob; d.querySelector('[data-xem="chia"]').hidden = false;
+    XEM.blob = blob; xemNut(true);
     if (k === 'pdf') await xemPDF(blob, n);
     else if (k === 'xls') await xemXLS(blob, n, ten);
-    else xemMsg(`File ${esc(ext(ten))} chưa xem được trong app.<br>Bấm ⤴ để mở bằng ứng dụng khác hoặc lưu vào máy.`);
+    else xemMsg(`File ${esc(ext(ten))} chưa xem được trong app.<br>Bấm ⬇ để tải về, hoặc ⤴ để gửi qua Zalo, Mail…`);
   } catch (x) {
     if (n !== XEM.n) return;
     xemMsg(`Không mở được file trong app.<br><small>${esc((x && x.message) || String(x))}</small><br><br><button class="xemo" data-xem="ngoai">Mở bằng trình duyệt</button>`);
@@ -2661,12 +2720,11 @@ function veSheet(i) {
   /* chữ dài (tiêu đề, ghi chú) thì xuống dòng, cột số giữ 1 dòng */
   document.querySelectorAll('#xem-b .xemx td').forEach((td) => { if ((td.textContent || '').length > 28) td.classList.add('dai'); });
 }
-async function chiaXem() {
-  const ten = XEM.ten || 'file', b = XEM.blob;
+async function chiaXem(cach) {
+  const ten = XEM.file || XEM.ten || 'file', b = XEM.blob;
   if (!b) { if (XEM.url) window.open(XEM.url, '_blank') || (location.href = XEM.url); return; }
-  const f = new File([b], ten, { type: b.type || 'application/octet-stream' });
-  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: ten }); } catch (e) {} return; }
-  const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = ten; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  if (cach === 'tai') { TGF.tai(b, ten); toast('Đã tải file về máy.'); return; }
+  await TGF.chia(b, ten);
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-xem],[data-xsh]'); if (!b) return;
@@ -2674,6 +2732,7 @@ document.addEventListener('click', (e) => {
   const a = b.dataset.xem;
   if (a === 'dong') dongXem();
   else if (a === 'chia') chiaXem();
+  else if (a === 'tai') chiaXem('tai');
   else if (a === 'ngoai') { if (XEM.url) window.open(XEM.url, '_blank') || (location.href = XEM.url); }
   else if ((a === 'lon' || a === 'nho') && XEM.pdf) {
     const Z = [1, 1.5, 2, 3], i = Math.max(0, Z.indexOf(XEM.z)), j = Math.max(0, Math.min(Z.length - 1, i + (a === 'lon' ? 1 : -1)));
@@ -3157,9 +3216,10 @@ async function xuatXlsx(ma) {
     ws.pageSetup.printArea = 'A1:F' + (r + 1);
     const buf = await wb.xlsx.writeBuffer();
     const ten = String(o.ma).replace(/[^\p{L}\p{N} ._-]/gu, ' ').replace(/\s+/g, ' ').trim() + ' - Chi tiet don.xlsx';
-    const url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })), a = document.createElement('a');
-    a.href = url; a.download = ten; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
-    toast('Đã tạo file ' + ten);
+    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    /* máy tính: tải ngay như trước; điện thoại: hiện thẻ để chọn Tải về hoặc Gửi (Zalo, Mail…) */
+    if (!matchMedia('(pointer:coarse)').matches) { TGF.tai(blob, ten); toast('Đã tải file về máy: ' + ten); }
+    theFile(blob, ten);
   } catch (e) { toast('Không tạo được file: ' + (e.message || e)); }
   const b2 = document.querySelector('[data-xlsx]'); if (b2) { b2.disabled = false; b2.textContent = '⬇ Xuất Excel chi tiết đơn'; }
 }
