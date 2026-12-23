@@ -16,7 +16,7 @@
     ds: null, loi: '', chuaCo: false, dsLuc: 0, dangDs: null,
     p: null, c: null, tin: {}, loc: '', hd: 0, chay: false, mang: true, vt: null, moi: 0, keo: false, daUrl: false,
     tdDs: 0, tdTin: 0,
-    tab: 'chat', muc: 'chat', loai: 'toi', mt: null, vf: null, vdang: {}, lisaDang: {}, lisaThu: {}, vsig: ''
+    tab: 'chat', muc: 'chat', loai: 'toi', mo: {}, mt: null, vf: null, vdang: {}, lisaDang: {}, lisaThu: {}, vsig: ''
   };
   TR._s = X;
 
@@ -60,8 +60,11 @@
 
   /* ---------- CSS ---------- */
   const css = `
-nav.tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+nav.tabs{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:4px}
 nav.tabs .tab{position:relative;padding-left:2px;padding-right:2px}
+nav.tabs .tab[data-view="tr"]{min-height:56px;font-size:13px;font-weight:700;gap:2px;border-width:2px}
+nav.tabs .tab[data-view="tr"] svg{width:27px;height:27px}
+nav.tabs .tab[data-view="tr"] .tdo-hb{top:3px;left:calc(50% + 10px);min-width:20px;height:20px;border-radius:10px;font-size:11.5px;line-height:20px}
 .tdo-hb{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:#fff;color:var(--son);font-style:normal;font-size:9.5px;font-weight:700;line-height:16px;text-align:center;padding:0 4px;box-shadow:0 0 0 1.5px var(--son)}
 .tab[aria-current=page] .tdo-hb{background:var(--son);color:#fff;box-shadow:0 0 0 1.5px var(--kem)}
 .tdo-v{display:flex;flex-direction:column;gap:8px}
@@ -287,7 +290,37 @@ html.tdo-khoa,html.tdo-khoa body{overflow:hidden}
 .tdo-bar.nay{background:#E0A93B;color:#3D2A00}
 .tdo-lg{display:flex;flex-wrap:wrap;gap:4px 12px;padding:7px 12px;font-size:10px;color:var(--nhat);border-top:1px solid var(--ke)}
 .tdo-lg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:4px;vertical-align:-1px}
-@media (max-width:360px){nav.tabs .tab{font-size:10px}.tdo-hb{left:calc(50% + 4px)}}
+/* tab Chat to hơn: ô tìm, nút Hội thoại | Việc, hàng khách, tiêu đề nhóm */
+.tdo-s{height:48px;border-radius:14px;padding:0 14px}
+.tdo-s input{height:46px;font-size:16px}
+.tdo-seg button{min-height:46px;font-size:15px}
+.tdo-seg .tdo-n{min-width:21px;height:21px;font-size:11.5px;padding:0 6px}
+.tdo-sm{font-size:13.5px;padding:11px 10px 11px 14px}
+.tdo-kh{gap:14px;padding:12px 14px;min-height:78px;border-radius:16px}
+.tdo-kh .tdo-av{width:52px;height:52px;border-radius:26px;font-size:16px}
+.tdo-kh .tdo-rm{gap:3px}
+.tdo-kh .tdo-rm b{font-size:17px}
+.tdo-kh .tdo-rm small{font-size:13.5px}
+.tdo-kh .tdo-rt{font-size:12.5px;gap:7px}
+.tdo-kh .tdo-n,.tdo-kh .tdo-atb{min-width:27px;height:27px;border-radius:14px;font-size:14px;padding:0 8px}
+.tdo-kh .tdo-n.z{background:transparent;color:#A39A8E;box-shadow:inset 0 0 0 1.5px var(--ke);font-weight:600;min-width:24px;height:24px;font-size:12.5px}
+.tdo-grp{display:flex;flex-direction:column;gap:6px}
+.tdo-grph{display:flex;align-items:center;gap:9px;margin:16px 2px 2px;min-height:34px;font-size:13.5px;color:var(--nhat)}
+.tdo-grph b{font-size:17px;font-weight:700;color:var(--muc)}
+.tdo-grpi{width:32px;height:32px;border-radius:16px;display:grid;place-items:center;flex:none;background:var(--nga);color:var(--nhat)}
+.grpRun .tdo-grpi{background:var(--runb);color:var(--run)}.grpRun .tdo-grph b{color:var(--run)}
+.grpBid .tdo-grpi{background:var(--okb);color:var(--ok)}.grpBid .tdo-grph b{color:var(--ok)}
+.grpFailed .tdo-grpi,.grpChua .tdo-grpi{background:#EEE9E1;color:#8B8378}
+.tdo-grpc{font-weight:600;margin-right:auto}
+.tdo-grpu{font-style:normal;font-size:12.5px;font-weight:700;background:var(--son);color:#fff;border-radius:999px;padding:3px 11px;white-space:nowrap}
+button.tdo-grpt{width:100%;text-align:left;background:#fff;border:1px solid var(--ke);border-radius:16px;padding:8px 14px;margin:10px 0 0;min-height:58px;cursor:pointer;font-family:inherit}
+button.tdo-grpt:active{background:var(--nga)}
+.grpFailed button.tdo-grpt,.grpChua button.tdo-grpt{border-style:dashed}
+.tdo-grpv{display:inline-flex;color:var(--nhat);transition:transform .15s}
+.tdo-grp.mo .tdo-grpv{transform:rotate(90deg)}
+button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
+@media (min-width:900px){.tdo-v{max-width:780px;width:100%;margin-left:auto;margin-right:auto}}
+@media (max-width:360px){nav.tabs .tab{font-size:10px}.tdo-hb{left:calc(50% + 4px)}nav.tabs .tab[data-view="tr"]{font-size:12.5px}nav.tabs .tab[data-view="tr"] .tdo-hb{left:calc(50% + 8px)}.tdo-kh{gap:11px;padding:10px 11px;min-height:70px}.tdo-kh .tdo-av{width:46px;height:46px;border-radius:23px;font-size:15px}.tdo-kh .tdo-rm b{font-size:16px}.tdo-kh .tdo-rm small{font-size:13px}}
 @media (prefers-reduced-motion:no-preference){.tdo-r,.tdo-c{transition:background-color .15s}}
 `;
   const st0 = document.createElement('style'); st0.id = 'tdo-css'; st0.textContent = css; document.head.appendChild(st0);
@@ -297,6 +330,8 @@ html.tdo-khoa,html.tdo-khoa body{overflow:hidden}
   const tomOf = (k) => (X.ds && X.ds.tom && X.ds.tom[k]) || null;
   function chua(k) { const t = tomOf(k); if (!t) return 0; if (X.c && X.c.key === k) return 0; return Math.max(0, (t.n || 0) - (t.d || 0)); }
   function tongChua() { const tom = (X.ds && X.ds.tom) || {}; let n = 0; Object.keys(tom).forEach((k) => { n += chua(k); }); return n; }
+  /* Nhóm của đơn: Giao hàng tính chung vào Run (như tab Tổng quan); trạng thái lạ cũng coi là đang chạy */
+  const nhomDon = (o) => (o.tt === 'Bid' ? 'Bid' : o.tt === 'Done' ? 'Done' : o.tt === 'Failed' ? 'Failed' : 'Run');
   function cacPhong() {
     const d = S.data || {}, m = new Map(), tom = (X.ds && X.ds.tom) || {};
     m.set('CHUNG', { key: 'CHUNG', ten: 'Cả công ty', chung: true, don: [] });
@@ -304,7 +339,11 @@ html.tdo-khoa,html.tdo-khoa body{overflow:hidden}
     (d.orders || []).forEach((o) => { const key = phKey(o); if (!key) return; if (!m.has(key)) m.set(key, { key, ten: key, don: [] }); m.get(key).don.push(o); });
     Object.keys(tom).forEach((k) => { const p = k.split('|')[0]; if (p && !m.has(p)) m.set(p, { key: p, ten: p, don: [] }); });
     const L = [...m.values()];
-    L.forEach((r) => { r.chua = 0; r.t = 0; r.nd = ''; r.ai = ''; r.nhac = false; r.chay = r.don.filter((o) => o.tt !== 'Done' && o.tt !== 'Failed').length; });
+    L.forEach((r) => {
+      r.chua = 0; r.t = 0; r.nd = ''; r.ai = ''; r.nhac = false; r.chay = r.don.filter((o) => o.tt !== 'Done' && o.tt !== 'Failed').length;
+      r.mix = { Run: 0, Bid: 0, Done: 0, Failed: 0 }; r.don.forEach((o) => { r.mix[nhomDon(o)]++; });
+      r.nh = r.chung ? '' : (['Run', 'Bid', 'Done', 'Failed'].find((k) => r.mix[k] > 0) || 'Chua');
+    });
     Object.keys(tom).forEach((k) => { const r = m.get(k.split('|')[0]); if (!r) return; const t = tom[k]; r.chua += chua(k); if (coNhac(k)) r.nhac = true; if ((t.t || 0) > r.t) { r.t = t.t; r.nd = t.nd; r.ai = t.ai; } });
     return L;
   }
@@ -432,12 +471,44 @@ html.tdo-khoa,html.tdo-khoa body{overflow:hidden}
   }
   TR.moDon = moDon;
 
-  /* ---------- tab: danh sách phòng ---------- */
+  /* ---------- tab: danh sách khách, chia theo Run, Bid, Done, Failed ---------- */
+  const spr = (n, z) => '<svg width="' + z + '" height="' + z + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
+  /* thứ tự hiển thị: Run trước, rồi Bid; Done và Failed thu gọn (bấm mới xổ ra); khách chưa có đơn nào xếp riêng, cũng thu gọn */
+  const NHOM = [
+    { k: 'Run', ic: 'printer', mo: true },
+    { k: 'Bid', ic: 'tag', mo: true },
+    { k: 'Done', ic: 'flag', mo: false },
+    { k: 'Failed', ic: 'x', mo: false },
+    { k: 'Chua', ten: 'Chưa có đơn', ic: '', mo: false }
+  ];
+  const mixTxt = (r) => ['Run', 'Bid', 'Done', 'Failed'].filter((k) => r.mix[k]).map((k) => r.mix[k] + ' ' + k).join(' · ');
+  /* số tin chưa đọc: luôn hiện (0 thì mờ), có tin nhắc @ thì thêm dấu @ */
+  const pillChua = (u, nhac) => '<span class="tdo-bgs">' + (nhac ? '<i class="tdo-atb" aria-label="Có tin nhắc đến anh">@</i>' : '') + '<i class="tdo-n' + (u ? '' : ' z') + '" aria-label="' + (u ? u + ' tin chưa đọc' : 'Không có tin chưa đọc') + '">' + (u > 99 ? '99+' : (u || 0)) + '</i></span>';
   function hangPhong(r) {
-    const xem = r.nd ? (r.ai === me() ? 'Bạn: ' : r.ai + ': ') + r.nd : (r.chung ? 'Việc chung của Lộc Ấn' : r.chay ? r.chay + ' đơn đang chạy' : r.don.length ? r.don.length + ' đơn đã xong' : 'Chưa có đơn');
-    return '<button class="tdo-r" data-tdo-p="' + E(r.key) + '"><span class="tdo-av" style="background:' + (r.chung ? '#2E2A26' : mauPhong(r.key)) + '">' + (r.chung ? IC.users : E(ini(r.ten))) + '</span>'
+    const xem = r.nd ? (r.ai === me() ? 'Bạn: ' : r.ai + ': ') + r.nd : (r.chung ? 'Việc chung của Lộc Ấn' : r.don.length ? mixTxt(r) : 'Chưa có đơn');
+    return '<button class="tdo-r tdo-kh" data-tdo-p="' + E(r.key) + '"><span class="tdo-av" style="background:' + (r.chung ? '#2E2A26' : mauPhong(r.key)) + '">' + (r.chung ? IC.users : E(ini(r.ten))) + '</span>'
       + '<span class="tdo-rm"><b>' + E(r.ten) + '</b><small class="' + (r.chua ? 'dam' : '') + '">' + E(xem) + '</small></span>'
-      + '<span class="tdo-rt"><span>' + E(gioDs(r.t)) + '</span>' + badgeHtml(r.chua, r.nhac) + '</span></button>';
+      + '<span class="tdo-rt"><span>' + E(gioDs(r.t)) + '</span>' + pillChua(r.chua, r.nhac) + '</span></button>';
+  }
+  function nhomHtml(g, L, q) {
+    const ten = g.ten || g.k, u = L.reduce((n, r) => n + (r.chua || 0), 0);
+    const hd = '<span class="tdo-grpi">' + (g.ic ? spr(g.ic, 17) : IC.users) + '</span><b>' + E(ten) + '</b><span class="tdo-grpc">' + L.length + ' khách</span>'
+      + (u ? '<i class="tdo-grpu" aria-label="' + u + ' tin chưa đọc">' + (u > 99 ? '99+' : u) + ' chưa đọc</i>' : '');
+    const ds = '<div class="tdo-ls">' + L.map(hangPhong).join('') + '</div>';
+    if (g.mo || q) return '<section class="tdo-grp grp' + g.k + '" aria-label="' + E(ten) + '"><div class="tdo-grph">' + hd + '</div>' + ds + '</section>';
+    const m = !!X.mo[g.k];
+    return '<section class="tdo-grp grp' + g.k + (m ? ' mo' : '') + '"><button class="tdo-grph tdo-grpt" data-tdo-grp="' + g.k + '" aria-expanded="' + m + '">' + hd + '<span class="tdo-grpv">' + IC.chev + '</span></button>' + (m ? ds : '') + '</section>';
+  }
+  /* Vẽ lại danh sách nhưng giữ chỗ đứng của bàn phím: nút nhóm hoặc hàng khách đang được chọn thì chọn lại sau khi vẽ */
+  function veDs(d) {
+    d = d || $id('tdo-ds'); if (!d) return;
+    const a = document.activeElement, bi = a && a !== document.body && d.contains(a) ? (a.hasAttribute('data-tdo-grp') ? ['data-tdo-grp', a.getAttribute('data-tdo-grp')] : a.hasAttribute('data-tdo-p') ? ['data-tdo-p', a.getAttribute('data-tdo-p')] : null) : null;
+    d.innerHTML = dsHtml();
+    if (bi) { const n = d.querySelector('[' + bi[0] + '="' + String(bi[1]).replace(/["\\]/g, '\\$&') + '"]'); if (n) { try { n.focus({ preventScroll: true }); } catch (e) { /* trình duyệt cũ */ } } }
+  }
+  function moNhom(k) {
+    X.mo[k] = !X.mo[k];
+    veDs();
   }
   function dsHtml() {
     if (X.chuaCo) return '<div class="tdo-rong">' + IC.chat + '<b>Chat đang được chuẩn bị</b><span>Máy chủ chưa bật phần chat. Thử lại sau ít phút nhé.</span><button class="tdo-bt" data-tdo-thu>Thử lại</button></div>';
@@ -447,12 +518,10 @@ html.tdo-khoa,html.tdo-khoa body{overflow:hidden}
     const khop = (r) => !q || kd(r.ten).indexOf(q) >= 0 || kd(r.key).indexOf(q) >= 0;
     const sx = (a, b) => (b.t || 0) - (a.t || 0) || b.chay - a.chay || String(a.ten).localeCompare(String(b.ten), 'vi');
     const chung = L.find((r) => r.chung), khac = L.filter((r) => !r.chung && khop(r));
-    const chinh = khac.filter((r) => r.t || r.chay).sort(sx), phu = khac.filter((r) => !r.t && !r.chay).sort(sx);
     let h = '<div class="tdo-ls">' + tomTatToi();
     if (khop(chung)) h += hangPhong(chung);
-    if (chinh.length) h += '<div class="tdo-hd">Khách hàng</div>' + chinh.map(hangPhong).join('');
-    if (phu.length) h += q ? '<div class="tdo-hd">Khác</div>' + phu.map(hangPhong).join('') : '<details class="tdo-det"><summary>Khách chưa có đơn đang chạy (' + phu.length + ')</summary><div class="tdo-ls">' + phu.map(hangPhong).join('') + '</div></details>';
-    if (!chinh.length && !phu.length && q) h += '<div class="tdo-rong"><span>Không thấy khách nào khớp “' + E(X.loc) + '”.</span></div>';
+    NHOM.forEach((g) => { const a = khac.filter((r) => r.nh === g.k).sort(sx); if (a.length) h += nhomHtml(g, a, q); });
+    if (!khac.length && q) h += '<div class="tdo-rong"><span>Không thấy khách nào khớp “' + E(X.loc) + '”.</span></div>';
     return h + '</div>';
   }
   TR.view = function () {
@@ -1032,7 +1101,7 @@ html.tdo-khoa,html.tdo-khoa body{overflow:hidden}
     X.vsig = vsig();
     if (X.c) { capTabs(); if (X.tab === 'viec') paintViec(); else paintTin(); }
     if (X.p && !X.c) { const b = $id('tdo-pbd'); if (b) b.innerHTML = thanPhong(); }
-    const d = $id('tdo-ds'); if (d && S.view === 'tr') { giuTL(d, () => { d.innerHTML = dsHtml(); }); capSeg(); }
+    const d = $id('tdo-ds'); if (d && S.view === 'tr') { giuTL(d, () => { veDs(d); }); capSeg(); }
     capThe();
   }
 
@@ -1044,7 +1113,7 @@ html.tdo-khoa,html.tdo-khoa body{overflow:hidden}
   function capSeg() { const s = $id('tdo-seg'); if (s) s.innerHTML = segHtml(); const t = $id('tdo-top'); if (t) t.hidden = X.muc === 'viec'; }
   function chonMuc(m) {
     X.muc = m === 'viec' ? 'viec' : 'chat';
-    const d = $id('tdo-ds'); if (d) d.innerHTML = dsHtml();
+    const d = $id('tdo-ds'); if (d) veDs(d);
     capSeg();
   }
   function tomTatToi() {
@@ -1134,7 +1203,7 @@ html.tdo-khoa,html.tdo-khoa body{overflow:hidden}
     if (X.c && X.tuDon) { X.tuDon = false; X.p = X.c = null; clearTimeout(X.tdTin); ve(); capHuy(); capThe(); return; }
     if (X.c && !X.p.chung) { X.c = null; clearTimeout(X.tdTin); ve(); capHuy(); capThe(); return; }
     X.p = X.c = null; clearTimeout(X.tdTin); ve(); capHuy(); capThe();
-    if (S.view === 'tr') { const d = $id('tdo-ds'); if (d) d.innerHTML = dsHtml(); }
+    if (S.view === 'tr') { const d = $id('tdo-ds'); if (d) veDs(d); }
   }
   function lui() { if (X.vt || X.vf) { X.vt = null; X.vf = null; veSh(); return; } if (X.hd > 0) history.back(); else buoc(); }
   function thoat() { const n = X.hd; X.hd = 0; X.tuDon = false; X.p = X.c = X.vt = X.vf = X.mt = null; clearTimeout(X.tdTin); ve(); capThe(); if (n) { try { history.go(-n); } catch (e) {} } }
@@ -1171,7 +1240,7 @@ html.tdo-khoa,html.tdo-khoa body{overflow:hidden}
         if (/Không rõ thao tác/i.test(m)) X.chuaCo = true; else if (!/mã đăng nhập/i.test(m)) X.loi = m;
       }
       capHuy(); capThe();
-      const d = $id('tdo-ds'); if (d && S.view === 'tr') d.innerHTML = dsHtml();
+      const d = $id('tdo-ds'); if (d && S.view === 'tr') veDs(d);
       if (X.p && !X.c) { const b = $id('tdo-pbd'); if (b) b.innerHTML = thanPhong(); }
       if (X.c) capGhim();
       if (vsig() !== X.vsig) capViec();
@@ -1202,19 +1271,20 @@ html.tdo-khoa,html.tdo-khoa body{overflow:hidden}
 
   /* ---------- sự kiện ---------- */
   document.addEventListener('click', (e) => {
-    const t = e.target.closest ? e.target.closest('[data-tdo-p],[data-tdo-c],[data-tdo-back],[data-tdo-don],[data-tdo-vt],[data-tdo-vtx],[data-tdo-vtl],[data-tdo-vtc],[data-tdo-lai],[data-tdo-bo],[data-tdo-cu],[data-tdo-xuong],[data-tdo-thu],[data-tdo-gui],[data-tdo-dc],[data-tdo-dn],[data-tdo-at],[data-tdo-vnew],[data-tdo-mt],[data-tdo-tab],[data-tdo-muc],[data-tdo-loai],[data-tdo-vtt],[data-tdo-vsua],[data-tdo-vmo],[data-tdo-vfn],[data-tdo-vfh],[data-tdo-vfx],[data-tdo-vfl],[data-tdo-vhuy]') : null;
+    const t = e.target.closest ? e.target.closest('[data-tdo-p],[data-tdo-c],[data-tdo-back],[data-tdo-don],[data-tdo-vt],[data-tdo-vtx],[data-tdo-vtl],[data-tdo-vtc],[data-tdo-lai],[data-tdo-bo],[data-tdo-cu],[data-tdo-xuong],[data-tdo-thu],[data-tdo-gui],[data-tdo-dc],[data-tdo-dn],[data-tdo-at],[data-tdo-vnew],[data-tdo-mt],[data-tdo-tab],[data-tdo-muc],[data-tdo-loai],[data-tdo-vtt],[data-tdo-vsua],[data-tdo-vmo],[data-tdo-vfn],[data-tdo-vfh],[data-tdo-vfx],[data-tdo-vfl],[data-tdo-vhuy],[data-tdo-grp]') : null;
     if (!t) {
       if (e.target.id === 'tdo-sh' && X.vt) { X.vt = null; veVT(); }
       else if (e.target.id === 'tdo-ov' && X.p && matchMedia('(min-width:900px)').matches) lui();
       else if (e.target.id === 'tdo-ta') capMT();
       return;
     }
+    if (t.hasAttribute('data-tdo-grp')) { moNhom(t.getAttribute('data-tdo-grp')); return; }
     if (t.hasAttribute('data-tdo-at')) { nutAt(); return; }
     if (t.hasAttribute('data-tdo-mt')) { chonMT(t.getAttribute('data-tdo-mt')); return; }
     if (t.hasAttribute('data-tdo-vnew')) { moVF(0); return; }
     if (t.hasAttribute('data-tdo-tab')) { chonTab(t.getAttribute('data-tdo-tab')); return; }
     if (t.hasAttribute('data-tdo-muc')) { chonMuc(t.getAttribute('data-tdo-muc')); return; }
-    if (t.hasAttribute('data-tdo-loai')) { X.loai = t.getAttribute('data-tdo-loai') === 'tat' ? 'tat' : 'toi'; const d = $id('tdo-ds'); if (d) d.innerHTML = dsHtml(); return; }
+    if (t.hasAttribute('data-tdo-loai')) { X.loai = t.getAttribute('data-tdo-loai') === 'tat' ? 'tat' : 'toi'; const d = $id('tdo-ds'); if (d) veDs(d); return; }
     if (t.hasAttribute('data-tdo-vtt')) { const a = t.getAttribute('data-tdo-vtt').split('|'); doiViec(Number(a[0]), a[1]); return; }
     if (t.hasAttribute('data-tdo-vsua')) { moVF(Number(t.getAttribute('data-tdo-vsua'))); return; }
     if (t.hasAttribute('data-tdo-vmo')) { TR.moViec(t.getAttribute('data-tdo-vmo')); return; }
@@ -1242,7 +1312,7 @@ html.tdo-khoa,html.tdo-khoa body{overflow:hidden}
   document.addEventListener('input', (e) => {
     const t = e.target;
     if (t.id === 'tdo-ta') { fitTa(t); luuNhap(t.value); capGui(); capMT(); }
-    else if (t.id === 'tdo-loc') { X.loc = t.value; const d = $id('tdo-ds'); if (d) d.innerHTML = dsHtml(); }
+    else if (t.id === 'tdo-loc') { X.loc = t.value; const d = $id('tdo-ds'); if (d) veDs(d); }
   });
   document.addEventListener('change', (e) => { if (e.target.id === 'tdo-md' && X.vt) X.vt.md = e.target.checked; });
   document.addEventListener('keydown', (e) => {
