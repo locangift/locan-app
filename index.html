@@ -549,7 +549,7 @@ header .stats.st4 .st .ic{width:16px;height:16px}
 <div class="sov" id="sov" hidden role="dialog" aria-label="Tìm đơn hàng"><div class="stop"><div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E2A1E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Mã đơn, khách, sản phẩm…" aria-label="Từ khoá"><button id="sclr" aria-label="Xoá chữ" hidden>✕</button></div><button class="sx" id="sclose">Đóng</button></div><div class="sbody" id="sres"></div></div>
 <div class="sov" id="pov" hidden role="dialog" aria-labelledby="pov-t"><div class="stop"><button class="back" data-pback aria-label="Quay lại trang trước" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="pov-t" style="flex:1;color:var(--kem);font-size:14px;padding-left:4px">Lộc Ấn</b><button class="ib" data-reload aria-label="Làm mới" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button><button class="sx" id="pclose">Đóng</button></div><div class="sbody" id="pres"></div></div>
 
-<script src="trao-doi.js?v=2026-12-23.05"></script>
+<script src="trao-doi.js?v=2026-12-23.06"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -686,7 +686,7 @@ const svgTab = { tq: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7
 
 const S = { data: null, view: (store.get('la-view') === 'lg' ? 'td' : store.get('la-view')) || 'tq', fil: 'Run', open: null, err: '', busy: false, code: store.get('la-code') || '' };
 /* Chat (trao-doi.js): đưa các hàm của app cho module dùng; gọi theo tên lúc cần nên không vướng thứ tự khai báo */
-if (window.TR) TR.bind({ S, esc, store, api: (b) => api(b), toast: (m) => toast(m), khCua: (o) => khCua(o), b6: (o) => b6(o), ttCls: (o) => ttCls(o), render: () => render(), moTB: (m) => moTB(m), tien: (n) => tr(n), conThu: (o) => conThu(o), soTien: (o) => soTienDon(o) });
+if (window.TR) TR.bind({ S, esc, store, api: (b) => api(b), toast: (m) => toast(m), khCua: (o) => khCua(o), b6: (o) => b6(o), ttCls: (o) => ttCls(o), render: () => render(), moTB: (m) => moTB(m), tien: (n) => tr(n), conThu: (o) => conThu(o), soTien: (o) => soTienDon(o), upChat: (ma, f, ten, pr, sg) => guiChatFile(ma, f, ten, pr, sg), dsDon: (ma, fo) => hsLay(ma, fo), moAnh: (u, t) => openLb(u, t), moFile: (u, t, l, f) => xemFile(u, t, l, f), kbS: (n) => kb(n), tenUp: (ma, t, d) => tenChatFile(ma, t, d) });
 
 const meRe = () => { const n = (S.data && S.data.nguoi || '').toLowerCase(); return n.includes('tâm') ? /tâm/i : n.includes('trung') ? /trung/i : /nix/i; };
 const initials = (ai) => /tâm/i.test(ai) ? 'T' : /trung/i.test(ai) ? 'Tr' : /nix/i.test(ai) ? 'N' : '?';
@@ -2328,7 +2328,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-23.05'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-23.06'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -2493,6 +2493,58 @@ async function guiQuaHop(ma, file, ten, u) {
   HOP.ds = HOP.ds.filter((x) => x.id !== f.id); paintHopBtn();
   u.sent = file.size; u.pct = 100;
   return f.id;
+}
+/* ---------- Chat: file đính kèm đi thẳng vào thư mục OneDrive của đơn (23/12/2026 anh Nix: "đính kèm file, up file lên khung chat") ----------
+   Dùng đúng đường đã chạy ổn của hồ sơ đơn: lệnh 'gui' mở phiên tải lên, trình duyệt đẩy từng khúc 5 MB thẳng lên OneDrive. */
+const nghiMs = (ms) => new Promise((ok) => setTimeout(ok, ms));
+/* "Chat - <mã đơn> - dd-MM HHmmss - <tên gốc>"; cùng tên trong 1 lượt gửi thì thêm (2), (3) */
+function tenChatFile(ma, ten, dung) {
+  const d = new Date(), p2 = (n) => String(n).padStart(2, '0');
+  const goc = String(ten || 'file').replace(/[\\\/:*?"<>|#%]/g, '-').replace(/\s+/g, ' ').trim() || 'file';
+  const dot = goc.lastIndexOf('.'), du = dot > 0 && goc.length - dot <= 8 ? goc.slice(dot) : '', ten0 = ((du ? goc.slice(0, dot) : goc).trim().slice(0, 70)) || 'file';
+  const base = 'Chat - ' + ma + ' - ' + p2(d.getDate()) + '-' + p2(d.getMonth() + 1) + ' ' + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds()) + ' - ' + ten0, kk = (base + du).toLowerCase();
+  const n = dung ? (dung[kk] = (dung[kk] || 0) + 1) : 1;
+  return base + (n > 1 ? ' (' + n + ')' : '') + du;
+}
+/* danh sách file của đơn (làm mới bộ nhớ đệm hồ sơ đơn luôn) */
+async function hsLay(ma, force) {
+  const d = await api({ action: 'ds', ma, force: !!force });
+  try { store.set(hsKey(ma), JSON.stringify(d)); } catch (e) {}
+  if (HS.ma === ma) { HS.d = d; paintHS(); }
+  return d;
+}
+async function guiChatFile(ma, file, ten, onProg, sig) {
+  const moPhien = () => api({ action: 'gui', ma, ten, thuMucCon: '' });
+  let s;
+  try { s = await moPhien(); }
+  catch (e0) { if (!laLoiMang(e0)) throw e0; await nghiMs(1500); s = await moPhien(); } /* mạng chập chờn: thử lại 1 lần */
+  if (!s || !s.uploadUrl) throw new Error('Máy chủ chưa mở được chỗ lưu file, anh thử lại.');
+  const dung = () => { fetch(s.uploadUrl, { method: 'DELETE' }).catch(() => {}); return new Error('Đã dừng gửi file.'); };
+  let id = '';
+  for (let i = 0; i < file.size; i += CHUNK) {
+    const end = Math.min(file.size, i + CHUNK), part = file.slice(i, end);
+    let tries = 0;
+    for (;;) {
+      if (sig && sig.aborted) throw dung();
+      try {
+        const r = await fetch(s.uploadUrl, { method: 'PUT', headers: { 'Content-Range': `bytes ${i}-${end - 1}/${file.size}` }, body: part, signal: sig });
+        if (r.status >= 400) throw new Error('OneDrive báo lỗi ' + r.status);
+        if (end >= file.size) { try { id = (await r.json()).id || ''; } catch (x) {} }
+        break;
+      } catch (e) {
+        if (sig && sig.aborted) throw dung();
+        if (++tries >= 4) throw e;
+        await nghiMs(1500 * tries);
+      }
+    }
+    if (onProg) onProg(end / file.size);
+  }
+  if (!id) { /* OneDrive không trả mã file: tìm lại theo tên trong thư mục đơn */
+    const d = await hsLay(ma, true), f = ((d && d.files) || []).find((x) => x.ten === ten);
+    if (f) id = f.id;
+  }
+  if (!id) throw new Error('File đã lên OneDrive nhưng chưa lấy được mã, anh bấm Gửi lại.');
+  return { id };
 }
 /* Gửi bản mới xong: luôn hỏi xác nhận trước khi xóa bản cũ cùng loại. Bản xóa vào Thùng rác OneDrive (30 ngày). */
 async function guiLo(ma, k, list) {
