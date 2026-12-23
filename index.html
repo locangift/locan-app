@@ -549,7 +549,7 @@ header .stats.st4 .st .ic{width:16px;height:16px}
 <div class="sov" id="sov" hidden role="dialog" aria-label="Tìm đơn hàng"><div class="stop"><div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E2A1E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Mã đơn, khách, sản phẩm…" aria-label="Từ khoá"><button id="sclr" aria-label="Xoá chữ" hidden>✕</button></div><button class="sx" id="sclose">Đóng</button></div><div class="sbody" id="sres"></div></div>
 <div class="sov" id="pov" hidden role="dialog" aria-labelledby="pov-t"><div class="stop"><button class="back" data-pback aria-label="Quay lại trang trước" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="pov-t" style="flex:1;color:var(--kem);font-size:14px;padding-left:4px">Lộc Ấn</b><button class="ib" data-reload aria-label="Làm mới" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button><button class="sx" id="pclose">Đóng</button></div><div class="sbody" id="pres"></div></div>
 
-<script src="trao-doi.js?v=2026-12-23.06"></script>
+<script src="trao-doi.js?v=2026-12-23.07"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -686,7 +686,7 @@ const svgTab = { tq: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7
 
 const S = { data: null, view: (store.get('la-view') === 'lg' ? 'td' : store.get('la-view')) || 'tq', fil: 'Run', open: null, err: '', busy: false, code: store.get('la-code') || '' };
 /* Chat (trao-doi.js): đưa các hàm của app cho module dùng; gọi theo tên lúc cần nên không vướng thứ tự khai báo */
-if (window.TR) TR.bind({ S, esc, store, api: (b) => api(b), toast: (m) => toast(m), khCua: (o) => khCua(o), b6: (o) => b6(o), ttCls: (o) => ttCls(o), render: () => render(), moTB: (m) => moTB(m), tien: (n) => tr(n), conThu: (o) => conThu(o), soTien: (o) => soTienDon(o), upChat: (ma, f, ten, pr, sg) => guiChatFile(ma, f, ten, pr, sg), dsDon: (ma, fo) => hsLay(ma, fo), moAnh: (u, t) => openLb(u, t), moFile: (u, t, l, f) => xemFile(u, t, l, f), kbS: (n) => kb(n), tenUp: (ma, t, d) => tenChatFile(ma, t, d) });
+if (window.TR) TR.bind({ S, esc, store, api: (b) => api(b), toast: (m) => toast(m), khCua: (o) => khCua(o), b6: (o) => b6(o), ttCls: (o) => ttCls(o), render: () => render(), moTB: (m) => moTB(m), tien: (n) => tr(n), conThu: (o) => conThu(o), soTien: (o) => soTienDon(o), upChat: (ma, f, ten, pr, sg) => guiChatFile(ma, f, ten, pr, sg), dsDon: (ma, fo) => hsLay(ma, fo), moAnh: (u, t) => openLb(u, t), moFile: (u, t, l, f) => xemFile(u, t, l, f), kbS: (n) => kb(n), tenUp: (ma, t, d) => tenChatFile(ma, t, d), luuChat: (ma, nd, ai, opt) => luuTuChat(ma, nd, ai, opt), dkT: (t) => dkTach(t) });
 
 const meRe = () => { const n = (S.data && S.data.nguoi || '').toLowerCase(); return n.includes('tâm') ? /tâm/i : n.includes('trung') ? /trung/i : /nix/i; };
 const initials = (ai) => /tâm/i.test(ai) ? 'T' : /trung/i.test(ai) ? 'Tr' : /nix/i.test(ai) ? 'N' : '?';
@@ -2328,7 +2328,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-23.06'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-23.07'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -2545,6 +2545,111 @@ async function guiChatFile(ma, file, ten, onProg, sig) {
   }
   if (!id) throw new Error('File đã lên OneDrive nhưng chưa lấy được mã, anh bấm Gửi lại.');
   return { id };
+}
+/* ---------- @Lisa lưu (23/12/2026 anh Nix: "anh chat tag em vào, thì em phải lưu những thông tin đó vào app và OneDrive luôn") ----------
+   Trong chat của 1 đơn, tin tag @Lisa kèm thông tin cần lưu: Lisa ghi vào Ghi chú của đơn (app), rồi tạo file trong thư mục đơn trên OneDrive:
+   DTKP có giá → file Excel DTKP (cùng mẫu "Xuất Excel chi tiết đơn"); thông tin khác → file chữ. File đã đính kèm trong chat thì đã nằm sẵn trong thư mục đơn.
+   Hàm không bao giờ ném lỗi: trả về kết quả để Lisa báo lại trong chat. */
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const vndD = (n) => Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+/* DTKP: tiêu đề không có tiền ("Biên lai 4 loại, 440 cuốn" đứng trước dòng DTKP, hoặc "DTKP đơn thiệp", "DTKP bổ sung: …") được ghi thành "Dự trù kinh phí (<tiêu đề>):",
+   để tiêu đề không bị tính là 1 khoản chưa có giá. Không có tiêu đề thì giữ nguyên chữ anh gõ (1 dòng "giấy 2tr, in 3tr" máy tự tách khoản như cũ). */
+function chuanDtkp(v) {
+  const ls = String(v || '').replace(/\r\n?/g, '\n').split('\n').map((x) => x.trim()).filter(Boolean);
+  const h = ls.findIndex((x) => /^(du tru kinh phi|du tru|dtkp)(\s|:|$)/.test(nd(x)));
+  if (h < 0 || ls.slice(0, h).some((x) => dkTien(x).length)) return ls.join('\n');
+  const tieu = ls.slice(0, h);
+  let rest = ls[h].replace(/^\s*(?:dự trù kinh phí|dự trù|du tru kinh phi|du tru|dtkp)\s*/i, '').replace(/^[:\-–\s]+/, '').trim();
+  if (/^\(.*\)\s*:?$/.test(rest)) return ls.join('\n'); /* anh đã tự ghi "Dự trù kinh phí (tiêu đề):" */
+  const q = rest.match(/^(mới|moi|bổ sung|bo sung|thêm|them|phát sinh|phat sinh|điều chỉnh|dieu chinh|cập nhật|cap nhat|lần \d+)\s*[:\-–]\s*([\s\S]*)$/i);
+  if (q) { tieu.push(q[1]); rest = q[2].trim(); }
+  else if (rest && !dkTien(rest).length && ls.length > h + 1) { tieu.push(rest.replace(/[:\s]+$/, '')); rest = ''; }
+  if (!tieu.length) return ls.join('\n');
+  /* nhiều khoản gõ trên 1 dòng, cách nhau dấu phẩy: tách mỗi khoản 1 dòng (khúc chưa có tiền nhập vào khúc sau, như cách máy tách 1 dòng) */
+  let dong = rest ? [rest] : [];
+  if (rest && dkTien(rest).length >= 2) {
+    const gop = []; let cho = '';
+    rest.split(/,\s+/).forEach((x) => { const c = cho ? cho + ', ' + x : x; if (dkTien(x).length) { gop.push(c); cho = ''; } else cho = c; });
+    if (cho) { if (gop.length) gop[gop.length - 1] += ', ' + cho; else gop.push(cho); }
+    dong = gop;
+  }
+  return ['Dự trù kinh phí (' + tieu.join(' · ').replace(/[:\s]+$/, '') + '):'].concat(dong, ls.slice(h + 1)).join('\n');
+}
+/* "a x b = c": báo khi a × b không ra c (chỉ khi 1 trong 2 số từ 1.000 trở lên, tức là đơn giá nhân số lượng) */
+function kiemPhepNhan(v) {
+  const out = [], re = /(\d+(?:[.,]\d+)*)\s*[a-zà-ỹ]*\s*[x×*]\s*(\d+(?:[.,]\d+)*)[^=\n]*=\s*(\d+(?:[.,]\d+)*)/i;
+  String(v || '').split(/\n|;/).forEach((dong) => {
+    const m = re.exec(dong); if (!m) return;
+    const a = dkSo(m[1]), b = dkSo(m[2]), c = dkSo(m[3]);
+    if (!(a > 0 && b > 0 && c > 0) || Math.max(a, b) < 1000) return;
+    if (Math.abs(a * b - c) > Math.max(1, c * 0.001)) out.push({ dong: dong.trim().slice(0, 60), a, b, c, kq: Math.round(a * b) });
+  });
+  return out;
+}
+async function luuTuChat(ma, nd0, ai, opt) {
+  opt = opt || {};
+  const kq = { ok: false, trung: null, note: null, so: 0, dtkp: null, files: [], coSan: [], canhBao: [], loi: '', tuTruoc: null };
+  try {
+    const o = S.data && (S.data.orders || []).find((x) => x.ma === ma);
+    if (!o) { kq.loi = 'Em chưa thấy đơn ' + ma + ' trong số liệu hiện có của app.'; return kq; }
+    const tenF = (opt.files || []).map(String).filter(Boolean);
+    let v = String(nd0 || '').replace(/\r\n?/g, '\n').trim();
+    if (!v && !tenF.length) { kq.loi = 'Tin này chưa có nội dung nào để lưu.'; return kq; }
+    const laDtkp = !!v && dkTach(v).items.some((x) => x.v != null) && /(^|[^a-z])(dtkp|du tru)/.test(nd(v));
+    if (laDtkp) v = chuanDtkp(v);
+    const ndGhi = ((v || 'File từ chat') + (tenF.length ? ' 📎 ' + tenF.join(', ') : '')).trim();
+    kq.coSan = tenF;
+    /* thông tin DTKP em hiểu + các điều cần anh xem lại */
+    if (laDtkp) {
+      const K = dkTach(v);
+      kq.dtkp = { items: K.items.map((x) => ({ ten: x.ten, mt: x.mt || '', ncc: x.ncc || '', v: x.v })), tong: K.tong, ghi: K.ghi, thieu: K.thieu };
+      if (K.ghi != null && K.ghi !== K.tong) kq.canhBao.push('Tổng anh ghi ' + vndD(K.ghi) + ' nhưng cộng các khoản ra ' + vndD(K.tong) + ' (lệch ' + vndD(Math.abs(K.ghi - K.tong)) + '). App và file Excel dùng số cộng các khoản.');
+      kiemPhepNhan(v).slice(0, 3).forEach((x) => kq.canhBao.push('Dòng "' + x.dong + '": ' + soVN(x.a) + ' × ' + soVN(x.b) + ' = ' + vndD(x.kq) + ' nhưng anh ghi ' + vndD(x.c) + '.'));
+      const thieu = K.items.filter((x) => x.v == null).map((x) => x.ten);
+      if (thieu.length) kq.canhBao.push(thieu.length + ' khoản chưa có giá: ' + thieu.slice(0, 4).join(', ') + (thieu.length > 4 ? '…' : '') + '. Anh bổ sung giá thì sửa ghi chú trong đơn.');
+      const cu = dtkpGhiChu(o); if (cu && cu.tong) kq.tuTruoc = { tong: cu.tong, t: (cu.n && cu.n.t) || '' };
+    }
+    /* 1) app: Ghi chú của đơn (giống hệt đã có thì không ghi trùng) */
+    const gon = (x) => nd(x).replace(/\s+/g, ' ').trim();
+    const trung = notesCua(ma).find((n) => gon(n.nd) === gon(ndGhi));
+    if (trung) kq.trung = { t: trung.t || '' };
+    else {
+      const so = laDtkp && ((o.steps || []).length ? o.steps.some((x) => x.so === 2) : true) ? 2 : 0;
+      let r;
+      try { r = await api({ action: 'note', ma, so, nd: ndGhi, xong: false }); }
+      catch (e) { kq.loi = 'Chưa ghi được vào Ghi chú của đơn: ' + ((e && e.message) || e); return kq; }
+      kq.so = so;
+      if (r && r.note) {
+        kq.note = r.note;
+        (S.data.notes = S.data.notes || []).unshift(r.note);
+        try { boBuocTronGoi(S.data); apBG(S.data); apDTKP(S.data); render(); } catch (e2) {}
+      }
+    }
+    kq.ok = true;
+    /* 2) OneDrive: file trong thư mục đơn */
+    const tenCuoi = async (id, ten) => { try { await nghiMs(1200); const d = await hsLay(ma, true), f = ((d && d.files) || []).find((x) => x.id === id); return f ? f.ten : ten; } catch (e) { return ten; } };
+    let xlsxLoi = '';
+    if (laDtkp) {
+      try {
+        const x = await dungXlsx(ma), ten = tenHS(ma, 'dtkp', 'Du tru kinh phi.xlsx'), nho = new Set(HS.up);
+        const ok = await guiLo(ma, 'dtkp', [{ f: new File([x.buf], ten, { type: XLSX_MIME }), ten }]);
+        if (!ok || !ok[0]) { const u = HS.up.find((z) => !nho.has(z) && z.err); throw new Error((u && u.err) || 'gửi chưa được'); }
+        const id = typeof ok[0] === 'string' ? ok[0] : (ok[0] && ok[0].id) || '';
+        kq.files.push({ nhan: 'file Excel DTKP', ten: id ? await tenCuoi(id, ten) : ten });
+      } catch (e) { xlsxLoi = String((e && e.message) || e); kq.files.push({ nhan: 'file Excel DTKP', loi: xlsxLoi }); }
+    }
+    if (v && !tenF.length && (!laDtkp || xlsxLoi)) { /* tin kèm file: file đính kèm đã là bản lưu trên OneDrive, chữ nằm trong Ghi chú; chỉ tạo file chữ khi tin không có file */
+      try {
+        const d = new Date(), p2 = (n) => String(n).padStart(2, '0'), gio = p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+        const ten = tenChatFile(ma, 'Ghi chu.txt', null);
+        const txt = '\ufeff' + ['Lộc Ấn · Ghi chú từ chat của đơn', 'Đơn: ' + ma, 'Người ghi: ' + (ai || '') + ' (nhờ @Lisa lưu trong chat)', 'Lúc: ' + gio, '', v].join('\r\n');
+        await guiChatFile(ma, new File([txt], ten, { type: 'text/plain;charset=utf-8' }), ten, null, null);
+        kq.files.push({ nhan: 'file chữ ghi chú', ten });
+      } catch (e) { kq.files.push({ nhan: 'file chữ ghi chú', loi: String((e && e.message) || e) }); }
+    }
+    try { load(S.code); } catch (e3) {}
+  } catch (e) { if (!kq.ok) kq.loi = kq.loi || String((e && e.message) || e); }
+  return kq;
 }
 /* Gửi bản mới xong: luôn hỏi xác nhận trước khi xóa bản cũ cùng loại. Bản xóa vào Thùng rác OneDrive (30 ngày). */
 async function guiLo(ma, k, list) {
@@ -3157,10 +3262,10 @@ function gopGiaoHang(rows) {
   return [ten, HM[3], ngay, chua <= 0 ? 'Đã trả' : chua >= tien ? 'Chưa trả' : 'Trả một phần', tien];
 }
 /* 16/12 anh Nix: nút Xuất Excel trong từng đơn: Tổng quan (doanh thu, DTKP, lợi nhuận dự kiến vs thực tế), DTKP vs thực tế từng khoản, Đã thu, Đã chi, Báo giá */
-async function xuatXlsx(ma) {
-  const o = S.data.orders.find((x) => x.ma === ma); if (!o) return;
-  const bt = document.querySelector('[data-xlsx]'); if (bt) { bt.disabled = true; bt.textContent = 'Đang tạo file…'; }
-  try {
+/* 23/12 anh Nix: tách phần dựng file ra để chat (@Lisa lưu DTKP) tạo được đúng file này và đưa lên thư mục đơn trên OneDrive; trả { buf, ten, o } hoặc ném lỗi */
+async function dungXlsx(ma) {
+  const o = S.data.orders.find((x) => x.ma === ma); if (!o) throw new Error('Không thấy đơn ' + ma + ' trong app.');
+  {
     const EX = await napJS('./lib/exceljs.min.js', 'ExcelJS'); if (!EX) throw new Error('Không tải được bộ tạo Excel, anh thử lại khi có mạng.');
     const L = gdCua(o), thu = L.filter((x) => x[1] === 'T'), chi = L.filter((x) => x[1] === 'C'), DK = dtkpGhiChu(o), B = bgCua(o);
     const dtkp = DK ? DK.tong : o.dtkp || 0, dt = o.dt || 0, daThu = o.daThu || 0, daChi = o.daChi || 0;
@@ -3268,7 +3373,15 @@ async function xuatXlsx(ma) {
     ws.pageSetup.printArea = 'A1:F' + (r + 1);
     const buf = await wb.xlsx.writeBuffer();
     const ten = String(o.ma).replace(/[^\p{L}\p{N} ._-]/gu, ' ').replace(/\s+/g, ' ').trim() + ' - Chi tiet don.xlsx';
-    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    return { buf, ten, o };
+  }
+}
+async function xuatXlsx(ma) {
+  const o = S.data.orders.find((x) => x.ma === ma); if (!o) return;
+  const bt = document.querySelector('[data-xlsx]'); if (bt) { bt.disabled = true; bt.textContent = 'Đang tạo file…'; }
+  try {
+    const { buf, ten } = await dungXlsx(ma);
+    const blob = new Blob([buf], { type: XLSX_MIME });
     /* máy tính: tải ngay như trước; điện thoại: hiện thẻ để chọn Tải về hoặc Gửi (Zalo, Mail…) */
     if (!matchMedia('(pointer:coarse)').matches) { TGF.tai(blob, ten); toast('Đã tải file về máy: ' + ten); }
     theFile(blob, ten);

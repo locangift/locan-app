@@ -9,14 +9,14 @@
   if (window.TR) return;
   const TR = (window.TR = { ver: 1 });
   /* index.html đặt toàn bộ mã trong một khối riêng nên module nhận các hàm cần dùng qua TR.bind() */
-  let S, api, esc, store, toast, khCua, b6, ttCls, render, moTB, tien, conThu, soTien, upChat, dsDon, moAnh, moFile, kbS, tenUp;
-  TR.bind = (h) => { S = h.S; api = h.api; esc = h.esc; store = h.store; toast = h.toast; khCua = h.khCua; b6 = h.b6; ttCls = h.ttCls; render = h.render; moTB = h.moTB; tien = h.tien; conThu = h.conThu; soTien = h.soTien; upChat = h.upChat; dsDon = h.dsDon; moAnh = h.moAnh; moFile = h.moFile; kbS = h.kbS; tenUp = h.tenUp; TR.moTB = (m) => moTB(m); };
+  let S, api, esc, store, toast, khCua, b6, ttCls, render, moTB, tien, conThu, soTien, upChat, dsDon, moAnh, moFile, kbS, tenUp, luuChat, dkT;
+  TR.bind = (h) => { S = h.S; api = h.api; esc = h.esc; store = h.store; toast = h.toast; khCua = h.khCua; b6 = h.b6; ttCls = h.ttCls; render = h.render; moTB = h.moTB; tien = h.tien; conThu = h.conThu; soTien = h.soTien; upChat = h.upChat; dsDon = h.dsDon; moAnh = h.moAnh; moFile = h.moFile; kbS = h.kbS; tenUp = h.tenUp; luuChat = h.luuChat; dkT = h.dkT; TR.moTB = (m) => moTB(m); };
   const VT = ['Trưởng nhóm', 'Sales', 'Production', 'Thiết kế', 'Thu chi'];
   const X = {
     ds: null, loi: '', chuaCo: false, dsLuc: 0, dangDs: null,
     p: null, c: null, tin: {}, loc: '', hd: 0, chay: false, mang: true, vt: null, moi: 0, keo: false, daUrl: false,
     tdDs: 0, tdTin: 0,
-    tab: 'chat', muc: 'chat', loai: 'toi', mo: {}, mt: null, vf: null, vdang: {}, lisaDang: {}, lisaThu: {}, vsig: '', dk: {}, sel: '', fu: {}, lu: {}
+    tab: 'chat', muc: 'chat', loai: 'toi', mo: {}, mt: null, vf: null, vdang: {}, lisaDang: {}, lisaThu: {}, vsig: '', dk: {}, sel: '', fu: {}, lu: {}, lisaLuu: {}, lisaXong: {}
   };
   TR._s = X;
 
@@ -678,6 +678,7 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
         + barSao(m) + '</div>';
       tr = m;
     });
+    if ((X.lisaLuu[c.key] || 0) > 0) h += '<div class="tdo-sys">✨ Lisa đang lưu vào đơn…</div>';
     return h;
   }
   function paintTin(opt) {
@@ -1086,11 +1087,92 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     if (tu) L.push('', 'Câu hỏi riêng của ' + xung(orig.ai) + ' em chưa trả lời tự động được vì không có sẵn trong số liệu app. Tin này đã được lưu lại ở đây; anh nhờ Lisa xem lại trong phiên làm việc với Lisa để có câu trả lời đầy đủ.');
     return L.join('\n').slice(0, 3500);
   }
+  /* ---------- @Lisa lưu (23/12/2026 anh Nix: "anh chat tag em vào, thì em phải lưu những thông tin đó vào app và OneDrive luôn") ----------
+     Trong chat của 1 đơn, tin tag @Lisa kèm thông tin (DTKP có giá, lệnh "lưu/ghi", file đính kèm, hoặc câu dài có số liệu) thì Lisa ghi vào Ghi chú của đơn,
+     lưu file vào thư mục đơn trên OneDrive rồi báo lại đã lưu gì. Câu hỏi (có "?" hoặc chữ báo cáo, tình hình, tiến độ…) vẫn là báo cáo như cũ.
+     Máy của người gửi làm việc lưu; máy khác chỉ nhắc khi quá 150 giây chưa thấy xác nhận (không bao giờ tự lưu thay). */
+  /* lệnh lưu ở đâu cũng được: lưu, ghi nhận, ghi nhớ...; lệnh nhẹ hơn (ghi chú, bổ sung, thêm vào...) chỉ tính khi đứng đầu câu */
+  const V_LUU = /(^|[\s:,.])(luu|ghi nhan|ghi nho|ghi lai|ghi vao|ghi ho|ghi giup)(?=$|[\s:,.])/;
+  const V_LUU_DAU = /^\s*(?:(?:hay|giup|nho|em|anh|lisa|vui long|xin)\s+)*(?:luu|ghi nhan|ghi nho|ghi lai|ghi vao|ghi ho|ghi giup|ghi chu|ghi|note|bo sung|them vao|cap nhat vao|nho rang|hay nho)(?=$|[\s:,.])/;
+  const V_HOI = /(^|[\s:,.])(bao cao|tinh hinh|tong quan|tien do|ke hoach|status|bao nhieu|the nao|ra sao|sao roi|khi nao|bao gio|kiem tra|liet ke|danh sach|cho anh xem|cho em xem|xem giup|xem ho)(?=$|[\s:,.])/;
+  const DAU_LUU = /^\s*(?:(?:hãy|giúp|nhờ|em|anh|lisa|vui lòng)\s+)*(?:lưu|ghi)(?!\s*(?:ý|chú))(?:\s+(?:lại|nhận|nhớ|vào|hộ|giúp|nhé|nha|nhá)(?:\s+anh)?)*\s*[:,\-–]?\s*/i;
+  const Xung = (ai) => { const x = xung(ai); return x.charAt(0).toUpperCase() + x.slice(1); }; /* đầu câu viết hoa: "Anh Nix" */
+  const vndT = (n) => Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+  function yDinhLuu(c, orig) {
+    const y = { luu: false, loai: '', nd: '', files: [] };
+    if (typeof luuChat !== 'function' || typeof dkT !== 'function') return y;
+    const t = timNhac(orig.nd); let rest = '', p = 0, tatca = '', pa = 0;
+    t.vt.forEach((v) => { tatca += t.s.slice(pa, v.i) + ' '; pa = v.j; if (v.ten === LISA) { rest += t.s.slice(p, v.i); p = v.j; } });
+    tatca += t.s.slice(pa); rest += t.s.slice(p);
+    rest = rest.replace(/[ \t]{2,}/g, ' ').replace(/^[\s,;:\-–—]+/, '').trim();
+    const kf = kd(tatca), kr = kd(rest), K = dkT(rest);
+    const coGia = K.items.some((x) => x.v != null), kwD = /(^|[^a-z])(dtkp|du tru)/.test(kr);
+    const coFile = orig.lo === 'file' && dsF(orig).length > 0;
+    const kt = kf.trim(), hoiD = /\?/.test(rest), hoi = hoiD || V_HOI.test(kf) || /(^|\s)(chua|khong|nhi|hen|gi|nao)\s*$/.test(kt); /* câu hỏi: dấu ?, chữ báo cáo/tình hình..., hoặc kết thúc bằng chưa/không/gì/nào */
+    const vDau = V_LUU_DAU.test(kt), vKhap = V_LUU.test(kf), verb = vDau || vKhap;
+    const dem = kf.replace(/[^a-z0-9 ]/g, ' ').trim().split(/\s+/).filter((w) => w.length > 1).length;
+    const dtkp = kwD && !hoiD && (coGia || (/\d/.test(rest) && !hoi));
+    y.nd = rest.replace(DAU_LUU, '').trim();
+    y.files = coFile ? dsF(orig).map((f) => f.ten) : [];
+    if (dtkp) y.luu = true;
+    else if (vDau && !hoiD) y.luu = true; /* lệnh đứng đầu câu: nội dung phía sau là chữ tự do, chỉ dấu ? mới biến nó thành câu hỏi */
+    else if (vKhap && !hoi) y.luu = true;
+    else if (coFile && !hoi) y.luu = true;
+    else if (!verb && !hoi && dem >= 8 && (/\d/.test(rest) || /\n/.test(rest))) y.luu = true;
+    if (!y.luu) return y;
+    if (!c.cd) { if (verb || dtkp) y.loai = 'ngoai'; else y.luu = false; return y; }
+    y.loai = !y.nd && !y.files.length ? 'trong' : 'don';
+    return y;
+  }
+  const lisaNgoaiDon = (c, orig) => 'Em chỉ lưu thông tin vào từng đơn cụ thể. ' + Xung(orig.ai) + ' mở đơn (Tiến độ hoặc Tổng quan → bấm vào đơn → "Chat đơn này") rồi tag @Lisa kèm thông tin ở đó, em sẽ ghi vào Ghi chú và lưu file vào thư mục đơn trên OneDrive.';
+  const lisaTrong = (c, orig) => 'Em chưa thấy nội dung nào để lưu trong tin này. ' + Xung(orig.ai) + ' nhắn lại kèm nội dung (ví dụ: @Lisa lưu: khách đổi hạn giao sang 30/12) hoặc đính kèm file, em sẽ ghi vào đơn ' + c.cd + '.';
+  const lisaChuaLuu = (c, orig) => 'Em chưa thấy xác nhận đã lưu tin này của ' + xung(orig.ai) + ' (máy gửi có thể đã tắt trước khi lưu xong). ' + Xung(orig.ai) + ' kiểm tra trong đơn → Ghi chú; chưa thấy thì nhắn lại tin này, em sẽ lưu.';
+  function lisaLuuNd(c, orig, kq) {
+    const o = donCua(c.cd), L = [];
+    if (!kq || !kq.ok) {
+      L.push('Em chưa lưu được tin này của ' + xung(orig.ai) + ' vào đơn ' + c.cd + ' · ' + gioNay() + '.');
+      L.push('• Lý do: ' + ((kq && kq.loi) || 'chưa rõ'));
+      L.push('Anh nhắn lại tin này sau ít phút để em lưu lại, hoặc ghi tay trong đơn → Ghi chú.');
+      return L.join('\n').slice(0, 3500);
+    }
+    L.push('Em đã lưu thông tin ' + xung(orig.ai) + ' vừa nhắn vào đơn ' + (o ? tenDon(o) + ' (' + c.cd + ')' : c.cd) + ' · ' + gioNay() + ':');
+    L.push('• App: ' + (kq.trung ? 'đã có ghi chú giống hệt' + (kq.trung.t ? ' (' + kq.trung.t + ')' : '') + ', em không ghi trùng' : 'ghi chú mới trong đơn' + (kq.so === 2 ? ', ở bước DTKP' : '')));
+    (kq.files || []).forEach((f) => L.push('• OneDrive: ' + (f.loi ? 'chưa lưu được ' + f.nhan + ' (' + f.loi + '). Ghi chú trong app đã có; anh nhắn lại tin này là em thử tạo file lần nữa.' : f.nhan + ' "' + f.ten + '" trong thư mục đơn')));
+    if (kq.coSan && kq.coSan.length) L.push('• OneDrive: file anh vừa đính kèm đã nằm sẵn trong thư mục đơn (' + kq.coSan.join(', ') + ')');
+    const d = kq.dtkp;
+    if (d) {
+      L.push('• Dự trù kinh phí em hiểu như sau (' + d.items.length + ' khoản):');
+      d.items.slice(0, 8).forEach((x) => L.push('   – ' + x.ten + (x.mt ? ' · ' + x.mt : '') + (x.ncc ? ' · ' + x.ncc : '') + ' · ' + (x.v == null ? 'chưa có giá' : vndT(x.v))));
+      if (d.items.length > 8) L.push('   … và ' + (d.items.length - 8) + ' khoản nữa');
+      L.push('   Tổng các khoản: ' + vndT(d.tong));
+    }
+    (kq.canhBao || []).forEach((w) => L.push('⚠ ' + w));
+    if (kq.tuTruoc && d && kq.tuTruoc.tong !== d.tong) L.push('Lưu ý: trước đó đơn có DTKP ' + vndT(kq.tuTruoc.tong) + (kq.tuTruoc.t ? ' (ghi chú ' + kq.tuTruoc.t + ')' : '') + '; app lấy bản mới nhất.');
+    L.push('Em hiểu chưa đúng chỗ nào, anh sửa trong đơn → Ghi chú là app cập nhật theo.');
+    return L.join('\n').slice(0, 3500);
+  }
+  TR._y = yDinhLuu; /* chỉ để bài thử gọi */
+  async function lisaThucLuu(c, orig, y) {
+    let kq;
+    try { kq = await luuChat(c.cd, y.nd, orig.ai, { files: y.files }); } catch (e) { kq = { ok: false, loi: (e && e.message) || 'lỗi không rõ' }; }
+    return lisaLuuNd(c, orig, kq);
+  }
   async function lisaTraLoi(c, st, orig) {
     if (!orig || !orig.cid) return;
     const kx = c.key + '|' + orig.cid; if (X.lisaDang[kx]) return; X.lisaDang[kx] = 1;
     try {
-      let nd; try { nd = lisaBaoCao(c, orig); } catch (e) { nd = 'Em chưa dựng được báo cáo từ số liệu hiện có của app. ' + xung(orig.ai) + ' thử lại sau ít phút nhé.'; }
+      let nd = X.lisaXong[kx], y = null;
+      if (!nd) {
+        try { y = yDinhLuu(c, orig); } catch (e) { y = null; }
+        if (y && y.luu && y.loai === 'don') {
+          X.lisaLuu[c.key] = (X.lisaLuu[c.key] || 0) + 1; if (X.c && X.c.key === c.key) paintTin({ xuong: true });
+          try { nd = await lisaThucLuu(c, orig, y); }
+          finally { X.lisaLuu[c.key] = Math.max(0, (X.lisaLuu[c.key] || 1) - 1); if (X.c && X.c.key === c.key) paintTin(); }
+          X.lisaXong[kx] = nd; /* đã lưu xong: nếu đăng báo cáo lỗi mạng thì lần sau chỉ đăng lại, không lưu thêm lần nữa */
+        } else if (y && y.luu && y.loai === 'ngoai') nd = lisaNgoaiDon(c, orig);
+        else if (y && y.luu && y.loai === 'trong') nd = lisaTrong(c, orig);
+        else { try { nd = lisaBaoCao(c, orig); } catch (e) { nd = 'Em chưa dựng được báo cáo từ số liệu hiện có của app. ' + Xung(orig.ai) + ' thử lại sau ít phút nhé.'; } }
+      }
       const r = await apiT({ action: 'trlisa', phong: c.ph, chude: c.cd, goc: orig.cid, nd, ten: c.tenPh, tcd: c.cd ? c.tenCd : '' }, 30000);
       if (r && r.m) {
         const them = hopTin(st, { m: [r.m] });
@@ -1102,16 +1184,25 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     } catch (e) { /* để vòng quét sau thử lại (tối đa 2 lần) */ }
     finally { delete X.lisaDang[kx]; }
   }
-  /* tin có tag @Lisa mà quá 20 giây vẫn chưa có báo cáo (máy người gửi tắt mất) thì máy nào đang mở chủ đề này làm thay; máy chủ chỉ nhận 1 báo cáo cho mỗi tin */
+  /* tin có tag @Lisa mà quá 20 giây vẫn chưa có báo cáo (máy người gửi tắt mất) thì máy nào đang mở chủ đề này làm thay; máy chủ chỉ nhận 1 báo cáo cho mỗi tin.
+     Riêng tin "lưu": máy khác không lưu thay, chỉ nhắc sau 150 giây (máy gửi còn đang lưu thì không nhắc; mạng yếu có thể mất cả phút). */
   function cuuLisa() {
     const c = X.c, st = c && X.tin[c.key]; if (!st || !st.ok || !vis()) return;
     const now = Date.now();
     st.m.forEach((m) => {
-      if (!m.id || !m.cid || m.ai === LISA || m.lo !== 'text') return;
+      if (!m.id || !m.cid || m.ai === LISA || (m.lo !== 'text' && m.lo !== 'file')) return;
       const nh = m.pu && m.pu.nhac; if (!nh || nh.indexOf(LISA) < 0) return;
-      if (now - m.t < 20000 || now - m.t > 30 * 60000) return;
+      const tuoi = now - m.t; if (tuoi > 30 * 60000) return;
       if (st.m.some((x) => x.ai === LISA && x.pu && x.pu.goc === m.cid)) return;
-      const kx = c.key + '|' + m.cid; if ((X.lisaThu[kx] || 0) >= 2 || X.lisaDang[kx]) return;
+      const kx = c.key + '|' + m.cid; if (X.lisaDang[kx]) return;
+      let y = null; try { y = yDinhLuu(c, m); } catch (e) { y = null; }
+      if (y && y.luu && y.loai === 'don') {
+        if ((X.lisaThu[kx] || 0) >= 3) return;
+        if (X.lisaXong[kx]) { if (tuoi < 20000) return; } /* đã dựng xong báo cáo mà chưa đăng được: đăng lại */
+        else { if (tuoi < 150000) return; X.lisaXong[kx] = lisaChuaLuu(c, m); }
+        X.lisaThu[kx] = (X.lisaThu[kx] || 0) + 1; lisaTraLoi(c, st, m); return;
+      }
+      if (m.lo !== 'text' || tuoi < 20000 || (X.lisaThu[kx] || 0) >= 2) return;
       X.lisaThu[kx] = (X.lisaThu[kx] || 0) + 1; lisaTraLoi(c, st, m);
     });
   }
