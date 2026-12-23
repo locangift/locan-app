@@ -549,7 +549,7 @@ header .stats.st4 .st .ic{width:16px;height:16px}
 <div class="sov" id="sov" hidden role="dialog" aria-label="Tìm đơn hàng"><div class="stop"><div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E2A1E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Mã đơn, khách, sản phẩm…" aria-label="Từ khoá"><button id="sclr" aria-label="Xoá chữ" hidden>✕</button></div><button class="sx" id="sclose">Đóng</button></div><div class="sbody" id="sres"></div></div>
 <div class="sov" id="pov" hidden role="dialog" aria-labelledby="pov-t"><div class="stop"><button class="back" data-pback aria-label="Quay lại trang trước" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="pov-t" style="flex:1;color:var(--kem);font-size:14px;padding-left:4px">Lộc Ấn</b><button class="ib" data-reload aria-label="Làm mới" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button><button class="sx" id="pclose">Đóng</button></div><div class="sbody" id="pres"></div></div>
 
-<script src="trao-doi.js?v=2026-12-23.08"></script>
+<script src="trao-doi.js?v=2026-12-23.09"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -686,7 +686,9 @@ const svgTab = { tq: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7
 
 const S = { data: null, view: (store.get('la-view') === 'lg' ? 'td' : store.get('la-view')) || 'tq', fil: 'Run', open: null, err: '', busy: false, code: store.get('la-code') || '' };
 /* Chat (trao-doi.js): đưa các hàm của app cho module dùng; gọi theo tên lúc cần nên không vướng thứ tự khai báo */
-if (window.TR) TR.bind({ S, esc, store, api: (b) => api(b), toast: (m) => toast(m), khCua: (o) => khCua(o), b6: (o) => b6(o), ttCls: (o) => ttCls(o), render: () => render(), moTB: (m) => moTB(m), tien: (n) => tr(n), conThu: (o) => conThu(o), soTien: (o) => soTienDon(o), upChat: (ma, f, ten, pr, sg) => guiChatFile(ma, f, ten, pr, sg), dsDon: (ma, fo) => hsLay(ma, fo), moAnh: (u, t) => openLb(u, t), moFile: (u, t, l, f) => xemFile(u, t, l, f), kbS: (n) => kb(n), tenUp: (ma, t, d) => tenChatFile(ma, t, d), luuChat: (ma, nd, ai, opt) => luuTuChat(ma, nd, ai, opt), dkT: (t) => dkTach(t) });
+if (window.TR) TR.bind({ S, esc, store, api: (b) => api(b), toast: (m) => toast(m), khCua: (o) => khCua(o), b6: (o) => b6(o), ttCls: (o) => ttCls(o), render: () => render(), moTB: (m) => moTB(m), tien: (n) => tr(n), conThu: (o) => conThu(o), soTien: (o) => soTienDon(o), upChat: (ma, f, ten, pr, sg) => guiChatFile(ma, f, ten, pr, sg), dsDon: (ma, fo) => hsLay(ma, fo), moAnh: (u, t) => openLb(u, t), moFile: (u, t, l, f) => xemFile(u, t, l, f), kbS: (n) => kb(n), tenUp: (ma, t, d) => tenChatFile(ma, t, d), luuChat: (ma, nd, ai, opt) => luuTuChat(ma, nd, ai, opt), dkT: (t) => dkTach(t),
+  lapKh: (ma, nd) => lapKeHoach(S.data && (S.data.orders || []).find((x) => x.ma === ma), nd),
+  loaiDoanF: (ten) => loaiDoan(ten), loaiTu: (t) => loaiTatCa(t), loaiDs: () => LOAI.map((l) => ({ k: l[0], ten: l[1], gd: l[3] })), tenLoaiUp: (ma, k, ten, dung, ton) => tenLoaiUp(ma, k, ten, dung, ton), tenLoaiNgan: (k) => tenLoaiNgan(k) });
 
 const meRe = () => { const n = (S.data && S.data.nguoi || '').toLowerCase(); return n.includes('tâm') ? /tâm/i : n.includes('trung') ? /trung/i : /nix/i; };
 const initials = (ai) => /tâm/i.test(ai) ? 'T' : /trung/i.test(ai) ? 'Tr' : /nix/i.test(ai) ? 'N' : '?';
@@ -1014,7 +1016,7 @@ function dkTien(t) {
     if (DK_CHU.test(truoc.slice(-1))) continue; /* dính chữ phía trước: C150, m2, x84 */
     let v = null, len = raw.length, u;
     if ((u = sau.match(/^\s*(k|ngàn|nghìn|ngan|nghin)(\d{1,3})?/i)) && !DK_CHU.test(sau.charAt(u[0].length))) { v = dkSo(raw) * 1e3 + (u[2] ? +('0.' + u[2]) * 1e3 : 0); len += u[0].length; }
-    else if ((u = sau.match(/^\s*(tr|triệu|trieu|củ)(\d{1,3})?/i)) && !DK_CHU.test(sau.charAt(u[0].length))) { v = dkSo(raw) * 1e6 + (u[2] ? +('0.' + u[2]) * 1e6 : 0); len += u[0].length; }
+    else if ((u = sau.match(/^\s*(triệu|trieu|tr|củ)(\d{1,3})?/i)) && !DK_CHU.test(sau.charAt(u[0].length))) { v = dkSo(raw) * 1e6 + (u[2] ? +('0.' + u[2]) * 1e6 : 0); len += u[0].length; }
     else if ((u = sau.match(/^\s*(đồng|dong|vnđ|vnd|đ)/i)) && !DK_CHU.test(sau.charAt(u[0].length))) { v = dkSo(raw); len += u[0].length; }
     else if (!DK_SL.test(sau) && !DK_CHU.test(sau.charAt(0))) { const n = dkSo(raw); if ((/[.,]\d{3}$/.test(raw) && n >= 1000) || n >= 10000) v = n; }
     if (v != null && v > 0) { out.push({ v: Math.round(v), i: m.index, len }); re.lastIndex = m.index + len; }
@@ -2328,7 +2330,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-23.08'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-23.09'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -2546,9 +2548,196 @@ async function guiChatFile(ma, file, ten, onProg, sig) {
   if (!id) throw new Error('File đã lên OneDrive nhưng chưa lấy được mã, anh bấm Gửi lại.');
   return { id };
 }
+/* ---------- @Lisa hiểu tin nhắn (23/12/2026 17:54 anh Nix: "anh tag Lisa và kêu e lưu lại nghĩa là em hiểu và lưu file. Những note thì em cập nhật vào đơn hàng trên app. Ví dụ: note ngày giao hàng, note đã thu chi, note chuyển trạng thái đơn ...") ----------
+   Lisa đọc tin theo đúng luật của "Ghi chú nhanh" rồi cập nhật thẳng vào đơn:
+   • ngày giao → lệnh hangiao (như ô "Thời gian giao hàng"); "đã giao / in xong / khách đã chốt…" → bước xong theo luatXong;
+   • chuyển trạng thái: chỉ tiến lên Bid → Run → Giao hàng và chỉ anh Nix làm được; Done và Failed không làm trong chat (Done cần đủ 3 người duyệt, Failed chỉ từ Bid, đều có nút xác nhận riêng trong đơn);
+   • tiền (đã thu, đã chi, phải chi, phải thu): ghi chú có đánh dấu "chờ ghi sổ", KHÔNG tự ghi vào sổ thu chi (sổ cần biên nhận ngân hàng, gõ sai số sẽ làm sai số dư và lãi).
+   lapKeHoach không gọi mạng, chỉ đọc số liệu có sẵn: dùng để biết tin có phải lệnh không, để thử, và để Lisa báo đúng điều đã làm. */
+const CH_THU = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
+const chIso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const chNgayDai = (iso) => (iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) + ' (' + CH_THU[new Date(iso + 'T00:00:00').getDay()] + ')' : '');
+/* mọi ngày có thể hiểu được trong câu (đã bỏ dấu, chữ thường): 30/12, 30/12/2026, ngày 30 tháng 12, ngày 30, hôm nay, ngày mai, giao mai, thứ 6 (tuần sau)… Chưa ghi năm mà ngày đã qua hơn 45 ngày thì hiểu là năm sau. */
+function chCacNgay(f, homNay) {
+  const d0 = new Date(homNay + 'T00:00:00'), y0 = d0.getFullYear(), out = [];
+  const them = (d, m, y, r) => {
+    if (!(d >= 1 && d <= 31 && m >= 1 && m <= 12)) return;
+    let yy = y || y0; if (yy < 100) yy += 2000;
+    let dt = new Date(yy, m - 1, d); if (dt.getMonth() !== m - 1) return;
+    if (!y && chIso(dt) < homNay && (d0 - dt) / 864e5 > 45) dt = new Date(yy + 1, m - 1, d);
+    out.push({ ngay: chIso(dt), i: r.index, j: r.index + r[0].length });
+  };
+  const cong = (n) => { const d = new Date(d0); d.setDate(d.getDate() + n); return chIso(d); };
+  let r;
+  const re1 = /(?:ngay\s*)?\b(\d{1,2})\s*[\/\-]\s*(\d{1,2})(?:\s*[\/\-]\s*(\d{4}|\d{2}))?\b(?!\s*(?:ngay|tuan|thang|gio|phut|h\b|tr\b|k\b|%|cai|to\b|cuon|bo\b|hop|tui|cm|mm|kg|ban\b|so\b|luong|hang|tien|gia\b|phan|chi phi|doanh thu|loi nhuan|kinh phi|dtkp|lai\b))/g;
+  while ((r = re1.exec(f))) them(+r[1], +r[2], r[3] ? +r[3] : 0, r);
+  const re2 = /\b(?:ngay\s*)?(\d{1,2})\s*thang\s*(\d{1,2})(?:\s*nam\s*(\d{4}))?\b/g;
+  while ((r = re2.exec(f))) them(+r[1], +r[2], r[3] ? +r[3] : 0, r);
+  const re3 = /\bngay\s+(\d{1,2})\b(?!\s*(?:[\/\-]|thang|ngay|tuan|nam|\d))/g;
+  while ((r = re3.exec(f))) {
+    const d = +r[1]; if (!(d >= 1 && d <= 31)) continue;
+    let dt = new Date(y0, d0.getMonth(), d); if (dt.getDate() !== d) continue;
+    if (chIso(dt) < homNay) { dt = new Date(y0, d0.getMonth() + 1, d); if (dt.getDate() !== d) continue; }
+    out.push({ ngay: chIso(dt), i: r.index, j: r.index + r[0].length });
+  }
+  const re4 = /\b(hom nay|ngay mai|ngay kia)\b/g;
+  while ((r = re4.exec(f))) out.push({ ngay: cong(r[1] === 'hom nay' ? 0 : r[1] === 'ngay mai' ? 1 : 2), i: r.index, j: r.index + r[0].length });
+  const re5 = /\b(?:giao|nhan|lay|hen|ship)\s+(?:hang\s+)?mai\b/g;
+  while ((r = re5.exec(f))) out.push({ ngay: cong(1), i: r.index, j: r.index + r[0].length });
+  const re6 = /\b(?:thu\s*(hai|ba|nam|sau|bay|[2-7])|chu nhat)\b(?:\s+tuan\s+(sau|toi|nay))?/g;
+  while ((r = re6.exec(f))) {
+    const t = r[1] == null ? 0 : ({ hai: 1, ba: 2, nam: 4, sau: 5, bay: 6, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6 })[r[1]], dow = d0.getDay();
+    let n;
+    if (r[2] === 'sau' || r[2] === 'toi') n = (((8 - dow) % 7) || 7) + ((t + 6) % 7); /* thứ đó của tuần sau (tuần bắt đầu thứ hai) */
+    else if (r[2] === 'nay') n = (t - dow + 7) % 7;
+    else n = ((t - dow + 7) % 7) || 7;
+    out.push({ ngay: cong(n), i: r.index, j: r.index + r[0].length });
+  }
+  return out.sort((a, b) => a.i - b.i);
+}
+/* giờ nằm gần ngày: 14h, 14h30, 14:30, 2h chiều, 9h sáng */
+function chGio(f, a, b) {
+  const s = f.slice(Math.max(0, a - 24), Math.min(f.length, b + 24));
+  if (/\btrong\s+\d+\s*(?:h|gio)\b/.test(s)) return '';
+  const m = /\b(\d{1,2})\s*(?:h|gio)\s*(\d{2})?\b/.exec(s) || /\b(\d{1,2}):(\d{2})\b/.exec(s);
+  if (!m) return '';
+  if (/\b(?:truoc|sau|khoang|tam|toi da|chua qua|muon nhat|som nhat)\s*(?:khoang\s*)?$/.test(s.slice(0, m.index))) return ''; /* "trước 5h chiều" là mốc, không phải giờ giao cụ thể */
+  let h = +m[1]; const mi = m[2] ? +m[2] : 0;
+  if (h > 23 || mi > 59) return '';
+  if (/\b(chieu|toi)\b/.test(s) && h >= 1 && h <= 11) h += 12;
+  return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
+}
+/* ngày giao dự kiến: ngày đứng gần chữ "giao / nhận hàng" nhất. Trả null nếu câu không nói về giao hàng. */
+const chGiaoKhong = (s) => /^giao\s+(?:file|viec|mau|bai|tien|ban|thiet ke|cong viec|nhiem vu|bao gia|hoa don|chung tu|dien|cho\s+(?:xuong|anh|chi|em|tam|trung|nix|lisa|a\b|c\b))/.test(s);
+function chNgayGiao(f, homNay) {
+  const ks = [], re = /\b(giao|nhan hang|lay hang)\b/g; let r;
+  while ((r = re.exec(f))) if (!chGiaoKhong(f.slice(r.index))) ks.push({ i: r.index, j: r.index + r[0].length });
+  if (!ks.length) return null;
+  const ds = chCacNgay(f, homNay);
+  if (!ds.length) return { khongNgay: true, tuongDoi: /\b(?:sau|trong|khoang|mat)\s+\d+\s*(?:-\s*\d+\s*)?(?:ngay|tuan|thang)\b/.test(f) };
+  let best = null;
+  ds.forEach((d) => ks.forEach((k) => { const kc = d.i >= k.j ? d.i - k.j : (k.i - d.j) + 25; if (kc <= 70 && (!best || kc < best.kc)) best = { d, kc }; }));
+  if (!best) return null;
+  return { ngay: best.d.ngay, i: best.d.i, j: best.d.j, gio: chGio(f, best.d.i, best.d.j) };
+}
+/* lệnh chuyển trạng thái đơn: "chuyển đơn sang Run", "đẩy sang Giao hàng", "trạng thái: Run"; Done / Failed nhận ra nhưng không làm trong chat */
+const CH_TT_TEN = { run: 'Run', 'giao hang': 'Giao hàng', done: 'Done', failed: 'Failed', fail: 'Failed', bid: 'Bid' };
+const CH_TT_DICH = '(run|giao hang|done|failed|fail|bid)';
+const CH_TT_PHU = /(?:chua|sap|se|nen|du dinh|dinh|muon|can|phai|nho|dang|cho|neu|ke hoach|khong|ko|dung|de|hay|thu|khi nao|bao gio)\s+(?:\S+\s+){0,2}$/;
+const CH_TT_RE = [
+  new RegExp('\\b(?:chuyen|doi|dua|day|nang|cho)\\s+(?:(?:don|dh|trang thai|nay|no)\\s+)*(?:sang|qua|thanh|len|ve|vao)\\s+(?:trang thai\\s+)?' + CH_TT_DICH + '\\b'),
+  new RegExp('\\bchuyen\\s+(?:(?:don|dh|nay)\\s+)*' + CH_TT_DICH + '\\b'),
+  new RegExp('\\b(?:don|dh)\\s+(?:nay\\s+)?(?:da\\s+)?(?:sang|qua|len|thanh)\\s+' + CH_TT_DICH + '\\b'),
+  new RegExp('\\btrang thai\\s*(?:[:=]|la|sang|thanh)\\s*' + CH_TT_DICH + '\\b')
+];
+function chLenhTT(f) {
+  let m = null;
+  CH_TT_RE.forEach((x) => { const r = x.exec(f); if (r && (!m || r.index < m.index)) m = r; });
+  const ep = /\b(?:van|cu|ep|bat buoc|chac chan|bo qua)\b/.test(f);
+  const truoc = (r) => f.slice(Math.max(0, r.index - 30), r.index);
+  const vt = (r) => [r.index, r.index + r[0].length];
+  if (m) { if (CH_TT_PHU.test(truoc(m))) return null; return { den: CH_TT_TEN[m[1]], ep, span: vt(m) }; }
+  const rt = /\b(?:rot thau|trot thau|khong trung thau|khach huy(?: don)?|huy don|khach (?:khong|ko) (?:lay|lam) nua)\b/.exec(f);
+  if (rt && !CH_TT_PHU.test(truoc(rt))) return { den: 'Failed', ep: false, span: vt(rt) };
+  const dn = /\b(?:dong don|hoan tat don|don (?:nay )?(?:da )?(?:xong|hoan tat|done)|(?:da )?hoan thanh don)\b/.exec(f);
+  if (dn && !CH_TT_PHU.test(truoc(dn))) return { den: 'Done', ep: false, span: vt(dn) };
+  return null;
+}
+/* tiền: đã thu / đã chi / phải chi / phải thu + các số tiền đọc được (500k, 30tr, 1tr2, 30 triệu, 30.000.000đ). Số điện thoại không tính là tiền. */
+const CH_RE_THU = /\b(?:da thu|thu (?:duoc|them|coc|dot|tien|du|xong|het)|khach\s+(?:da\s+)?(?:chuyen(?: khoan)?|ck|tra|thanh toan|dong|ung|coc|gui tien)|(?:da )?nhan (?:duoc )?(?:tien|coc|ck|chuyen khoan|thanh toan)|tien (?:ve|coc)|(?:da )?tam ung|da (?:coc|ung))\b/;
+const CH_RE_CHI = /\b(?:da chi|chi (?:tien|cho|ncc|xuong|giay|in)|da tra (?:cho |tien )?(?:ncc|xuong|nha cung cap|tien|giay)|(?:da )?chuyen khoan (?:cho|tra)|da ck (?:cho|tra)|(?:da )?thanh toan cho|tra tien (?:cho )?(?:xuong|ncc|giay|in|ship|xe)|da ung cho)\b/;
+const CH_RE_PCHI = /\b(?:phai chi|phai tra|chua tra (?:cho )?(?:ncc|xuong|nha cung cap)|no (?:ncc|xuong|nha cung cap)|se chi|se tra)\b/;
+const CH_RE_PTHU = /\b(?:phai thu|con phai thu|khach (?:con )?no|khach con thieu|con thieu)\b/;
+function chTien(raw, f) {
+  const co = (re) => { const m = re.exec(f); return !!m && !PHU_DINH.test(f.slice(Math.max(0, m.index - 24), m.index)); };
+  const thu = co(CH_RE_THU), chi = co(CH_RE_CHI), pchi = co(CH_RE_PCHI), pthu = co(CH_RE_PTHU);
+  if (!thu && !chi && !pchi && !pthu) return null;
+  const so = dkTien(raw).filter((x) => { const s = raw.slice(x.i, x.i + x.len).replace(/\D/g, ''); return !(s.charAt(0) === '0' && s.length >= 9); }).map((x) => x.v);
+  if (!so.length && !/\b(?:tien|coc|ck|chuyen khoan|thanh toan|tam ung|bien nhan|unc|uy nhiem|ung truoc|dot \d)\b/.test(f)) return null;
+  return { thu, chi, pchi, pthu, so };
+}
+function chMoTaTien(M) {
+  const l = [M.thu && 'Thu', M.chi && 'Chi', M.pchi && 'Phải chi', M.pthu && 'Phải thu'].filter(Boolean).join(' và ');
+  return l + (M.so.length ? ' ' + M.so.map((v) => vndD(v)).join(' · ') : ' (chưa rõ số tiền)');
+}
+/* Kế hoạch cho 1 tin của 1 đơn. Không gọi mạng. hanhDong = tin này là một cập nhật cho đơn (có ngày giao, bước xong, lệnh trạng thái hoặc tiền). */
+function lapKeHoach(o, text, opt) {
+  opt = opt || {};
+  const homNay = (S.data && S.data.today) || chIso(new Date()), raw = String(text || '').replace(/\r\n?/g, '\n').trim();
+  const K = { raw, nd: raw, hanhDong: false, dtkp: false, chiTT: false, so: 0, xong: null, daXong: 0, giao: null, tt: null, tien: null, hoi: [], khong: [] };
+  if (!o || !raw) return K;
+  if (dkTach(raw).items.some((x) => x.v != null) && /(^|[^a-z])(dtkp|du tru)/.test(nd(raw))) { K.dtkp = true; return K; }
+  const f = nd(raw).replace(/📎[\s\S]*$/, ''), steps = o.steps || [];
+  const coBuoc = (so) => steps.some((s) => s.so === so), buocXong = (so) => steps.some((s) => s.so === so && s.tt === 'Xong');
+  const s8 = steps.find((s) => s.so === 8), gioCu = ((String((s8 && s8.viec) || '').match(/^Giao lúc (\d{1,2}:\d{2})/) || [])[1]) || '';
+  /* 1) ngày giao dự kiến */
+  const g = chNgayGiao(f, homNay);
+  /* 2) bước xong: bỏ ngày giao ra khỏi câu để luatXong không lấy nhầm ngày giao làm ngày xong */
+  const f2 = g && g.ngay ? f.slice(0, g.i) + ' ' + f.slice(g.j) : f;
+  const so1 = doanBuoc(ntext(raw)), so0 = (steps.length ? coBuoc(so1) : so1 >= 1 && so1 <= STEP.length) && so1 !== 10 ? so1 : 0;
+  /* "đã giao hàng ngày 21/12": với bước Giao hàng, ngày trong câu chính là ngày xong; với các bước khác, ngày đi kèm chữ "giao" là hạn giao nên bỏ ra */
+  let R = luatXong(o, so0, f, homNay);
+  if (!R || R.so !== 8) R = luatXong(o, so0, f2, homNay);
+  let mauThuan = false;
+  if (R && R.so === 8 && g && g.ngay && g.ngay > homNay) { K.hoi.push('Anh nói đã giao hàng nhưng ngày ' + chNgayDai(g.ngay) + ' chưa tới. Anh nhắn lại ngày đã giao, hoặc "sẽ giao ngày …" nếu đó là hạn giao.'); R = null; mauThuan = true; }
+  if (R) { if (buocXong(R.so)) K.daXong = R.so; else K.xong = R; }
+  if (g && g.ngay) {
+    if (mauThuan || (K.xong && K.xong.so === 8)) { /* tin báo đã giao (hoặc nói đã giao mà ngày chưa tới): không đổi hạn giao */ }
+    else if (o.tt === 'Done' || o.tt === 'Failed') K.khong.push('Đơn đang ở ' + o.tt + ' nên em không đổi hạn giao.');
+    else if (buocXong(8) || o.giaoXong) K.khong.push('Bước Giao hàng đã xong nên em không đổi hạn giao nữa.');
+    else if (g.ngay < homNay) K.hoi.push('Ngày giao ' + chNgayDai(g.ngay) + ' đã qua. Hàng đã giao thì anh nhắn "đã giao ngày …"; đổi hạn thì anh nhắn lại ngày mới.');
+    else K.giao = { ngay: g.ngay, gio: g.gio || '', cu: o.han || '', cuGio: gioCu, giong: o.han === g.ngay && (!g.gio || g.gio === gioCu) };
+  } else if (g && g.tuongDoi) K.hoi.push('Anh nói giao sau một số ngày nhưng chưa nói tính từ ngày nào. Anh nhắn ngày giao cụ thể (ví dụ 30/12) em cập nhật.');
+  /* 3) trạng thái đơn */
+  const T = chLenhTT(f);
+  if (T) {
+    const rk = TT_RANK, tu = o.tt;
+    const con = (f.slice(0, T.span[0]) + ' ' + f.slice(T.span[1])).replace(/\b(?:lisa|giup|gium|anh|em|don|dh|nay|trang thai|luu|ghi chu|lai|nhe|nha|nhan|di|oi|van|cu|ep|bat buoc|chac chan|bo qua|vui long|lam on|xin|nho|hay|voi|thi|la|roi|duoc|ok|da|a)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+    K.chiTT = !con; /* ngoài câu lệnh không còn thông tin nào: lệnh chưa làm được thì không để lại ghi chú */
+    if (T.den === 'Done') K.tt = { den: 'Done', ap: false, ly: 'Chuyển Done cần đủ 3 người duyệt (anh Nix, anh Trung, anh Tâm): anh mở đơn, bước Done, bấm "Tick Done". Em không bấm thay.' };
+    else if (T.den === 'Failed') K.tt = { den: 'Failed', ap: false, ly: tu === 'Bid' ? 'Failed chỉ làm được bằng nút "Rớt thầu → Failed" trong đơn (có hỏi xác nhận). Em không bấm thay.' : 'Failed chỉ dùng cho đơn đang Bid, đơn này đang ' + tu + '.' };
+    else if (tu === 'Done' || tu === 'Failed') K.tt = { den: T.den, ap: false, ly: 'Đơn đang ở ' + tu + ', em không đổi trạng thái.' };
+    else if (rk[T.den] === rk[tu]) K.tt = { den: T.den, ap: false, giong: true, ly: 'Đơn đã ở ' + tu + ' rồi.' };
+    else if (rk[T.den] < rk[tu]) K.tt = { den: T.den, ap: false, ly: 'App chỉ chuyển tiến lên (Bid → Run → Giao hàng); chuyển lùi anh làm trực tiếp trong đơn.' };
+    else if (!isNix()) K.tt = { den: T.den, ap: false, ly: 'Chỉ anh Nix chuyển được trạng thái đơn.' };
+    else {
+      let B; try { B = b6(o); } catch (eb) { B = { dtkpOK: false, chotOK: false, steps: [{}, {}, {}, {}] }; }
+      const chotNay = !!(K.xong && K.xong.so === 1) || khopXong(f, XONG_RE[1]), giaoNay = !!(K.xong && K.xong.so === 8) || khopXong(f, XONG_RE[8]);
+      const thieu = [];
+      if (tu === 'Bid') { if (!B.dtkpOK) thieu.push('DTKP có giá'); if (!(B.chotOK || chotNay)) thieu.push('chứng từ chốt (PO, hợp đồng, xác nhận của khách hoặc tiền cọc)'); }
+      if (T.den === 'Giao hàng' && !(B.steps[3].xong || giaoNay)) thieu.push('ảnh thực tế sản phẩm hoặc ghi chú đã giao');
+      if (thieu.length && !T.ep) K.tt = { den: T.den, ap: false, ly: 'Em chưa chuyển vì chưa thấy ' + thieu.join(' và ') + '. Nếu anh vẫn muốn chuyển, anh nhắn lại: @Lisa vẫn chuyển sang ' + T.den + '.' };
+      else K.tt = { den: T.den, ap: true, tu, canhBao: thieu.length ? 'Anh bắt buộc chuyển dù chưa thấy ' + thieu.join(' và ') + '.' : '' };
+    }
+  }
+  /* 4) tiền: chỉ ghi chú đánh dấu, không ghi sổ */
+  const M = chTien(raw, f);
+  if (M) { K.tien = M; K.nd = raw + ' 💰 [chờ ghi sổ: ' + chMoTaTien(M) + ']'; }
+  /* bước gắn cho ghi chú */
+  if (K.xong) K.so = K.xong.so;
+  else if (K.giao && coBuoc(8)) K.so = 8;
+  else if (M && (M.thu || M.pthu) && coBuoc(9)) K.so = 9;
+  else if (M && so0 >= 5 && so0 <= 8 && coBuoc(so0)) K.so = so0;
+  K.hanhDong = !!(K.giao || K.xong || K.daXong || K.tt || K.tien || K.hoi.length || K.khong.length);
+  return K;
+}
+/* loại hồ sơ nói trong câu: mọi loại có từ khoá xuất hiện (không lấy riêng loại đầu tiên, để biết khi câu nói nhiều loại) */
+function loaiTatCa(text) { const t = fold('/' + String(text || '')); if (BO.test(t)) return []; return LOAI.filter((x) => x[2].test(t)).map((x) => x[0]); }
+/* tên file lưu vào thư mục đơn: <Loại> - <Mã đơn> - <tên gốc>; cùng tên trong 1 lượt gửi thì thêm (2), (3) */
+function tenLoaiUp(ma, k, ten, dung, ton) {
+  const sach = String(ten || 'file').replace(/[\\\/:*?"<>|#%]/g, '-').replace(/\s+/g, ' ').trim() || 'file';
+  const dot = sach.lastIndexOf('.'), du = dot > 0 && sach.length - dot <= 8 ? sach.slice(dot) : '', goc0 = ((du ? sach.slice(0, dot) : sach).trim().slice(0, 90)) || 'file';
+  const base = tenHS(ma, k, goc0 + du), kk = base.toLowerCase();
+  let n = dung ? (dung[kk] = (dung[kk] || 0) + 1) : 1;
+  const d2 = base.lastIndexOf('.'), ext = d2 > 0 && base.length - d2 <= 9 ? base.slice(d2) : '', stem = ext ? base.slice(0, d2) : base;
+  const co = (i) => stem + (i > 1 ? ' (' + i + ')' : '') + ext;
+  if (ton) { while (n < 60 && ton.has(co(n).toLowerCase())) n++; }
+  else if (ton === null) { const d = new Date(), p2 = (x) => String(x).padStart(2, '0'); return stem + ' ' + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds()) + (n > 1 ? ' (' + n + ')' : '') + ext; } /* không đọc được danh sách thư mục đơn: thêm giờ để không trùng tên cũ */
+  return co(n);
+}
 /* ---------- @Lisa lưu (23/12/2026 anh Nix: "anh chat tag em vào, thì em phải lưu những thông tin đó vào app và OneDrive luôn") ----------
    Trong chat của 1 đơn, tin tag @Lisa kèm thông tin cần lưu: Lisa ghi vào Ghi chú của đơn (app), rồi tạo file trong thư mục đơn trên OneDrive:
-   DTKP có giá → file Excel DTKP (cùng mẫu "Xuất Excel chi tiết đơn"); thông tin khác → file chữ. File đã đính kèm trong chat thì đã nằm sẵn trong thư mục đơn.
+   DTKP có giá → file Excel DTKP (cùng mẫu "Xuất Excel chi tiết đơn"). Từ bản .09 không còn tạo file chữ "Ghi chu.txt": ghi chú nằm trong đơn, ngày giao / bước xong / trạng thái cập nhật thẳng (lapKeHoach), file đính kèm lưu đúng loại hồ sơ.
    Hàm không bao giờ ném lỗi: trả về kết quả để Lisa báo lại trong chat. */
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const vndD = (n) => Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
@@ -2588,47 +2777,96 @@ function kiemPhepNhan(v) {
 }
 async function luuTuChat(ma, nd0, ai, opt) {
   opt = opt || {};
-  const kq = { ok: false, trung: null, note: null, so: 0, dtkp: null, files: [], coSan: [], canhBao: [], loi: '', tuTruoc: null };
+  const kq = { ok: false, trung: null, khongGhi: false, note: null, so: 0, tenBuoc: '', dtkp: null, files: [], coSan: [], tepDong: [], canhBao: [], loi: '', tuTruoc: null, viec: [], hoi: [], khong: [], giu: [], tienDong: '' };
   try {
     const o = S.data && (S.data.orders || []).find((x) => x.ma === ma);
     if (!o) { kq.loi = 'Em chưa thấy đơn ' + ma + ' trong số liệu hiện có của app.'; return kq; }
-    const tenF = (opt.files || []).map(String).filter(Boolean);
+    /* file của tin: opt.tep = [{ten, k (loại hồ sơ, rỗng nếu chỉ là file chat), cu (file gửi từ trước)}]; opt.files (chỉ tên) vẫn dùng được */
+    const tep = (opt.tep && opt.tep.length ? opt.tep : (opt.files || []).map((t) => ({ ten: t, k: '' }))).map((x) => ({ ten: String((x && x.ten != null ? x.ten : x) || ''), k: String((x && x.k) || ''), cu: !!(x && x.cu), tenUp: String((x && x.tenUp) || '') })).filter((x) => x.ten);
+    const tenF = tep.map((x) => x.ten);
     let v = String(nd0 || '').replace(/\r\n?/g, '\n').trim();
     if (!v && !tenF.length) { kq.loi = 'Tin này chưa có nội dung nào để lưu.'; return kq; }
     const laDtkp = !!v && dkTach(v).items.some((x) => x.v != null) && /(^|[^a-z])(dtkp|du tru)/.test(nd(v));
     if (laDtkp) v = chuanDtkp(v);
-    const ndGhi = ((v || 'File từ chat') + (tenF.length ? ' 📎 ' + tenF.join(', ') : '')).trim();
+    /* kế hoạch cập nhật đơn theo luật của "Ghi chú nhanh" (ngày giao, bước xong, trạng thái, tiền) */
+    let K;
+    try { K = v && !laDtkp ? lapKeHoach(o, v) : lapKeHoach(null, ''); } catch (eK) { K = lapKeHoach(null, ''); }
+    const moTaTep = tep.map((x) => x.ten + (x.k ? ' (' + tenLoaiNgan(x.k) + ')' : '')).join(', ');
+    const ndGhi = (((!laDtkp && K.nd) || v || 'File từ chat') + (tenF.length ? ' 📎 ' + moTaTep : '')).trim();
     kq.coSan = tenF;
     /* thông tin DTKP em hiểu + các điều cần anh xem lại */
     if (laDtkp) {
-      const K = dkTach(v);
-      kq.dtkp = { items: K.items.map((x) => ({ ten: x.ten, mt: x.mt || '', ncc: x.ncc || '', v: x.v })), tong: K.tong, ghi: K.ghi, thieu: K.thieu };
-      if (K.ghi != null && K.ghi !== K.tong) kq.canhBao.push('Tổng anh ghi ' + vndD(K.ghi) + ' nhưng cộng các khoản ra ' + vndD(K.tong) + ' (lệch ' + vndD(Math.abs(K.ghi - K.tong)) + '). App và file Excel dùng số cộng các khoản.');
+      const D = dkTach(v);
+      kq.dtkp = { items: D.items.map((x) => ({ ten: x.ten, mt: x.mt || '', ncc: x.ncc || '', v: x.v })), tong: D.tong, ghi: D.ghi, thieu: D.thieu };
+      if (D.ghi != null && D.ghi !== D.tong) kq.canhBao.push('Tổng anh ghi ' + vndD(D.ghi) + ' nhưng cộng các khoản ra ' + vndD(D.tong) + ' (lệch ' + vndD(Math.abs(D.ghi - D.tong)) + '). App và file Excel dùng số cộng các khoản.');
       kiemPhepNhan(v).slice(0, 3).forEach((x) => kq.canhBao.push('Dòng "' + x.dong + '": ' + soVN(x.a) + ' × ' + soVN(x.b) + ' = ' + vndD(x.kq) + ' nhưng anh ghi ' + vndD(x.c) + '.'));
-      const thieu = K.items.filter((x) => x.v == null).map((x) => x.ten);
+      const thieu = D.items.filter((x) => x.v == null).map((x) => x.ten);
       if (thieu.length) kq.canhBao.push(thieu.length + ' khoản chưa có giá: ' + thieu.slice(0, 4).join(', ') + (thieu.length > 4 ? '…' : '') + '. Anh bổ sung giá thì sửa ghi chú trong đơn.');
       const cu = dtkpGhiChu(o); if (cu && cu.tong) kq.tuTruoc = { tong: cu.tong, t: (cu.n && cu.n.t) || '' };
     }
-    /* 1) app: Ghi chú của đơn (giống hệt đã có thì không ghi trùng) */
+    /* 1) app: Ghi chú của đơn (giống hệt đã có thì không ghi trùng, trừ khi tin này đánh dấu bước xong mà bước chưa xong) */
     const gon = (x) => nd(x).replace(/\s+/g, ' ').trim();
     const trung = notesCua(ma).find((n) => gon(n.nd) === gon(ndGhi));
-    if (trung) kq.trung = { t: trung.t || '' };
+    /* tin chỉ là lệnh chuyển trạng thái mà em chưa làm được: không để lại ghi chú "chuyển sang …" trong đơn (đọc lại dễ tưởng đã chuyển) */
+    if (!laDtkp && K.chiTT && K.tt && !K.tt.ap && !K.giao && !K.xong && !K.tien && !tenF.length) kq.khongGhi = true;
+    else if (trung && !K.xong) kq.trung = { t: trung.t || '' };
     else {
-      const so = laDtkp && ((o.steps || []).length ? o.steps.some((x) => x.so === 2) : true) ? 2 : 0;
+      const so = laDtkp && ((o.steps || []).length ? o.steps.some((x) => x.so === 2) : true) ? 2 : K.so;
       let r;
-      try { r = await api({ action: 'note', ma, so, nd: ndGhi, xong: false }); }
+      try { r = await api({ action: 'note', ma, so, nd: ndGhi, xong: !!K.xong }); }
       catch (e) { kq.loi = 'Chưa ghi được vào Ghi chú của đơn: ' + ((e && e.message) || e); return kq; }
-      kq.so = so;
+      kq.so = so; kq.tenBuoc = so ? STEP[so - 1] || '' : '';
       if (r && r.note) {
         kq.note = r.note;
         (S.data.notes = S.data.notes || []).unshift(r.note);
+        if (K.xong) { /* bước xong: giống nút "Lưu ghi chú · ✓ xong" của Ghi chú nhanh */
+          const X0 = K.xong, tb = 'Bước ' + X0.so + '. ' + (STEP[X0.so - 1] || '');
+          if (r.note.xong) {
+            if (X0.ngay !== S.data.today) { try { await api({ action: 'buocngay', ma, so: X0.so, nx: X0.ngay }); } catch (x) {} }
+            const sx = (o.steps || []).find((x) => x.so === X0.so);
+            if (sx) { sx.tt = 'Xong'; sx.xong = X0.ngay; o.daXong = o.steps.filter((x) => x.tt === 'Xong').length; o.cur = o.steps.find((x) => x.tt !== 'Xong') || null; }
+            kq.viec.push({ k: 'xong', ok: true, dong: tb + ': đã tính xong, ngày ' + dm(X0.ngay) + ' (' + X0.ly + ')' });
+          } else kq.viec.push({ k: 'xong', ok: false, dong: tb + ': em đã ghi chú nhưng máy chủ chưa đánh dấu xong, anh xác nhận trong đơn.' });
+        }
         try { boBuocTronGoi(S.data); apBG(S.data); apDTKP(S.data); render(); } catch (e2) {}
       }
     }
     kq.ok = true;
-    /* 2) OneDrive: file trong thư mục đơn */
+    if (K.daXong) kq.giu.push('Bước ' + K.daXong + '. ' + (STEP[K.daXong - 1] || '') + ' đã xong từ trước, em không đánh dấu lại.');
+    /* 2) ngày giao (lệnh hangiao như ô "Thời gian giao hàng"; không nói giờ thì giữ giờ cũ) */
+    if (K.giao) {
+      const G = K.giao, gio = G.gio || G.cuGio || '', moi = chNgayDai(G.ngay) + (gio ? ' lúc ' + gio : '') + (!G.gio && G.cuGio ? ' (giữ giờ cũ)' : '');
+      if (G.giong) kq.viec.push({ k: 'giao', ok: true, dong: 'Hạn giao: đã là ' + moi + ', em không đổi.' });
+      else {
+        try {
+          await api({ action: 'hangiao', ma, ngay: G.ngay, gio });
+          o.han = G.ngay; o.hanText = '';
+          const s8 = (o.steps || []).find((x) => x.so === 8);
+          if (s8) { s8.hx = G.ngay; const w = String(s8.viec || '').replace(/^Giao lúc \d{1,2}:\d{2}( · )?/, ''); s8.viec = gio ? 'Giao lúc ' + gio + (w ? ' · ' + w : '') : w; }
+          kq.viec.push({ k: 'giao', ok: true, dong: 'Hạn giao: ' + (G.cu ? chNgayDai(G.cu) + ' → ' : 'đặt ') + moi });
+        } catch (e) { kq.viec.push({ k: 'giao', ok: false, dong: 'Hạn giao ' + moi + ': chưa lưu được (' + ((e && e.message) || 'lỗi không rõ') + '). Anh nhập ở bước Giao hàng trong đơn.' }); }
+      }
+    }
+    /* 3) trạng thái đơn: chỉ tiến lên, chỉ anh Nix, đủ bằng chứng (hoặc anh nhắn "vẫn chuyển"); Done và Failed không làm ở đây */
+    if (K.tt) {
+      if (K.tt.ap) {
+        try {
+          await api({ action: 'tt', ma, tt: K.tt.den, auto: 1 });
+          const tu = o.tt; o.tt = K.tt.den;
+          kq.viec.push({ k: 'tt', ok: true, dong: 'Trạng thái: ' + tu + ' → ' + K.tt.den + (K.tt.canhBao ? '. ⚠ ' + K.tt.canhBao : '') });
+        } catch (e) { kq.viec.push({ k: 'tt', ok: false, dong: 'Trạng thái → ' + K.tt.den + ': chưa chuyển được (' + ((e && e.message) || 'lỗi không rõ') + '). Anh chuyển trong đơn.' }); }
+      } else kq.khong.push('Trạng thái → ' + K.tt.den + ': ' + K.tt.ly);
+    }
+    K.hoi.forEach((x) => kq.hoi.push(x)); K.khong.forEach((x) => kq.khong.push(x));
+    /* 4) tiền: chỉ ghi chú có dấu "chờ ghi sổ" */
+    if (K.tien) kq.tienDong = 'Tiền: em ghi chú "' + chMoTaTien(K.tien) + '" kèm dấu [chờ ghi sổ]. Em chưa ghi vào sổ thu chi nên Đã thu / Đã chi của đơn chưa đổi. Anh gửi ảnh chuyển khoản kèm "@Lisa lưu biên nhận" để em lưu vào Hồ sơ, rồi nhờ Lisa ghi sổ khoản này (trong Claude hoặc kênh #thu-chi).';
+    /* 5) OneDrive: file đính kèm (đã nằm trong thư mục đơn từ lúc gửi) và file Excel DTKP */
+    tep.forEach((x) => {
+      if (x.k) kq.tepDong.push({ t: 'hs', ten: x.ten, k: x.k, loai: tenLoaiNgan(x.k), tenUp: x.tenUp || tenLoaiUp(ma, x.k, x.ten, null) });
+      else if (x.cu) kq.tepDong.push({ t: 'cu', ten: x.ten });
+      else kq.tepDong.push({ t: 'chat', ten: x.ten });
+    });
     const tenCuoi = async (id, ten) => { try { await nghiMs(1200); const d = await hsLay(ma, true), f = ((d && d.files) || []).find((x) => x.id === id); return f ? f.ten : ten; } catch (e) { return ten; } };
-    let xlsxLoi = '';
     if (laDtkp) {
       try {
         const x = await dungXlsx(ma), ten = tenHS(ma, 'dtkp', 'Du tru kinh phi.xlsx'), nho = new Set(HS.up);
@@ -2636,17 +2874,9 @@ async function luuTuChat(ma, nd0, ai, opt) {
         if (!ok || !ok[0]) { const u = HS.up.find((z) => !nho.has(z) && z.err); throw new Error((u && u.err) || 'gửi chưa được'); }
         const id = typeof ok[0] === 'string' ? ok[0] : (ok[0] && ok[0].id) || '';
         kq.files.push({ nhan: 'file Excel DTKP', ten: id ? await tenCuoi(id, ten) : ten });
-      } catch (e) { xlsxLoi = String((e && e.message) || e); kq.files.push({ nhan: 'file Excel DTKP', loi: xlsxLoi }); }
+      } catch (e) { kq.files.push({ nhan: 'file Excel DTKP', loi: String((e && e.message) || e) }); }
     }
-    if (v && !tenF.length && (!laDtkp || xlsxLoi)) { /* tin kèm file: file đính kèm đã là bản lưu trên OneDrive, chữ nằm trong Ghi chú; chỉ tạo file chữ khi tin không có file */
-      try {
-        const d = new Date(), p2 = (n) => String(n).padStart(2, '0'), gio = p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
-        const ten = tenChatFile(ma, 'Ghi chu.txt', null);
-        const txt = '\ufeff' + ['Lộc Ấn · Ghi chú từ chat của đơn', 'Đơn: ' + ma, 'Người ghi: ' + (ai || '') + ' (nhờ @Lisa lưu trong chat)', 'Lúc: ' + gio, '', v].join('\r\n');
-        await guiChatFile(ma, new File([txt], ten, { type: 'text/plain;charset=utf-8' }), ten, null, null);
-        kq.files.push({ nhan: 'file chữ ghi chú', ten });
-      } catch (e) { kq.files.push({ nhan: 'file chữ ghi chú', loi: String((e && e.message) || e) }); }
-    }
+    if (tep.some((x) => x.k)) { try { await hsLay(ma, true); } catch (e5) {} } /* danh sách Hồ sơ của đơn nhận file mới ngay */
     try { load(S.code); } catch (e3) {}
   } catch (e) { if (!kq.ok) kq.loi = kq.loi || String((e && e.message) || e); }
   return kq;

@@ -9,16 +9,17 @@
   if (window.TR) return;
   const TR = (window.TR = { ver: 1 });
   /* index.html đặt toàn bộ mã trong một khối riêng nên module nhận các hàm cần dùng qua TR.bind() */
-  let S, api, esc, store, toast, khCua, b6, ttCls, render, moTB, tien, conThu, soTien, upChat, dsDon, moAnh, moFile, kbS, tenUp, luuChat, dkT;
-  TR.bind = (h) => { S = h.S; api = h.api; esc = h.esc; store = h.store; toast = h.toast; khCua = h.khCua; b6 = h.b6; ttCls = h.ttCls; render = h.render; moTB = h.moTB; tien = h.tien; conThu = h.conThu; soTien = h.soTien; upChat = h.upChat; dsDon = h.dsDon; moAnh = h.moAnh; moFile = h.moFile; kbS = h.kbS; tenUp = h.tenUp; luuChat = h.luuChat; dkT = h.dkT; TR.moTB = (m) => moTB(m); };
+  let S, api, esc, store, toast, khCua, b6, ttCls, render, moTB, tien, conThu, soTien, upChat, dsDon, moAnh, moFile, kbS, tenUp, luuChat, dkT, lapKh, loaiDoanF, loaiTu, loaiDs, tenLoaiUp, tenLoaiNgan;
+  TR.bind = (h) => { S = h.S; api = h.api; esc = h.esc; store = h.store; toast = h.toast; khCua = h.khCua; b6 = h.b6; ttCls = h.ttCls; render = h.render; moTB = h.moTB; tien = h.tien; conThu = h.conThu; soTien = h.soTien; upChat = h.upChat; dsDon = h.dsDon; moAnh = h.moAnh; moFile = h.moFile; kbS = h.kbS; tenUp = h.tenUp; luuChat = h.luuChat; dkT = h.dkT; lapKh = h.lapKh; loaiDoanF = h.loaiDoanF; loaiTu = h.loaiTu; loaiDs = h.loaiDs; tenLoaiUp = h.tenLoaiUp; tenLoaiNgan = h.tenLoaiNgan; TR.moTB = (m) => moTB(m); };
   const VT = ['Trưởng nhóm', 'Sales', 'Production', 'Thiết kế', 'Thu chi'];
   const X = {
     ds: null, loi: '', chuaCo: false, dsLuc: 0, dangDs: null,
     p: null, c: null, tin: {}, loc: '', hd: 0, chay: false, mang: true, vt: null, moi: 0, keo: false, daUrl: false,
     tdDs: 0, tdTin: 0,
-    tab: 'chat', muc: 'chat', loai: 'toi', mo: {}, mt: null, vf: null, vdang: {}, lisaDang: {}, lisaThu: {}, vsig: '', dk: {}, sel: '', fu: {}, lu: {}, lisaLuu: {}, lisaXong: {}, tl: {}, lp: 0, nhay: false
+    tab: 'chat', muc: 'chat', loai: 'toi', mo: {}, mt: null, vf: null, vdang: {}, lisaDang: {}, lisaThu: {}, vsig: '', dk: {}, sel: '', fu: {}, lu: {}, lisaLuu: {}, lisaXong: {}, tl: {}, lp: 0, nhay: false, vl: null, tepUp: {}, guiDang: false
   };
   TR._s = X;
+  TR._S = () => S; /* chỉ để bài thử đọc số liệu */
 
   /* ---------- tiện ích ---------- */
   const $id = (i) => document.getElementById(i);
@@ -323,6 +324,10 @@ html.tdo-khoa,html.tdo-khoa body{overflow:hidden}
 .tdo-fl input,.tdo-fl textarea,.tdo-dt input{border:1px solid var(--ke);border-radius:10px;background:#fff;padding:8px 11px;font:inherit;font-size:16px;color:var(--muc);outline:none;width:100%;min-height:42px}
 .tdo-fl input:focus,.tdo-fl textarea:focus,.tdo-dt input:focus{border-color:var(--son)}
 .tdo-fl textarea{resize:none;line-height:1.4}
+.tdo-sc select{border:1px solid var(--ke);border-radius:10px;background:#fff;padding:8px 11px;font:inherit;font-size:16px;color:var(--muc);outline:none;width:100%;min-height:42px}
+.tdo-sc select:focus{border-color:var(--son)}
+.tdo-sc .tdo-pr>b{overflow-wrap:anywhere}
+.tdo-lt{position:absolute;left:5px;bottom:5px;max-width:calc(100% - 10px);background:rgba(46,42,38,.74);color:#fff;font-style:normal;font-size:9.5px;font-weight:600;border-radius:999px;padding:2px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tdo-dt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tdo-dt label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--nhat);font-weight:600}
 .tdo-xo{border:0;background:transparent;color:var(--bad);font-size:12px;font-weight:600;text-decoration:underline;cursor:pointer;padding:6px 2px;margin-right:auto}
@@ -635,7 +640,7 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
       const ta = $id('tdo-ta'); if (ta) { ta.value = docNhap(X.c.key); fitTa(ta); }
       capDk(); capTl(); paintTin({ xuong: true }); capMang(); capTab(false);
     }
-    if (X.vt || X.vf) veSh();
+    if (X.vt || X.vf || X.vl) veSh();
   }
   function khungPhong() {
     const r = cacPhong().find((x) => x.key === X.p.key) || { key: X.p.key, ten: X.p.ten, don: [], chay: 0 };
@@ -769,21 +774,81 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
   function luuNhap(v) { if (X.c) store.set('la-tdo-' + X.c.key, v ? v : null); }
   function fitTa(t) { const gan = X.gan; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; const L = $id('tdo-list'); if (L && gan) L.scrollTop = L.scrollHeight; }
   function capGui() { const b = $id('tdo-gui'), t = $id('tdo-ta'); if (b && t) b.disabled = !t.value.trim() && !dkN(); }
-  async function gui() {
+  /* ---------- @Lisa lưu file: file thuộc loại tài liệu nào (23/12/2026 anh Nix: "anh tag Lisa và kêu e lưu lại nghĩa là em hiểu và lưu file") ----------
+     Lisa chỉ đọc được tên file và chữ anh viết, chưa đọc được bên trong file. Tên file hoặc lời anh nói rõ loại (báo giá, hợp đồng, lệnh sản xuất, DTKP, ảnh thực tế, phiếu giao, chuyển khoản…)
+     thì file được đặt tên và lưu thẳng đúng loại ("<Loại> - <mã đơn> - <tên gốc>", app tính vào Hồ sơ); chưa rõ thì hỏi 1 lần bằng khung chọn.
+     Không đoán bừa: loại file làm app đổi tiến độ của đơn (vd ảnh thực tế sản phẩm → bước Giao hàng). */
+  const GD_L = ['Bid', 'Run', 'Giao hàng', 'Done'];
+  const optL = (sel) => '<option value="">Chọn loại tài liệu…</option>' + GD_L.map((g) => '<optgroup label="' + g + '">' + loaiDs().filter((l) => l.gd === g).map((l) => '<option value="' + E(l.k) + '"' + (sel === l.k ? ' selected' : '') + '>' + E(l.ten) + '</option>').join('') + '</optgroup>').join('') + '<option value="chat"' + (sel === 'chat' ? ' selected' : '') + '>Chỉ gửi trong chat, không tính vào Hồ sơ</option>';
+  /* tin đang soạn dưới dạng 1 tin chat (để hỏi yDinhLuu xem đây có phải lệnh lưu không) */
+  const tinTam = (c, nd, dk) => ({ nd, lo: dk.length ? 'file' : 'text', ai: me(), fl: dk, pu: Object.assign({ nhac: timNhac(nd).ten }, X.tl[c.key] ? { tl: X.tl[c.key] } : {}) });
+  function phanLoaiTep(c, nd, dk) {
+    if (!c.cd || !dk.length || typeof loaiDoanF !== 'function' || typeof loaiTu !== 'function' || typeof tenLoaiUp !== 'function' || typeof loaiDs !== 'function') return null;
+    const tm = tinTam(c, nd, dk);
+    if (tm.pu.nhac.indexOf(LISA) < 0) return null;
+    const y = yDinhLuu(c, tm);
+    if (!y.luu || y.loai !== 'don') return null;
+    const kt = loaiTu(y.nd), ngan = y.nd.split(/\s+/).filter(Boolean).length <= 14, R = { chon: {}, goiY: {}, hoi: false };
+    dk.forEach((f) => {
+      const kn = loaiDoanF(f.ten); let k = '', ro = false;
+      if (kn) { k = kn; ro = !kt.length || kt.indexOf(kn) >= 0; } /* tên file nói 1 loại, lời anh nói loại khác: hỏi lại */
+      else if (kt.length) { k = kt[0]; ro = kt.length === 1 && ngan; } /* tên file không nói gì: chỉ tin lời anh khi anh nhắc đúng 1 loại trong câu ngắn */
+      R.goiY[f.k] = k; R.chon[f.k] = ro ? k : '';
+      if (!ro) R.hoi = true;
+    });
+    return R;
+  }
+  function moVL(c, nd, dk, P) { X.vl = { key: c.key, ma: c.cd, chon: Object.assign({}, P.goiY), loi: '' }; X.vt = X.vf = null; dongMT(); veVL(); }
+  const thieuVL = () => { const v = X.vl; return !v || (X.dk[v.key] || []).some((f) => !v.chon[f.k]); };
+  function veVL() {
+    const sh = $id('tdo-sh'); if (!sh) return;
+    const v = X.vl; if (!v) { sh.hidden = true; sh.innerHTML = ''; return; }
+    const dk = X.dk[v.key] || [];
+    sh.hidden = false;
+    sh.innerHTML = '<div class="tdo-sc" role="document"><h3>Lưu file vào đơn ' + E(v.ma) + '</h3>'
+      + '<p>Em chỉ đọc được tên file và chữ anh viết, chưa đọc được bên trong file. Anh chọn loại tài liệu để em đặt tên và lưu đúng loại vào thư mục đơn trên OneDrive, app sẽ tính vào Hồ sơ.</p>'
+      + (dk.length > 1 ? '<label class="tdo-fl">Áp dụng cho tất cả file<select data-tdo-vla aria-label="Áp dụng loại tài liệu cho tất cả file">' + optL('') + '</select></label>' : '')
+      + dk.map((f) => '<div class="tdo-pr"><b>📎 ' + E(f.ten) + '</b><select data-tdo-vls="' + E(f.k) + '" aria-label="Loại tài liệu của file ' + E(f.ten) + '">' + optL(v.chon[f.k] || '') + '</select></div>').join('')
+      + '<div class="tdo-er" id="tdo-vl-er"' + (v.loi ? '' : ' hidden') + '>' + E(v.loi) + '</div>'
+      + '<div class="tdo-ac"><button type="button" class="tdo-bt" data-tdo-vlx>Quay lại</button><button type="button" class="tdo-bt pri" id="tdo-vl-ok" data-tdo-vlok' + (thieuVL() ? ' disabled' : '') + '>Gửi và lưu</button></div></div>';
+  }
+  function capVL() { const b = $id('tdo-vl-ok'); if (b) b.disabled = thieuVL(); }
+  function xacNhanVL() { const v = X.vl; if (!v || thieuVL()) return; const loai = Object.assign({}, v.chon); X.vl = null; veSh(); gui({ loai }); }
+  function huyVL() { if (X.vl) { X.vl = null; veSh(); } }
+  const tenLoaiHS = (k) => { try { return k && typeof tenLoaiNgan === 'function' ? tenLoaiNgan(k) : ''; } catch (e) { return ''; } };
+  const tagHS = (f) => { const t = tenLoaiHS(f.hs); return t ? '<em class="tdo-lt">' + E(t) + '</em>' : ''; };
+  async function gui(opt) {
     const ta = $id('tdo-ta'), c = X.c; if (!ta || !c) return;
+    if (X.vl && X.vl.key !== c.key) X.vl = null;
+    if (X.vl || X.guiDang) return;
     const nd = ta.value.trim().normalize('NFC'), dk = (X.dk[c.key] || []).slice(); if (!nd && !dk.length) return;
-    dongMT();
-    if (dk.length) await Promise.all(dk.map((f) => f.pm).filter(Boolean)); /* chờ ảnh nhỏ dựng xong (chỉ vài mili giây) */
-    const st = X.tin[c.key] || (X.tin[c.key] = { m: [], last: 0, het: false, ok: false, dang: false, u0: 0 });
-    const nhac = timNhac(nd).ten;
-    const tl = X.tl[c.key] || null, pu0 = {}; if (nhac.length) pu0.nhac = nhac; if (tl) pu0.tl = tl;
-    const m = { id: 0, cid: cid(), t: Date.now(), ai: me(), nd, lo: dk.length ? 'file' : 'text', tam: true, nhac, pu: (nhac.length || tl) ? pu0 : null };
-    if (dk.length) {
-      const dung = {};
-      m.fl = dk.map((f) => ({ k: f.k, f: f.f, ten: f.ten, tenUp: tenUp ? tenUp(c.cd, f.ten, dung) : f.ten, loai: f.loai, size: f.size, url: f.url, w: f.w, h: f.h, id: '', pct: 0 }));
-      X.dk[c.key] = [];
-    }
-    st.m.push(m); ta.value = ''; luuNhap(''); fitTa(ta); capDk(); if (tl) { delete X.tl[c.key]; capTl(); } X.keo = true; paintTin();
+    X.guiDang = true; /* giữ chỗ trong lúc chờ ảnh nhỏ và danh sách file của đơn: bấm Gửi lần nữa không gửi đôi */
+    let st = null, m = null;
+    try {
+      dongMT();
+      if (dk.length) await Promise.all(dk.map((f) => f.pm).filter(Boolean)); /* chờ ảnh nhỏ dựng xong (chỉ vài mili giây) */
+      /* @Lisa lưu kèm file: file nào biết loại tài liệu thì đặt tên và lưu đúng loại; chưa rõ thì hỏi bằng khung chọn (anh chọn xong gửi lại ở đây) */
+      let loaiHS = (opt && opt.loai) || null;
+      if (dk.length && !loaiHS) {
+        let P = null; try { P = phanLoaiTep(c, nd, dk); } catch (e) { P = null; }
+        if (P) { if (P.hoi) { moVL(c, nd, dk, P); return; } loaiHS = P.chon; }
+      }
+      st = X.tin[c.key] || (X.tin[c.key] = { m: [], last: 0, het: false, ok: false, dang: false, u0: 0 });
+      const nhac = timNhac(nd).ten;
+      const tl = X.tl[c.key] || null, pu0 = {}; if (nhac.length) pu0.nhac = nhac; if (tl) pu0.tl = tl;
+      m = { id: 0, cid: cid(), t: Date.now(), ai: me(), nd, lo: dk.length ? 'file' : 'text', tam: true, nhac, pu: (nhac.length || tl) ? pu0 : null };
+      if (dk.length) {
+        const dung = {}, loaiF = (f) => (loaiHS && loaiHS[f.k] && loaiHS[f.k] !== 'chat' ? loaiHS[f.k] : '');
+        let ton; /* tên file đã có trong thư mục đơn: file đặt tên theo loại không được trùng tên cũ (không đọc được danh sách: thêm giờ vào tên) */
+        if (dk.some(loaiF) && dsDon) {
+          try { const d = await Promise.race([dsDon(c.cd, true), new Promise((_, no) => setTimeout(() => no(new Error('chậm')), 5000))]); ton = new Set(((d && d.files) || []).map((x) => String((x && x.ten) || '').toLowerCase())); } catch (e) { ton = null; }
+        }
+        m.fl = dk.map((f) => { const hs = loaiF(f); return { k: f.k, f: f.f, ten: f.ten, tenUp: hs ? tenLoaiUp(c.cd, hs, f.ten, dung, ton) : (tenUp ? tenUp(c.cd, f.ten, dung) : f.ten), hs, loai: f.loai, size: f.size, url: f.url, w: f.w, h: f.h, id: '', pct: 0 }; });
+        X.tepUp[m.cid] = m.fl.map((f) => ({ ten: f.ten, tenUp: f.tenUp, k: f.hs })); /* tên thật trên OneDrive: Lisa báo lại đúng tên */
+        X.dk[c.key] = [];
+      }
+      st.m.push(m); ta.value = ''; luuNhap(''); fitTa(ta); capDk(); if (tl) { delete X.tl[c.key]; capTl(); } X.keo = true; paintTin();
+    } finally { X.guiDang = false; }
     await guiTin(c, st, m);
   }
   async function guiTin(c, st, m) {
@@ -820,11 +885,11 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
   const laAnhF = (f) => /^image\//i.test(f.loai || '') || /\.(png|jpe?g|gif|webp|bmp|avif|heic|heif)$/i.test(f.ten || '');
   /* file của 1 tin: tin của mình đang gửi giữ trong m.fl, tin đã lưu giữ trong pu.files */
   function dsF(m) {
-    if (m.fl && m.fl.length) return m.fl.map((f) => ({ id: f.id || '', ten: f.ten, loai: f.loai || '', size: f.size || 0, w: f.w || 0, h: f.h || 0, url: f.url || '', loc: f }));
+    if (m.fl && m.fl.length) return m.fl.map((f) => ({ id: f.id || '', ten: f.ten, loai: f.loai || '', size: f.size || 0, w: f.w || 0, h: f.h || 0, url: f.url || '', loc: f, hs: f.hs || '' }));
     const a = m.pu && m.pu.files; if (!Array.isArray(a)) return [];
-    return a.map((f) => ({ id: String((f && f.i) || ''), ten: String((f && f.n) || 'file'), loai: String((f && f.t) || ''), size: +(f && f.s) || 0, w: +(f && f.w) || 0, h: +(f && f.h) || 0, url: '', loc: null }));
+    return a.map((f) => ({ id: String((f && f.i) || ''), ten: String((f && f.n) || 'file'), loai: String((f && f.t) || ''), size: +(f && f.s) || 0, w: +(f && f.w) || 0, h: +(f && f.h) || 0, url: '', loc: null, hs: String((f && f.k) || '').slice(0, 6) }));
   }
-  const phFile = (f) => { const o = { i: f.id, n: String(f.ten).slice(0, 60), t: String(f.loai || '').slice(0, 50), s: f.size || 0 }; if (f.w && f.h) { o.w = f.w; o.h = f.h; } return o; };
+  const phFile = (f) => { const o = { i: f.id, n: String(f.ten).slice(0, 60), t: String(f.loai || '').slice(0, 50), s: f.size || 0 }; if (f.w && f.h) { o.w = f.w; o.h = f.h; } if (f.hs) o.k = String(f.hs).slice(0, 6); return o; };
   const thumbF = (ma, f) => { const u = X.fu[ma], e = u && f.id ? u.map[f.id] : null; return (f.id && X.lu[f.id]) || f.url || (e ? (e.anh || '') : ''); };
   function htmlFile(m) {
     const L = dsF(m); if (!L.length) return '';
@@ -835,9 +900,9 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
       if (laAnhF(f)) {
         const u = thumbF(ma, f), r = n === 1 && f.w && f.h ? Math.max(0.75, Math.min(1.8, f.w / f.h)) : 0;
         im += '<button type="button" class="tdo-gi' + (u ? '' : ' cho') + '" data-tdo-fv="' + ref + '" aria-label="Xem ảnh ' + E(f.ten) + '"' + (r ? ' style="aspect-ratio:' + r.toFixed(3) + '"' : '') + '>'
-          + (u ? '<img src="' + E(u) + '" alt="' + E(f.ten) + '" decoding="async">' : '<span>Đang tải ảnh…</span>') + '</button>';
+          + (u ? '<img src="' + E(u) + '" alt="' + E(f.ten) + '" decoding="async">' : '<span>Đang tải ảnh…</span>') + tagHS(f) + '</button>';
       } else {
-        kh += '<button type="button" class="tdo-fc" data-tdo-fv="' + ref + '" aria-label="Mở file ' + E(f.ten) + '"><span class="ex">' + E(duoiF(f.ten)) + '</span><span class="tx"><b>' + E(f.ten) + '</b><small>' + E(kbS ? kbS(f.size) : '') + '</small></span></button>';
+        kh += '<button type="button" class="tdo-fc" data-tdo-fv="' + ref + '" aria-label="Mở file ' + E(f.ten) + '"><span class="ex">' + E(duoiF(f.ten)) + '</span><span class="tx"><b>' + E(f.ten) + '</b><small>' + E(kbS ? kbS(f.size) : '') + (tenLoaiHS(f.hs) ? ' · ' + E(tenLoaiHS(f.hs)) : '') + '</small></span></button>';
       }
     });
     return (im ? '<div class="tdo-gr n' + Math.min(n, 2) + '">' + im + '</div>' : '') + kh;
@@ -937,7 +1002,7 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
   function huyTp() { if (tp) clearTimeout(tp.tm); tp = null; }
   document.addEventListener('touchstart', (e) => {
     huyTp();
-    if (e.touches.length !== 1 || !X.c || X.tab === 'viec' || X.vt || X.vf) return;
+    if (e.touches.length !== 1 || !X.c || X.tab === 'viec' || X.vt || X.vf || X.vl) return;
     const t = e.touches[0], el = e.target.closest && e.target.closest('#tdo-list .tdo-m'); if (!el) return;
     if (t.clientX < 26) return; /* mép trái dành cho cử chỉ lùi của iPhone */
     const bb = el.querySelector('[data-tdo-chon]'); if (!bb) return;
@@ -1142,7 +1207,7 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
   });
   /* dán ảnh (chụp màn hình, ảnh sao chép từ web/Zalo...) vào khung chat */
   document.addEventListener('paste', (e) => {
-    if (!X.c || X.tab === 'viec' || X.vt || X.vf) return;
+    if (!X.c || X.tab === 'viec' || X.vt || X.vf || X.vl) return;
     const t = e.target, tag = t && t.tagName;
     if (t && t.id !== 'tdo-ta' && (tag === 'INPUT' || tag === 'TEXTAREA' || t.isContentEditable)) return;
     const cb = e.clipboardData; if (!cb) return;
@@ -1271,8 +1336,19 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
   const DAU_LUU = /^\s*(?:(?:hãy|giúp|nhờ|em|anh|lisa|vui lòng)\s+)*(?:lưu|ghi)(?!\s*(?:ý|chú))(?:\s+(?:lại|nhận|nhớ|vào|hộ|giúp|nhé|nha|nhá)(?:\s+anh)?)*\s*[:,\-–]?\s*/i;
   const Xung = (ai) => { const x = xung(ai); return x.charAt(0).toUpperCase() + x.slice(1); }; /* đầu câu viết hoa: "Anh Nix" */
   const vndT = (n) => Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+  const V_KHONG = /(^|[\s:,.])(nhac|tinh|nen|hay la|de xem|xem sao|chua chac|co the|neu|hoac|gia su|vi du|du dinh)(?=$|[\s:,.])/;
+  const DEM_LOC = { cai: 1, tin: 1, file: 1, anh: 1, hinh: 1, noi: 1, dung: 1, thong: 1, nay: 1, do: 1, tren: 1, kia: 1, vua: 1, roi: 1, o: 1, phia: 1, luon: 1, nhe: 1, nha: 1, giup: 1, ho: 1, di: 1, em: 1, a: 1, lai: 1, cho: 1, toi: 1, minh: 1, tai: 1, lieu: 1, chat: 1 };
+  const trongNd = (s) => !kd(s).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w && !DEM_LOC[w]).length; /* chỉ còn chữ đệm kiểu "cái này", "tin này giúp anh nhé": coi như chưa có nội dung */
+  function boLisa(s) { const t = timNhac(String(s || '')); let r = '', p = 0; t.vt.forEach((v) => { if (v.ten === LISA) { r += t.s.slice(p, v.i); p = v.j; } }); r += t.s.slice(p); return r.replace(/[ \t]{2,}/g, ' ').replace(/^[\s,;:\-–—]+/, '').trim(); }
+  function hanhDongCua(c, text) { try { const r = typeof lapKh === 'function' ? lapKh(c.cd, text) : null; return !!(r && r.hanhDong); } catch (e) { return false; } }
+  /* tin gốc của một tin trả lời: tìm trong danh sách đang mở (có chữ đầy đủ và file); không thấy thì dùng đoạn trích đã lưu kèm tin */
+  function tinGocTl(c, orig) {
+    const tl = orig && orig.pu && orig.pu.tl; if (!tl) return null;
+    const st = X.tin[c.key], m = st && st.m.find((x) => (tl.id > 0 && x.id === tl.id) || (tl.c && x.cid === tl.c));
+    return { tl, m: m || null };
+  }
   function yDinhLuu(c, orig) {
-    const y = { luu: false, loai: '', nd: '', files: [] };
+    const y = { luu: false, loai: '', nd: '', files: [], tep: [], tl: false };
     if (typeof luuChat !== 'function' || typeof dkT !== 'function') return y;
     const t = timNhac(orig.nd); let rest = '', p = 0, tatca = '', pa = 0;
     t.vt.forEach((v) => { tatca += t.s.slice(pa, v.i) + ' '; pa = v.j; if (v.ten === LISA) { rest += t.s.slice(p, v.i); p = v.j; } });
@@ -1292,9 +1368,21 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     else if (vKhap && !hoi) y.luu = true;
     else if (coFile && !hoi) y.luu = true;
     else if (!verb && !hoi && dem >= 8 && (/\d/.test(rest) || /\n/.test(rest))) y.luu = true;
+    else if (!verb && !hoi && c.cd && dem >= 2 && !V_KHONG.test(kf) && hanhDongCua(c, rest)) y.luu = true; /* câu báo tin cho đơn (ngày giao, đã giao, đã thu/chi, chuyển trạng thái…): không cần chữ "lưu" */
     if (!y.luu) return y;
     if (!c.cd) { if (verb || dtkp) y.loai = 'ngoai'; else y.luu = false; return y; }
-    y.loai = !y.nd && !y.files.length ? 'trong' : 'don';
+    /* tin trả lời một tin khác: "@Lisa lưu lại" lưu chính tin được trả lời (chữ và file nằm sẵn trong thư mục đơn) */
+    const G = orig.pu && orig.pu.tl ? tinGocTl(c, orig) : null;
+    if (G && (verb || coFile || trongNd(y.nd))) {
+      const src = G.m, srcAi = src ? src.ai : G.tl.ai;
+      if (trongNd(y.nd) && srcAi !== LISA) {
+        const goc = boLisa(src ? String(src.nd || '') : String(G.tl.nd || '')).replace(/📎[\s\S]*$/, '').trim();
+        if (goc) { y.nd = goc.slice(0, 1500); y.tl = true; }
+      }
+      if (src && srcAi !== LISA) y.tep = dsF(src).map((f) => ({ ten: f.ten, k: f.hs || '', cu: true }));
+      else if (G.tl.fn) y.tep = [{ ten: G.tl.fn, k: '', cu: true }];
+    }
+    y.loai = !y.nd && !y.files.length && !y.tep.length ? 'trong' : 'don';
     return y;
   }
   const lisaNgoaiDon = (c, orig) => 'Em chỉ lưu thông tin vào từng đơn cụ thể. ' + Xung(orig.ai) + ' mở đơn (Tiến độ hoặc Tổng quan → bấm vào đơn → "Chat đơn này") rồi tag @Lisa kèm thông tin ở đó, em sẽ ghi vào Ghi chú và lưu file vào thư mục đơn trên OneDrive.';
@@ -1308,10 +1396,24 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
       L.push('Anh nhắn lại tin này sau ít phút để em lưu lại, hoặc ghi tay trong đơn → Ghi chú.');
       return L.join('\n').slice(0, 3500);
     }
+    if (kq.khongGhi) { /* tin chỉ là lệnh chuyển trạng thái em chưa làm được: không ghi chú, chỉ giải thích */
+      L.push('Em chưa đổi gì trong đơn ' + (o ? tenDon(o) + ' (' + c.cd + ')' : c.cd) + ' · ' + gioNay() + ':');
+      L.push('• App: chưa ghi chú (tin này chỉ là lệnh chuyển trạng thái nên em không để lại ghi chú trong đơn)');
+      const ch0 = (kq.khong || []).concat(kq.hoi || []);
+      ch0.forEach((x) => L.push('– ' + x));
+      L.push('Anh nhắn lại như trên, hoặc đổi trực tiếp trong đơn.');
+      return L.join('\n').slice(0, 3500);
+    }
     L.push('Em đã lưu thông tin ' + xung(orig.ai) + ' vừa nhắn vào đơn ' + (o ? tenDon(o) + ' (' + c.cd + ')' : c.cd) + ' · ' + gioNay() + ':');
-    L.push('• App: ' + (kq.trung ? 'đã có ghi chú giống hệt' + (kq.trung.t ? ' (' + kq.trung.t + ')' : '') + ', em không ghi trùng' : 'ghi chú mới trong đơn' + (kq.so === 2 ? ', ở bước DTKP' : '')));
+    L.push('• App: ' + (kq.trung ? 'đã có ghi chú giống hệt' + (kq.trung.t ? ' (' + kq.trung.t + ')' : '') + ', em không ghi trùng' : 'ghi chú mới trong đơn' + (kq.so === 2 ? ', ở bước DTKP' : (kq.so && kq.tenBuoc ? ', ở bước ' + kq.tenBuoc : ''))));
+    (kq.viec || []).forEach((v) => L.push('• ' + (v.ok ? 'Cập nhật đơn: ' : 'Chưa làm được: ') + v.dong));
+    (kq.giu || []).forEach((x) => L.push('• Giữ nguyên: ' + x));
+    if (kq.tienDong) L.push('• ' + kq.tienDong);
     (kq.files || []).forEach((f) => L.push('• OneDrive: ' + (f.loi ? 'chưa lưu được ' + f.nhan + ' (' + f.loi + '). Ghi chú trong app đã có; anh nhắn lại tin này là em thử tạo file lần nữa.' : f.nhan + ' "' + f.ten + '" trong thư mục đơn')));
-    if (kq.coSan && kq.coSan.length) L.push('• OneDrive: file anh vừa đính kèm đã nằm sẵn trong thư mục đơn (' + kq.coSan.join(', ') + ')');
+    const td = kq.tepDong || [], hsF = td.filter((x) => x.t === 'hs'), cuF = td.filter((x) => x.t === 'cu'), chF = td.filter((x) => x.t === 'chat');
+    hsF.forEach((x) => L.push('• OneDrive: ' + x.loai + ' "' + x.tenUp + '" đã lưu trong thư mục đơn, app tính vào Hồ sơ (' + x.loai + ')'));
+    if (chF.length) L.push('• OneDrive: file anh vừa đính kèm đã nằm sẵn trong thư mục đơn (' + chF.map((x) => x.ten).join(', ') + ') dưới dạng file chat, chưa chọn loại tài liệu nên Hồ sơ của app chưa tính');
+    if (cuF.length) L.push('• OneDrive: ' + cuF.map((x) => '"' + x.ten + '"').join(', ') + ' đã nằm sẵn trong thư mục đơn (gửi từ trước, tên bắt đầu "Chat - …"). Em chưa đổi được tên file đã gửi nên Hồ sơ của app chưa tính file này vào loại nào; muốn tính, anh gửi lại file kèm "@Lisa lưu <loại tài liệu>".');
     const d = kq.dtkp;
     if (d) {
       L.push('• Dự trù kinh phí em hiểu như sau (' + d.items.length + ' khoản):');
@@ -1321,13 +1423,20 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     }
     (kq.canhBao || []).forEach((w) => L.push('⚠ ' + w));
     if (kq.tuTruoc && d && kq.tuTruoc.tong !== d.tong) L.push('Lưu ý: trước đó đơn có DTKP ' + vndT(kq.tuTruoc.tong) + (kq.tuTruoc.t ? ' (ghi chú ' + kq.tuTruoc.t + ')' : '') + '; app lấy bản mới nhất.');
-    L.push('Em hiểu chưa đúng chỗ nào, anh sửa trong đơn → Ghi chú là app cập nhật theo.');
+    const ch = (kq.khong || []).concat(kq.hoi || []);
+    if (ch.length) { L.push('Em chưa làm, cần ' + xung(orig.ai) + ' xem:'); ch.forEach((x) => L.push('– ' + x)); }
+    L.push((kq.viec && kq.viec.length) ? 'Em hiểu chưa đúng chỗ nào, anh sửa ngay trong đơn (ghi chú, hạn giao, trạng thái) hoặc nhắn lại cho em.' : 'Em hiểu chưa đúng chỗ nào, anh sửa trong đơn → Ghi chú là app cập nhật theo.');
     return L.join('\n').slice(0, 3500);
   }
   TR._y = yDinhLuu; /* chỉ để bài thử gọi */
+  /* file của tin: tên gốc, loại tài liệu đã chọn và tên thật trên OneDrive (máy gửi giữ trong X.tepUp) + file của tin được trả lời */
+  function tepChoLuu(orig, y) {
+    const ghi = (orig.cid && X.tepUp[orig.cid]) || [];
+    return dsF(orig).map((f, i) => ({ ten: f.ten, k: f.hs || (ghi[i] && ghi[i].k) || '', tenUp: (ghi[i] && ghi[i].tenUp) || '' })).concat(y.tep || []);
+  }
   async function lisaThucLuu(c, orig, y) {
     let kq;
-    try { kq = await luuChat(c.cd, y.nd, orig.ai, { files: y.files }); } catch (e) { kq = { ok: false, loi: (e && e.message) || 'lỗi không rõ' }; }
+    try { kq = await luuChat(c.cd, y.nd, orig.ai, { files: y.files, tep: tepChoLuu(orig, y) }); } catch (e) { kq = { ok: false, loi: (e && e.message) || 'lỗi không rõ' }; }
     return lisaLuuNd(c, orig, kq);
   }
   async function lisaTraLoi(c, st, orig) {
@@ -1381,7 +1490,7 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
   }
 
   /* ---------- khung phụ (vai trò hoặc form việc) ---------- */
-  function veSh() { if (X.vf) veVF(); else veVT(); }
+  function veSh() { if (X.vf) veVF(); else if (X.vl) veVL(); else veVT(); }
 
   /* ---------- tag @ trong ô nhập: gợi ý tên khi gõ "@" ---------- */
   function goiY(q) {
@@ -1736,20 +1845,20 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     X.c = { key: khoa(p.key, cd), ph: p.key, cd: cd || '', tenPh: p.ten, tenCd: p.chung ? 'Cả công ty' : cd ? (o ? tenDon(o) : cd) : 'Chung của khách' };
     const st = X.tin[X.c.key] || (X.tin[X.c.key] = { m: [], last: 0, het: false, ok: false, dang: false, u0: 0 });
     st.u0 = u0;
-    X.moi = 0; X.gan = true; X.vt = null; X.vf = null; X.mt = null;
+    X.moi = 0; X.gan = true; X.vt = null; X.vf = null; X.vl = null; X.mt = null;
     X.tab = X.tabMo === 'viec' ? 'viec' : 'chat'; X.tabMo = null;
     if (!tuLS) dayLS();
     ve(); taiTin(); vongTin(); vongDs();
   }
   function buoc() {
-    if (X.vt || X.vf) { X.vt = null; X.vf = null; veSh(); dayLS(); return; }
+    if (X.vt || X.vf || X.vl) { X.vt = null; X.vf = null; X.vl = null; veSh(); dayLS(); return; }
     if (X.c && X.tuDon) { X.tuDon = false; X.p = X.c = null; clearTimeout(X.tdTin); ve(); capHuy(); capThe(); return; }
     if (X.c && !X.p.chung) { X.c = null; clearTimeout(X.tdTin); ve(); capHuy(); capThe(); return; }
     X.p = X.c = null; clearTimeout(X.tdTin); ve(); capHuy(); capThe();
     if (S.view === 'tr') { const d = $id('tdo-ds'); if (d) veDs(d); }
   }
-  function lui() { if (X.vt || X.vf) { X.vt = null; X.vf = null; veSh(); return; } if (X.hd > 0) history.back(); else buoc(); }
-  function thoat() { const n = X.hd; X.hd = 0; X.tuDon = false; X.p = X.c = X.vt = X.vf = X.mt = null; clearTimeout(X.tdTin); ve(); capThe(); if (n) { try { history.go(-n); } catch (e) {} } }
+  function lui() { if (X.vt || X.vf || X.vl) { X.vt = null; X.vf = null; X.vl = null; veSh(); return; } if (X.hd > 0) history.back(); else buoc(); }
+  function thoat() { const n = X.hd; X.hd = 0; X.tuDon = false; X.p = X.c = X.vt = X.vf = X.vl = X.mt = null; clearTimeout(X.tdTin); ve(); capThe(); if (n) { try { history.go(-n); } catch (e) {} } }
   window.addEventListener('popstate', () => { if (!X.p) { X.hd = 0; return; } if (X.hd > 0) X.hd--; buoc(); });
   TR.moKhoa = function (k) {
     if (!S) return;
@@ -1757,7 +1866,7 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     const i = String(k || '').indexOf('|'), ph = i < 0 ? String(k || '') : k.slice(0, i), cd = i < 0 ? '' : k.slice(i + 1);
     if (!ph) return;
     if (X.c && X.c.key === khoa(ph, cd)) { taiTin(); return; }
-    const hd = X.hd; if (X.p) { X.p = X.c = X.vt = X.vf = X.mt = null; }
+    const hd = X.hd; if (X.p) { X.p = X.c = X.vt = X.vf = X.vl = X.mt = null; }
     X.tuDon = false; moPhong(ph, hd > 0);
     if (X.p && !X.p.chung) { if (cd || true) moChuDe(cd, hd > 0); }
   };
@@ -1814,14 +1923,17 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
 
   /* ---------- sự kiện ---------- */
   document.addEventListener('click', (e) => {
-    const t = e.target.closest ? e.target.closest('[data-tdo-p],[data-tdo-c],[data-tdo-back],[data-tdo-don],[data-tdo-vt],[data-tdo-vtx],[data-tdo-vtl],[data-tdo-vtc],[data-tdo-lai],[data-tdo-bo],[data-tdo-cu],[data-tdo-xuong],[data-tdo-thu],[data-tdo-gui],[data-tdo-dc],[data-tdo-dn],[data-tdo-at],[data-tdo-vnew],[data-tdo-mt],[data-tdo-tab],[data-tdo-muc],[data-tdo-loai],[data-tdo-vtt],[data-tdo-vsua],[data-tdo-vmo],[data-tdo-vfn],[data-tdo-vfh],[data-tdo-vfx],[data-tdo-vfl],[data-tdo-vhuy],[data-tdo-grp]') : null;
+    const t = e.target.closest ? e.target.closest('[data-tdo-p],[data-tdo-c],[data-tdo-back],[data-tdo-don],[data-tdo-vt],[data-tdo-vtx],[data-tdo-vtl],[data-tdo-vtc],[data-tdo-lai],[data-tdo-bo],[data-tdo-cu],[data-tdo-xuong],[data-tdo-thu],[data-tdo-gui],[data-tdo-dc],[data-tdo-dn],[data-tdo-at],[data-tdo-vnew],[data-tdo-mt],[data-tdo-tab],[data-tdo-muc],[data-tdo-loai],[data-tdo-vtt],[data-tdo-vsua],[data-tdo-vmo],[data-tdo-vfn],[data-tdo-vfh],[data-tdo-vfx],[data-tdo-vfl],[data-tdo-vhuy],[data-tdo-grp],[data-tdo-vlx],[data-tdo-vlok]') : null;
     if (!t) {
       if (e.target.id === 'tdo-sh' && X.vt) { X.vt = null; veVT(); }
+      else if (e.target.id === 'tdo-sh' && X.vl) huyVL();
       else if (e.target.id === 'tdo-ov' && X.p && matchMedia('(min-width:900px)').matches) lui();
       else if (e.target.id === 'tdo-ta') capMT();
       return;
     }
     if (t.hasAttribute('data-tdo-grp')) { moNhom(t.getAttribute('data-tdo-grp')); return; }
+    if (t.hasAttribute('data-tdo-vlx')) { huyVL(); return; }
+    if (t.hasAttribute('data-tdo-vlok')) { xacNhanVL(); return; }
     if (t.hasAttribute('data-tdo-at')) { nutAt(); return; }
     if (t.hasAttribute('data-tdo-mt')) { chonMT(t.getAttribute('data-tdo-mt')); return; }
     if (t.hasAttribute('data-tdo-vnew')) { moVF(0); return; }
@@ -1857,7 +1969,13 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     if (t.id === 'tdo-ta') { fitTa(t); luuNhap(t.value); capGui(); capMT(); }
     else if (t.id === 'tdo-loc') { X.loc = t.value; const d = $id('tdo-ds'); if (d) veDs(d); }
   });
-  document.addEventListener('change', (e) => { if (e.target.id === 'tdo-md' && X.vt) X.vt.md = e.target.checked; });
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.id === 'tdo-md' && X.vt) { X.vt.md = t.checked; return; }
+    if (!X.vl || !t.hasAttribute) return;
+    if (t.hasAttribute('data-tdo-vls')) { X.vl.chon[t.getAttribute('data-tdo-vls')] = t.value; capVL(); return; }
+    if (t.hasAttribute('data-tdo-vla') && t.value) { (X.dk[X.vl.key] || []).forEach((f) => { X.vl.chon[f.k] = t.value; }); veVL(); }
+  });
   document.addEventListener('keydown', (e) => {
     const ta = e.target && e.target.id === 'tdo-ta';
     if (ta && X.mt && !e.isComposing) {
@@ -1866,7 +1984,7 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dongMT(); return; }
     }
     if (ta && e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); gui(); return; }
-    if (e.key === 'Escape' && X.c && X.tl[X.c.key] && !X.vt && !X.vf) { e.preventDefault(); e.stopPropagation(); boTl(); return; }
+    if (e.key === 'Escape' && X.c && X.tl[X.c.key] && !X.vt && !X.vf && !X.vl) { e.preventDefault(); e.stopPropagation(); boTl(); return; }
     if (e.key === 'Escape' && X.p) { e.stopPropagation(); lui(); }
   }, true);
   document.addEventListener('keyup', (e) => { if (e.target && e.target.id === 'tdo-ta' && /^(Arrow|Home|End)/.test(e.key)) capMT(); });
