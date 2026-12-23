@@ -16,7 +16,7 @@
     ds: null, loi: '', chuaCo: false, dsLuc: 0, dangDs: null,
     p: null, c: null, tin: {}, loc: '', hd: 0, chay: false, mang: true, vt: null, moi: 0, keo: false, daUrl: false,
     tdDs: 0, tdTin: 0,
-    tab: 'chat', muc: 'chat', loai: 'toi', mo: {}, mt: null, vf: null, vdang: {}, lisaDang: {}, lisaThu: {}, vsig: '', dk: {}, sel: '', fu: {}, lu: {}, lisaLuu: {}, lisaXong: {}
+    tab: 'chat', muc: 'chat', loai: 'toi', mo: {}, mt: null, vf: null, vdang: {}, lisaDang: {}, lisaThu: {}, vsig: '', dk: {}, sel: '', fu: {}, lu: {}, lisaLuu: {}, lisaXong: {}, tl: {}, lp: 0, nhay: false
   };
   TR._s = X;
 
@@ -55,6 +55,7 @@
     viec: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4" width="15" height="16.5" rx="2.4"/><path d="M8.5 9.2l1.7 1.7 3.1-3.3M8.5 15h7"/></svg>',
     cong: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     clip: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5l-8.6 8.6a5.2 5.2 0 0 1-7.4-7.4l8.8-8.8a3.5 3.5 0 0 1 5 5l-8.8 8.8a1.8 1.8 0 0 1-2.5-2.5l8-8"/></svg>',
+    reply: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v3"/></svg>',
     copy: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.7a2.2 2.2 0 0 0-2.2-2.2H6.7a2.2 2.2 0 0 0-2.2 2.2v6.6a2.2 2.2 0 0 0 2.2 2.2h1.8"/></svg>',
     tick: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     sao: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>'
@@ -249,6 +250,35 @@ html.tdo-khoa,html.tdo-khoa body{overflow:hidden}
 .tdo-up button{border:0;background:transparent;color:var(--son);text-decoration:underline;font-size:10.5px;padding:4px;cursor:pointer}
 .tdo-ac2{display:flex;gap:6px;margin:4px 4px 0}
 .tdo-ac2 button{border:1px solid var(--ke);background:#fff;color:var(--son);border-radius:999px;min-height:32px;padding:0 13px;font-size:11.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tdo-ac2 .pri{background:var(--son);border-color:var(--son);color:#fff}
+.tdo-m{position:relative;touch-action:pan-y}
+.tdo-row{position:relative;max-width:100%;display:flex;flex-direction:column;align-items:inherit}
+.tdo-m.sw{transition:none}
+.tdo-m.sw-end{transition:transform .18s ease-out}
+.tdo-sw{position:absolute;left:-38px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:14px;background:var(--nga);color:var(--son);display:grid;place-items:center;opacity:var(--sw,0);transform:scale(calc(.6 + var(--sw,0) * .4));pointer-events:none}
+.tdo-rh{display:none;position:absolute;top:50%;margin-top:-14px;width:28px;height:28px;border-radius:14px;border:1px solid var(--ke);background:#fff;color:var(--son);place-items:center;cursor:pointer;padding:0;opacity:0;transition:opacity .12s}
+.tdo-m:not(.me) .tdo-rh{left:100%;margin-left:5px}
+.tdo-m.me .tdo-rh{right:100%;margin-right:5px}
+@media (hover:hover) and (pointer:fine){.tdo-rh{display:grid}.tdo-row:hover .tdo-rh,.tdo-rh:focus-visible{opacity:1}}
+.tdo-qt{display:flex;align-items:center;gap:8px;text-align:left;white-space:normal;border-left:3px solid var(--qc,var(--son));background:rgba(46,42,38,.07);border-radius:4px 8px 8px 4px;padding:4px 8px;margin:0 0 5px;cursor:pointer;min-width:120px;max-width:100%;box-sizing:border-box}
+.tdo-m.me .tdo-qt{background:rgba(255,255,255,.17);border-left-color:#fff}
+.tdo-qt .qb{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tdo-qt .qb b{font-size:11.5px;line-height:1.3;color:var(--qc,var(--son));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdo-m.me .tdo-qt .qb b{color:#fff}
+.tdo-qt .qb span{font-size:12px;line-height:1.3;opacity:.82;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tdo-qt img{width:38px;height:38px;border-radius:6px;object-fit:cover;flex:none;display:block}
+.tdo-bf .tdo-qt{margin:2px 3px 5px}
+.tdo-rp{flex:0 0 100%;display:flex;align-items:center;gap:8px;background:var(--kem);border:1px solid var(--ke);border-left:3px solid var(--qc,var(--son));border-radius:8px 12px 12px 8px;padding:5px 6px 5px 10px;box-sizing:border-box}
+.tdo-rp[hidden]{display:none}
+.tdo-rp .qb{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tdo-rp .qb b{font-size:11.5px;color:var(--qc,var(--son));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdo-rp .qb span{font-size:12px;color:var(--nhat);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdo-rp img{width:36px;height:36px;border-radius:6px;object-fit:cover;flex:none}
+.tdo-rpx{position:relative;flex:none;width:28px;height:28px;border-radius:14px;border:0;background:rgba(46,42,38,.12);color:var(--muc);font-size:12px;line-height:1;padding:0;cursor:pointer;display:grid;place-items:center}
+.tdo-rpx::after{content:"";position:absolute;inset:-8px}
+@keyframes tdo-hl{0%,55%{box-shadow:0 0 0 4px rgba(214,163,36,.6)}100%{box-shadow:0 0 0 4px rgba(214,163,36,0)}}
+.tdo-bb.tdo-hl{animation:tdo-hl 1.9s ease-out}
+.tdo-bf .tdo-gi,.tdo-bf .tdo-fc{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .tdo-keo{position:absolute;inset:0;z-index:7;background:rgba(142,42,30,.1);border:3px dashed var(--son);display:grid;place-items:center;color:var(--son);font-weight:700;font-size:15px;pointer-events:none;text-align:center;padding:20px}
 .tdo-sm{background:#fff;border:1px solid var(--ke);border-left:4px solid var(--warn);border-radius:12px;padding:8px 8px 8px 12px;display:flex;align-items:center;gap:10px;font-size:12px}
 .tdo-sm.bad{border-left-color:var(--bad)}
@@ -603,7 +633,7 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     fitVV();
     if (X.c) {
       const ta = $id('tdo-ta'); if (ta) { ta.value = docNhap(X.c.key); fitTa(ta); }
-      capDk(); paintTin({ xuong: true }); capMang(); capTab(false);
+      capDk(); capTl(); paintTin({ xuong: true }); capMang(); capTab(false);
     }
     if (X.vt || X.vf) veSh();
   }
@@ -642,7 +672,7 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
       + '<div class="tdo-net" id="tdo-net" hidden>Mất kết nối. Đang thử lại…</div>' + ghimHtml()
       + '<div class="tdo-tb" id="tdo-tb" role="tablist" aria-label="Chat hoặc Việc">' + tabsHtml() + '</div>'
       + '<div class="tdo-bd" id="tdo-list" aria-live="polite"></div><div class="tdo-bd tdo-vp" id="tdo-viec" hidden></div><button class="tdo-xuong" id="tdo-xuong" data-tdo-xuong hidden>↓ Tin mới</button>'
-      + '<div class="tdo-cp" id="tdo-cp"><div class="tdo-mt" id="tdo-mt" role="listbox" aria-label="Gợi ý tag" hidden></div><div class="tdo-dk" id="tdo-dk" aria-label="File sắp gửi" hidden></div>'
+      + '<div class="tdo-cp" id="tdo-cp"><div class="tdo-mt" id="tdo-mt" role="listbox" aria-label="Gợi ý tag" hidden></div><div class="tdo-rp" id="tdo-rp" hidden></div><div class="tdo-dk" id="tdo-dk" aria-label="File sắp gửi" hidden></div>'
       + '<button class="tdo-ib" type="button" data-tdo-at data-tdo-keep aria-label="Tag người hoặc Lisa" title="Tag @">' + IC.at + '</button>'
       + '<button class="tdo-ib" type="button" data-tdo-vnew data-tdo-keep aria-label="Giao việc" title="Giao việc">' + IC.viec + '</button>'
       + (c.cd ? '<button class="tdo-ib" type="button" data-tdo-dkc data-tdo-keep aria-label="Đính kèm file hoặc ảnh" title="Đính kèm file, ảnh (hoặc dán ảnh vào khung chat)">' + IC.clip + '</button>' : '')
@@ -670,9 +700,9 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
       const lf = m.lo === 'file', nf = lf ? dsF(m).length : 0;
       h += '<div class="tdo-m' + (mine ? ' me' : '') + (gop ? ' gop' : '') + (m.tam ? ' tam' : '') + (m.loi ? ' loi' : '') + '">'
         + (!mine && !gop ? '<div class="tdo-an"><b style="color:' + mauNguoi(m.ai) + '">' + E(m.ai) + '</b>' + (vai ? '<i>' + E(vai) + '</i>' : '') + '</div>' : '')
-        + '<div class="tdo-bb' + (lf ? ' tdo-bf' : '') + '" data-tdo-chon="' + E(mk(m)) + '">'
+        + '<div class="tdo-row"><div class="tdo-bb' + (lf ? ' tdo-bf' : '') + '" data-tdo-chon="' + E(mk(m)) + '">' + htmlQt(m)
         + (lf ? htmlFile(m) + (m.nd ? '<div class="tdo-ct">' + vanBanNhac(m.nd) + '</div>' : (nf ? '' : '<div class="tdo-ct">📎 File đính kèm</div>')) : vanBanNhac(m.nd))
-        + '<span class="tdo-tm">' + hhmm(m.t || Date.now()) + (mine ? (m.loi ? ' ⚠' : m.tam ? ' ◌' : ' ✓') : '') + '</span></div>'
+        + '<span class="tdo-tm">' + hhmm(m.t || Date.now()) + (mine ? (m.loi ? ' ⚠' : m.tam ? ' ◌' : ' ✓') : '') + '</span></div>' + nutRh(m) + '</div>'
         + htmlUp(m)
         + (m.loi ? '<div class="tdo-lo">Chưa gửi được' + (lf && m.loi ? ': ' + E(m.loi) : '') + ' · <button data-tdo-lai="' + E(m.cid) + '">Gửi lại</button> · <button data-tdo-bo="' + E(m.cid) + '">Xoá</button></div>' : '')
         + barSao(m) + '</div>';
@@ -721,10 +751,13 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
       if (truoc) body.truoc = truoc; else if (st.ok) body.sau = st.last || 0;
       const r = await apiT(body);
       X.mang = true; st.loi = '';
+      /* Đủ một trang tin mới (60) thì có thể còn tin ở giữa chưa lấy: bỏ phần đã nhớ để danh sách luôn liền mạch, "tin cũ hơn" sẽ nạp lại dần. */
+      const tran = !truoc && st.ok && (r.m || []).length >= 60;
+      if (tran) { st.m = st.m.filter((x) => !x.id); st.het = false; }
       const them = hopTin(st, r);
       if (!truoc && (r.last || 0) > (st.last || 0)) st.last = r.last;
       if (!st.ok || truoc) st.het = !!r.het;
-      const dau = !st.ok; st.ok = true;
+      const dau = !st.ok || tran; st.ok = true;
       daDoc(c.key);
       if (X.c && X.c.key === c.key) { paintTin(dau ? { xuong: true } : { truoc: !!truoc, moi: them }); capMang(); if (them && !dau) capGui(); cuuLisa(); }
     } catch (e) {
@@ -743,13 +776,14 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     if (dk.length) await Promise.all(dk.map((f) => f.pm).filter(Boolean)); /* chờ ảnh nhỏ dựng xong (chỉ vài mili giây) */
     const st = X.tin[c.key] || (X.tin[c.key] = { m: [], last: 0, het: false, ok: false, dang: false, u0: 0 });
     const nhac = timNhac(nd).ten;
-    const m = { id: 0, cid: cid(), t: Date.now(), ai: me(), nd, lo: dk.length ? 'file' : 'text', tam: true, nhac, pu: nhac.length ? { nhac } : null };
+    const tl = X.tl[c.key] || null, pu0 = {}; if (nhac.length) pu0.nhac = nhac; if (tl) pu0.tl = tl;
+    const m = { id: 0, cid: cid(), t: Date.now(), ai: me(), nd, lo: dk.length ? 'file' : 'text', tam: true, nhac, pu: (nhac.length || tl) ? pu0 : null };
     if (dk.length) {
       const dung = {};
       m.fl = dk.map((f) => ({ k: f.k, f: f.f, ten: f.ten, tenUp: tenUp ? tenUp(c.cd, f.ten, dung) : f.ten, loai: f.loai, size: f.size, url: f.url, w: f.w, h: f.h, id: '', pct: 0 }));
       X.dk[c.key] = [];
     }
-    st.m.push(m); ta.value = ''; luuNhap(''); fitTa(ta); capDk(); X.keo = true; paintTin();
+    st.m.push(m); ta.value = ''; luuNhap(''); fitTa(ta); capDk(); if (tl) { delete X.tl[c.key]; capTl(); } X.keo = true; paintTin();
     await guiTin(c, st, m);
   }
   async function guiTin(c, st, m) {
@@ -759,7 +793,10 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     try {
       if (m.fl && m.fl.length) await dayFile(c, st, m);
       const body = { action: 'trgui', phong: c.ph, chude: c.cd, nd: m.nd, cid: m.cid, ten: c.tenPh, tcd: c.cd ? c.tenCd : '', nhac: m.nhac || [] };
-      if (m.fl && m.fl.length) { body.lo = 'file'; body.ph = { files: m.fl.map(phFile) }; }
+      let ph = null;
+      if (m.fl && m.fl.length) { body.lo = 'file'; ph = { files: m.fl.map(phFile) }; }
+      if (m.pu && m.pu.tl) { ph = ph || {}; ph.tl = Object.assign({}, m.pu.tl); }
+      if (ph) body.ph = gonPh(ph);
       const r = await apiT(body, 30000);
       X.mang = true; daGui = r.m || null;
       const j = st.m.indexOf(m), dup = st.m.findIndex((x) => x !== m && x.cid === m.cid && x.id);
@@ -810,7 +847,139 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     const p = Math.round((m.pct || 0) * 100);
     return '<div class="tdo-up" data-tdo-up="' + E(mk(m)) + '"><i><u style="width:' + p + '%"></u></i><span>' + (p >= 100 ? 'Đang gửi tin…' : 'Đang gửi file ' + p + '%') + '</span>' + (m.ac ? '<button type="button" data-tdo-dung="' + E(mk(m)) + '">Dừng</button>' : '') + '</div>';
   }
-  const barSao = (m) => (X.sel === mk(m) ? '<div class="tdo-ac2"><button type="button" data-tdo-sao="' + E(mk(m)) + '">' + IC.copy + 'Sao chép tin nhắn</button></div>' : '');
+  /* ---------- Trả lời tin nhắn hoặc file đã gửi (23/12/2026 anh Nix, giống Zalo) ----------
+     Khung trích dẫn lưu trong phần kèm của tin (pu.tl): người gửi, đoạn chữ, tên file hoặc ảnh nhỏ. Máy chủ lưu sẵn phần kèm này, không phải sửa.
+     Chạm tin rồi bấm Trả lời; điện thoại: vuốt phải trên tin, hoặc nhấn giữ ảnh/file; máy tính: rê chuột vào tin thấy mũi tên.
+     Chạm vào khung trích dẫn trong tin để nhảy về tin gốc (tin gốc cũ quá chưa tải thì tự tải thêm). */
+  const TL_ND = 120;
+  const gon1 = (s, n) => { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+  const duocTl = (m) => !!(m && m.id > 0 && !m.tam && !m.loi && m.lo !== 'sys' && m.lo !== 'task');
+  function tomTatTin(m) {
+    const L = dsF(m), a = L.find((f) => laAnhF(f)) || L[0] || null;
+    const o = { id: m.id || 0, c: String(m.cid || ''), ai: m.ai, nd: gon1(String(m.nd || '').replace(/📎[\s\S]*$/, ''), TL_ND) };
+    if (a) { o.nf = L.length; o.fn = gon1(a.ten, 40); if (laAnhF(a)) { o.fa = 1; if (a.id) o.fi = a.id; } }
+    return o;
+  }
+  const khoaTl = (t) => (t ? String(t.c || '') + '|' + (t.id || 0) : '');
+  const tenQt = (t) => (t.ai === me() ? 'Bạn' : String(t.ai || ''));
+  function chuQt(t) {
+    if (t.nd) return t.nd;
+    if (!t.nf) return 'Tin nhắn';
+    if (t.fa) return t.nf > 1 ? t.nf + ' ảnh' : 'Hình ảnh';
+    return '📎 ' + (t.fn || 'File') + (t.nf > 1 ? ' và ' + (t.nf - 1) + ' file khác' : '');
+  }
+  const anhQt = (t) => (t && t.fa && t.fi ? thumbF(X.c && X.c.cd, { id: t.fi }) : '');
+  function htmlQt(m) {
+    const t = m.pu && m.pu.tl; if (!t || typeof t !== 'object') return '';
+    const th = anhQt(t);
+    return '<div class="tdo-qt" style="--qc:' + mauNguoi(t.ai) + '" data-tdo-qt="' + E(khoaTl(t)) + '" role="button" tabindex="0" aria-label="Xem tin gốc">'
+      + '<div class="qb"><b>' + E(tenQt(t)) + '</b><span>' + E(chuQt(t)) + '</span></div>' + (th ? '<img src="' + E(th) + '" alt="" decoding="async">' : '') + '</div>';
+  }
+  const barSao = (m) => (X.sel === mk(m) ? '<div class="tdo-ac2">' + (duocTl(m) ? '<button type="button" class="pri" data-tdo-tl="' + E(mk(m)) + '">' + IC.reply + 'Trả lời</button>' : '')
+    + '<button type="button" data-tdo-sao="' + E(mk(m)) + '">' + IC.copy + 'Sao chép tin nhắn</button></div>' : '');
+  const nutRh = (m) => (duocTl(m) ? '<button type="button" class="tdo-rh" data-tdo-tl="' + E(mk(m)) + '" aria-label="Trả lời tin này" title="Trả lời">' + IC.reply + '</button>' : '');
+  function capTl() {
+    const e = $id('tdo-rp'); if (!e) return;
+    const t = X.c ? X.tl[X.c.key] : null, L = $id('tdo-list');
+    e.hidden = !t;
+    if (!t) e.innerHTML = '';
+    else {
+      const th = anhQt(t);
+      e.style.setProperty('--qc', mauNguoi(t.ai));
+      e.innerHTML = '<div class="qb"><b>Trả lời ' + E(tenQt(t)) + '</b><span>' + E(chuQt(t)) + '</span></div>' + (th ? '<img src="' + E(th) + '" alt="">' : '')
+        + '<button type="button" class="tdo-rpx" data-tdo-tlx data-tdo-keep aria-label="Bỏ trả lời">✕</button>';
+    }
+    if (L && X.gan) L.scrollTop = L.scrollHeight; /* khung nhập cao thêm thì giữ tin cuối trong tầm nhìn */
+  }
+  function boTl() { if (X.c) delete X.tl[X.c.key]; capTl(); }
+  function traLoiTin(k) {
+    const c = X.c, st = c && X.tin[c.key], m = st && st.m.find((x) => mk(x) === k); if (!m) return;
+    if (m.lo === 'sys' || m.lo === 'task') return;
+    if (!duocTl(m)) { toast('Tin này chưa gửi xong, anh chờ một chút rồi trả lời.'); return; }
+    X.tl[c.key] = tomTatTin(m); X.sel = '';
+    paintTin(); capTl(); canFiles(st);
+    const ta = $id('tdo-ta'); if (ta) { try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); } }
+  }
+  /* phần kèm của tin tối đa 3000 ký tự: trích dẫn quá dài thì rút bớt, không để mất cả tin */
+  function gonPh(ph) {
+    const dai = () => JSON.stringify(ph).length;
+    if (ph.tl && dai() > 2850) ph.tl.nd = gon1(ph.tl.nd, 40);
+    if (ph.tl && dai() > 2850) { delete ph.tl.nd; delete ph.tl.fn; }
+    if (ph.tl && dai() > 2850) delete ph.tl;
+    return ph;
+  }
+  async function nhayTin(ref) {
+    const c = X.c, st = c && X.tin[c.key]; if (!st) return;
+    const i = ref.lastIndexOf('|'), cid0 = ref.slice(0, i), id0 = +ref.slice(i + 1) || 0;
+    const tim = () => st.m.find((x) => (id0 && x.id === id0) || (cid0 && x.cid === cid0));
+    let m = tim();
+    if (!m) {
+      if (X.nhay) return; X.nhay = true;
+      toast('Đang tìm tin gốc…');
+      try {
+        for (let n = 0; n < 25 && !m && !st.het && X.c && X.c.key === c.key; n++) {
+          const p = st.m.find((x) => x.id); if (!p) break;
+          let w = 0; while (st.dang && w++ < 30) await new Promise((r) => setTimeout(r, 200));
+          await taiTin(p.id);
+          m = tim();
+        }
+      } finally { X.nhay = false; }
+    }
+    if (!m || !X.c || X.c.key !== c.key) { if (!m) toast('Chưa tìm thấy tin gốc (có thể đã quá cũ).'); return; }
+    const L = $id('tdo-list'), k = mk(m), el = L && [...L.querySelectorAll('[data-tdo-chon]')].find((e) => e.getAttribute('data-tdo-chon') === k);
+    if (!el) { toast('Chưa tìm thấy tin gốc.'); return; }
+    el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    el.classList.remove('tdo-hl'); void el.offsetWidth; el.classList.add('tdo-hl');
+    setTimeout(() => { try { el.classList.remove('tdo-hl'); } catch (e) {} }, 2000);
+  }
+  /* điện thoại: vuốt phải trên tin để trả lời; nhấn giữ ảnh/file để hiện thanh Trả lời, Sao chép (chạm vào file là mở file nên cần cách khác) */
+  let tp = null;
+  function huyTp() { if (tp) clearTimeout(tp.tm); tp = null; }
+  document.addEventListener('touchstart', (e) => {
+    huyTp();
+    if (e.touches.length !== 1 || !X.c || X.tab === 'viec' || X.vt || X.vf) return;
+    const t = e.touches[0], el = e.target.closest && e.target.closest('#tdo-list .tdo-m'); if (!el) return;
+    if (t.clientX < 26) return; /* mép trái dành cho cử chỉ lùi của iPhone */
+    const bb = el.querySelector('[data-tdo-chon]'); if (!bb) return;
+    tp = { el, x: t.clientX, y: t.clientY, dx: 0, mode: '', k: bb.getAttribute('data-tdo-chon'), tm: 0, ic: null };
+    if (e.target.closest('.tdo-bf')) tp.tm = setTimeout(() => {
+      if (!tp || tp.mode) return;
+      tp.mode = 'lp'; X.lp = Date.now(); chonTin(tp.k);
+      try { if (navigator.vibrate) navigator.vibrate(12); } catch (e2) {}
+    }, 480);
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!tp) return;
+    const t = e.touches[0], dx = t.clientX - tp.x, dy = t.clientY - tp.y;
+    if (!tp.mode) {
+      if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
+      clearTimeout(tp.tm);
+      if (dx > 0 && dx > Math.abs(dy) * 1.4) {
+        tp.mode = 'sw'; tp.el.classList.remove('sw-end'); tp.el.classList.add('sw');
+        const i = document.createElement('i'); i.className = 'tdo-sw'; i.innerHTML = IC.reply; tp.el.appendChild(i); tp.ic = i;
+      } else { tp = null; return; }
+    }
+    if (tp.mode !== 'sw') return;
+    tp.dx = Math.max(0, Math.min(dx, 96));
+    tp.el.style.transform = 'translateX(' + Math.round(tp.dx * 0.75) + 'px)';
+    tp.el.style.setProperty('--sw', Math.min(1, tp.dx / 60).toFixed(2));
+  }, { passive: true });
+  function xongTp(huy) {
+    const t = tp; tp = null; if (!t) return; clearTimeout(t.tm);
+    if (t.mode !== 'sw') return;
+    const du = !huy && t.dx >= 60 && t.el.isConnected;
+    t.el.classList.remove('sw'); t.el.classList.add('sw-end'); t.el.style.transform = ''; t.el.style.removeProperty('--sw');
+    setTimeout(() => { try { t.el.classList.remove('sw-end'); if (t.ic) t.ic.remove(); } catch (e) {} }, 240);
+    if (du) { try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {} traLoiTin(t.k); }
+  }
+  document.addEventListener('touchend', () => xongTp(false), { passive: true });
+  document.addEventListener('touchcancel', () => xongTp(true), { passive: true });
+  /* sau khi nhấn giữ, bỏ cú chạm tự sinh ra khi nhấc tay (không để nó mở file) */
+  document.addEventListener('click', (e) => { if (X.lp && Date.now() - X.lp < 900) { X.lp = 0; e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener('keydown', (e) => {
+    const q = e.target && e.target.closest && e.target.closest('[data-tdo-qt]');
+    if (q && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); nhayTin(q.getAttribute('data-tdo-qt')); }
+  });
   /* thanh tiến độ cập nhật tại chỗ, không vẽ lại cả danh sách (ảnh khỏi nháy) */
   function capTienDo(m) {
     const e = document.querySelector('[data-tdo-up="' + String(mk(m)).replace(/["\\]/g, '') + '"]'); if (!e) return;
@@ -899,6 +1068,7 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     const c = X.c; if (!c || !c.cd || !dsDon || !st) return;
     const u = X.fu[c.cd], can = [];
     st.m.forEach((m) => dsF(m).forEach((f) => { if (f.id && laAnhF(f) && !X.lu[f.id] && !(u && u.map[f.id])) can.push(f.id); }));
+    st.m.forEach((m) => { const q = m.pu && m.pu.tl; if (q && q.fa && q.fi && !X.lu[q.fi] && !(u && u.map[q.fi]) && can.indexOf(q.fi) < 0) can.push(q.fi); });
     if (!can.length) return;
     const key = c.key;
     layFiles(c.cd, can, false).then(() => { if (X.c && X.c.key === key) paintTin(); });
@@ -957,12 +1127,15 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
     } finally { m.ac = null; }
   }
   document.addEventListener('click', (e) => {
-    const el = e.target.closest && e.target.closest('[data-tdo-dkc],[data-tdo-dkx],[data-tdo-fv],[data-tdo-sao],[data-tdo-dung],[data-tdo-chon]'); if (!el || !X.c) return;
+    const el = e.target.closest && e.target.closest('[data-tdo-dkc],[data-tdo-dkx],[data-tdo-fv],[data-tdo-sao],[data-tdo-dung],[data-tdo-tl],[data-tdo-tlx],[data-tdo-qt],[data-tdo-chon]'); if (!el || !X.c) return;
     if (el.hasAttribute('data-tdo-dkc')) { chonFileDk(); return; }
     if (el.hasAttribute('data-tdo-dkx')) { boDk(el.getAttribute('data-tdo-dkx')); return; }
     if (el.hasAttribute('data-tdo-fv')) { moFileTin(el.getAttribute('data-tdo-fv')); return; }
     if (el.hasAttribute('data-tdo-sao')) { saoTin(el.getAttribute('data-tdo-sao')); return; }
     if (el.hasAttribute('data-tdo-dung')) { dungGui(el.getAttribute('data-tdo-dung')); return; }
+    if (el.hasAttribute('data-tdo-tl')) { traLoiTin(el.getAttribute('data-tdo-tl')); return; }
+    if (el.hasAttribute('data-tdo-tlx')) { boTl(); return; }
+    if (el.hasAttribute('data-tdo-qt')) { nhayTin(el.getAttribute('data-tdo-qt')); return; }
     if (e.target.closest('a')) return;
     const sl = window.getSelection && window.getSelection(); if (sl && String(sl).length > 0) return; /* đang bôi chọn chữ: không bật thanh sao chép */
     chonTin(el.getAttribute('data-tdo-chon'));
@@ -1277,7 +1450,7 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
   }
   function htmlLisa(m) {
     return '<div class="tdo-m lisa"><div class="tdo-an"><b>' + IC.sao + 'Lisa</b>' + (m.pu && m.pu.auto ? '<i>báo cáo tự động từ dữ liệu app</i>' : '') + '</div>'
-      + '<div class="tdo-bb" data-tdo-chon="' + E(mk(m)) + '">' + vanBanNhac(m.nd) + '<span class="tdo-tm">' + hhmm(m.t || Date.now()) + '</span></div>' + barSao(m) + '</div>';
+      + '<div class="tdo-row"><div class="tdo-bb" data-tdo-chon="' + E(mk(m)) + '">' + vanBanNhac(m.nd) + '<span class="tdo-tm">' + hhmm(m.t || Date.now()) + '</span></div>' + nutRh(m) + '</div>' + barSao(m) + '</div>';
   }
 
   /* ---------- hai tab trong chủ đề: Chat | Việc ---------- */
@@ -1693,6 +1866,7 @@ button.tdo-grpt:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dongMT(); return; }
     }
     if (ta && e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); gui(); return; }
+    if (e.key === 'Escape' && X.c && X.tl[X.c.key] && !X.vt && !X.vf) { e.preventDefault(); e.stopPropagation(); boTl(); return; }
     if (e.key === 'Escape' && X.p) { e.stopPropagation(); lui(); }
   }, true);
   document.addEventListener('keyup', (e) => { if (e.target && e.target.id === 'tdo-ta' && /^(Arrow|Home|End)/.test(e.key)) capMT(); });
