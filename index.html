@@ -392,6 +392,12 @@ header .sbtn{padding:8px 12px}
 .grp4 .tongnhom{margin:0 0 5px;gap:2px 13px}
 .grp4 .tcs{font-size:12px}
 .grp4 .mb{margin-top:0;height:5px}
+/* 24/12 nhãn 2 phần của danh sách đơn: Gấp · sắp đến hạn / Còn lại */
+.olh{display:flex;align-items:center;gap:6px;margin:12px 2px 6px;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--nhat)}
+.olh:first-child{margin-top:4px}
+.olh b{font-size:10px;min-width:18px;text-align:center;padding:0 6px;border-radius:999px;background:var(--nga);color:var(--muc)}
+.olh.gap{color:var(--bad)}.olh.gap b{background:var(--badb);color:var(--bad)}
+.olh .ic{flex:none}
 /* thẻ đơn */
 .ord{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;margin-bottom:8px;border-radius:12px}
 .ord .om{flex:1;min-width:0;gap:3px}
@@ -561,7 +567,7 @@ header .stats.st4 .st .ic{width:16px;height:16px}
 <div class="sov" id="sov" hidden role="dialog" aria-label="Tìm đơn hàng"><div class="stop"><div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E2A1E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Mã đơn, khách, sản phẩm…" aria-label="Từ khoá"><button id="sclr" aria-label="Xoá chữ" hidden>✕</button></div><button class="sx" id="sclose">Đóng</button></div><div class="sbody" id="sres"></div></div>
 <div class="sov" id="pov" hidden role="dialog" aria-labelledby="pov-t"><div class="stop"><button class="back" data-pback aria-label="Quay lại trang trước" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="pov-t" style="flex:1;color:var(--kem);font-size:14px;padding-left:4px">Lộc Ấn</b><button class="ib" data-reload aria-label="Làm mới" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button><button class="sx" id="pclose">Đóng</button></div><div class="sbody" id="pres"></div></div>
 
-<script src="trao-doi.js?v=2026-12-24.01"></script>
+<script src="trao-doi.js?v=2026-12-24.02"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -735,9 +741,28 @@ function rank(o) {
   if (o.phaiThu > 0 && o.thuTre) return -1;
   return !(o.phaiThu > 0) && o.daThu > 0 ? 20000 : 10000;
 }
-/* Đơn Bid: mới nhận ở trên (anh Nix 27/11/2026) */
-const moiTruoc = (l) => l.map((o, i) => [o, i]).sort((a, b) => (b[0].nhan || '').localeCompare(a[0].nhan || '') || b[1] - a[1]).map((x) => x[0]);
-const ordersBy = (tt) => { const Ld = locDac(tt); if (Ld) return Ld.sort((a, b) => rank(a) - rank(b)); const L = S.data.orders.filter((o) => o.tt === tt || (tt === 'Run' && o.tt === 'Giao hàng')); return (tt === 'Bid' ? moiTruoc(L) : L).sort((a, b) => rank(a) - rank(b)); };
+/* 24/12 anh Nix: danh sách đơn xếp theo mã đơn A-Z; đơn gấp lên trước nhưng trong từng phần vẫn A-Z.
+   Gấp = thẻ đơn đang hiện nhãn đỏ hoặc vàng (trễ, hôm nay, còn 1 đến 3 ngày tới mốc kế tiếp: hạn giao nếu chưa giao, hạn thu tiền nếu đã giao;
+   cùng mức 3 ngày với ô "Sắp giao" ở thanh chỉ số) hoặc đơn bị đánh dấu trễ. Failed không có mốc nên không bao giờ gấp.
+   Thay luật cũ: Tổng quan xếp theo rank() (gần hạn nhất lên đầu), Bid mới nhận lên đầu (27/11), Từng đơn theo hạn giao.
+   rank() vẫn dùng cho biểu đồ lịch giao (Gantt, dải 7 ngày) vì các chỗ đó xếp theo thời gian. */
+const AZ_SO = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+const azKhoa = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+const azMa = (a, b) => AZ_SO.compare(azKhoa(a.ma), azKhoa(b.ma));
+function donGap(o) {
+  if (o.tt === 'Failed') return false;
+  if (o.tre && o.tt !== 'Done') return true;
+  const m = mocDon2(o);
+  return !!m.tag && (m.tag[1] === 't-bad' || m.tag[1] === 't-warn');
+}
+const xepGapAZ = (L) => L.map((o, i) => ({ o, i, g: donGap(o) ? 1 : 0 })).sort((a, b) => b.g - a.g || azMa(a.o, b.o) || a.i - b.i).map((x) => x.o);
+/* Danh sách đã xếp: nếu có cả đơn gấp lẫn đơn còn lại thì chia 2 phần, mỗi phần có nhãn nhỏ và số đơn; chỉ 1 loại thì không hiện nhãn */
+function danhSachDon(L, ve, bao) {
+  const g1 = L.filter(donGap), g2 = L.filter((o) => !donGap(o)), ds = (a) => (bao || ((h) => `<div class="olist">${h}</div>`))(a.map(ve).join(''));
+  if (!g1.length || !g2.length) return ds(L);
+  return `<div class="olh gap">${I('alert', 12)}Gấp · sắp đến hạn<b>${g1.length}</b></div>${ds(g1)}<div class="olh">Còn lại<b>${g2.length}</b></div>${ds(g2)}`;
+}
+const ordersBy = (tt) => xepGapAZ(locDac(tt) || S.data.orders.filter((o) => o.tt === tt || (tt === 'Run' && o.tt === 'Giao hàng')));
 function ring(p, late) { const C = 2 * Math.PI * 22, d = (p / 100 * C).toFixed(1); return `<div class="ring"><svg width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="Tiến độ ${p} phần trăm"><circle cx="28" cy="28" r="22" fill="none" stroke="#EDE4D6" stroke-width="6"/><circle cx="28" cy="28" r="22" fill="none" stroke="${late ? '#B3261E' : '#8E2A1E'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${d} ${C.toFixed(1)}" transform="rotate(-90 28 28)"/></svg><span>${p}%</span></div>`; }
 
 /* 01/12 22:56 anh Nix: thẻ đơn ở trang chủ ghi mốc kế tiếp: chưa giao thì hạn giao hàng, giao rồi thì hạn thu tiền,
@@ -804,15 +829,15 @@ function vTongQuan() {
   const ln = dt - cp, pc = dt > 0 ? Math.round(ln / dt * 1000) / 10 : 0;
   const tong = dt || cp ? `<div class="grp4"><span class="tcs tongnhom"><span title="Tổng doanh thu">${SV_DT}<b>${trGon(dt)}</b></span><span title="Tổng chi phí">${SV_CP}<b>${cp > 0 ? trGon(cp) : '–'}</b></span><span title="Tổng lợi nhuận">${SV_LN}<b class="${ln < 0 ? 'am' : ''}">${trGon(ln)}</b></span><span title="Lợi nhuận trên doanh thu">${I('pct', 14)}<b>${String(pc).replace('.', ',')}%</b></span></span>${mbar(dt, cp)}</div>` : '';
   return `${pipe}${tieuDe}${tong}
-  ${ls.length ? `<div class="olist">${ls.map((o) => card(o, lyDoLoc(o, S.fil))).join('')}</div>` : rong(TEN_LOC[S.fil] ? 'Không có đơn nào. Tốt quá anh ơi.' : 'Không có đơn nào.')}`;
+  ${ls.length ? danhSachDon(ls, (o) => card(o, lyDoLoc(o, S.fil))) : rong(TEN_LOC[S.fil] ? 'Không có đơn nào. Tốt quá anh ơi.' : 'Không có đơn nào.')}`;
 }
 
 /* 01/12 17:33 anh Nix: gom Tiến độ và Lịch giao vào 1 tab; tiến độ ghi đơn giản: mỗi đơn 1 dòng, đang ở bước nào, chờ ai */
 function vTienDoGon() {
-  const L = dangLam().filter((o) => o.tt === 'Run' || o.tt === 'Giao hàng').sort((a, b) => (b.tre ? 1 : 0) - (a.tre ? 1 : 0) || (a.han || '9') .localeCompare(b.han || '9'));
+  const L = xepGapAZ(dangLam().filter((o) => o.tt === 'Run' || o.tt === 'Giao hàng'));
   const dong = (o) => { const [dl, dc] = due(o), r = b6(o), cs = r.steps[r.cur - 1];
     return `<div class="tdgw"><button class="tdg" data-open="${esc(o.ma)}"><span class="tdgl"><b>${esc(o.ma)}</b><small>${I(STEP_IC[cs.so] || 'flag', 11)}${r.cur}/6 · ${esc(cs.ten)}${o.tt === 'Run' && o.cur && o.cur.ai && r.cur <= 3 ? `<span class="mi cho">${I('hourglass', 10)}${esc(o.cur.ai)}</span>` : ''}</small></span><span class="tag ${dc}">${esc(dl)}</span></button><div class="metro m6 mtnho" data-tlma="${esc(o.ma)}">${metro6(o, r)}</div></div>`; };
-  return `<div class="card"><h2 class="h2i" title="Bấm vào 1 bước để mở đơn đúng bước đó">${I('printer', 15)}Từng đơn</h2>${L.length ? L.map(dong).join('') : rong('Chưa có đơn nào đang làm.')}</div>`;
+  return `<div class="card"><h2 class="h2i" title="Bấm vào 1 bước để mở đơn đúng bước đó">${I('printer', 15)}Từng đơn</h2>${L.length ? danhSachDon(L, dong, (h) => h) : rong('Chưa có đơn nào đang làm.')}</div>`;
 }
 
 /* 20/12 anh Nix: dải 7 ngày giao: cột "Trễ" + 8 ngày từ hôm nay; mỗi đơn là 1 ô vuông màu theo khách, bấm để mở đơn */
@@ -834,7 +859,7 @@ function vLich() {
     const w = Math.max(2, (Math.min(SPAN, days(o.han, start)) - days(s, start)) / SPAN * 100);
     return `<button class="gr" data-open="${esc(o.ma)}"><span class="lab">${thumb(o, 's28')}<b>${esc(o.ma)}</b><small style="color:${late ? '#B3261E' : soon ? '#8A5A00' : '#6B625A'}">${late ? due(o)[0] : 'Hạn ' + dm(o.han)}</small></span><span class="gt"><span class="gb" style="left:${pc(s)};width:${w.toFixed(1)}%;${late ? 'border-color:#B3261E;background:#FBE4E1' : soon ? 'border-color:#B08A4E' : ''}"><i style="width:${o.pct}%;${late ? 'background:#B3261E' : ''}"></i></span></span></button>`;
   }).join('');
-  const noHan = dangLam().filter((o) => !o.han);
+  const noHan = xepGapAZ(dangLam().filter((o) => !o.han));
   const wk = dangLam().filter((o) => o.han && !o.giaoXong && days(o.han, t) <= 7).sort((a, b) => a.han < b.han ? -1 : 1);
   return `<div class="card"><div class="gh"><span class="lab"></span><div class="gx">${ticks}</div></div>
   <div class="gw">${rows || '<div class="empty">Chưa có đơn có hạn giao.</div>'}<span class="today" style="left:calc(144px + (100% - 144px) * ${(14 / SPAN).toFixed(3)})"></span></div>
@@ -2349,7 +2374,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-24.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-24.02'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -3207,7 +3232,7 @@ function donOpts() {
   const L = S.data.orders.filter((o) => o.tt !== 'Failed' && (!q || fold([o.ma, o.kh, o.sp].join(' ')).includes(q)));
   if (q && L.length === 1) HOP.ma = L[0].ma;
   return `<option value="">${L.length ? '— Chọn đơn hàng —' : 'Không có đơn khớp'}</option>` + G.map(([tt, ten]) => {
-    let l = L.filter((o) => o.tt === tt); if (tt === 'Bid') l = moiTruoc(l);
+    const l = xepGapAZ(L.filter((o) => o.tt === tt));
     return l.length ? `<optgroup label="${ten}">${l.map((o) => `<option value="${esc(o.ma)}" ${o.ma === HOP.ma ? 'selected' : ''}>${esc(o.ma)}</option>`).join('')}</optgroup>` : '';
   }).join('');
 }
@@ -3386,7 +3411,7 @@ function noteBuoc(o, so) { const L = notesCua(o.ma).filter((n) => n.so === so).s
 function donTim(q) {
   const t = fold(q).split(/\s+/).filter(Boolean);
   const L = S.data.orders.filter((o) => o.tt !== 'Failed' && (!t.length || t.every((w) => fold([o.ma, o.kh, o.sp].join(' ')).includes(w))));
-  return ['Run', 'Giao hàng', 'Bid', 'Done'].flatMap((tt) => { const l = L.filter((o) => o.tt === tt); return tt === 'Bid' ? moiTruoc(l) : l; });
+  return ['Run', 'Giao hàng', 'Bid', 'Done'].flatMap((tt) => xepGapAZ(L.filter((o) => o.tt === tt)));
 }
 const hopKey = (key) => { const x = /^h\d+$/.test(key) && hopItems()[+key.slice(1)]; return x ? x.key : ''; };
 const cdChon = (key) => key === 'note' ? NOTE.ma : HOP.don[hopKey(key)] || '';
@@ -3426,7 +3451,7 @@ document.addEventListener('click', (e) => {
 function noteDonOpts() {
   const G = [['Run', 'Đang chạy'], ['Giao hàng', 'Đã giao'], ['Bid', 'Báo giá'], ['Done', 'Đã xong']], L = S.data.orders.filter((o) => o.tt !== 'Failed');
   return `<option value="">— Chọn đơn hàng —</option><option value="MOI" ${NOTE.ma === 'MOI' ? 'selected' : ''}>➕ Đơn mới / khách mới…</option><option value="CHUNG" ${NOTE.ma === 'CHUNG' ? 'selected' : ''}>Việc chung (không thuộc đơn nào)</option>` + G.map(([tt, ten]) => {
-    let l = L.filter((o) => o.tt === tt); if (tt === 'Bid') l = moiTruoc(l);
+    const l = xepGapAZ(L.filter((o) => o.tt === tt));
     return l.length ? `<optgroup label="${ten}">${l.map((o) => `<option value="${esc(o.ma)}" ${o.ma === NOTE.ma ? 'selected' : ''}>${esc(o.ma)}</option>`).join('')}</optgroup>` : '';
   }).join('');
 }
