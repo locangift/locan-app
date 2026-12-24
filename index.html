@@ -251,6 +251,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--son)
 .gd.x i{background:var(--ok);color:#fff}.gd.x:not(:last-child)::after{background:var(--ok)}
 .gd.c i{background:var(--son);color:var(--kem);box-shadow:0 0 0 4px rgba(142,42,30,.15)}.gd.c{color:var(--son);font-weight:700}
 .gdd{border-top:1px solid var(--ke);padding:4px 0}
+.ql .ck{padding:7px 0;border-top:1px solid var(--ke)}.ql .hgf{margin:6px 0 8px}
 .gdd summary{display:flex;align-items:center;gap:8px;min-height:40px;list-style:none;color:var(--muc)}
 .gdd summary::-webkit-details-marker{display:none}
 .gdd summary::before{content:'›';font-size:15.5px;color:var(--nhat);transition:transform .15s;width:10px}.gdd[open] summary::before{transform:rotate(90deg)}
@@ -560,7 +561,7 @@ header .stats.st4 .st .ic{width:16px;height:16px}
 <div class="sov" id="sov" hidden role="dialog" aria-label="Tìm đơn hàng"><div class="stop"><div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E2A1E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Mã đơn, khách, sản phẩm…" aria-label="Từ khoá"><button id="sclr" aria-label="Xoá chữ" hidden>✕</button></div><button class="sx" id="sclose">Đóng</button></div><div class="sbody" id="sres"></div></div>
 <div class="sov" id="pov" hidden role="dialog" aria-labelledby="pov-t"><div class="stop"><button class="back" data-pback aria-label="Quay lại trang trước" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="pov-t" style="flex:1;color:var(--kem);font-size:14px;padding-left:4px">Lộc Ấn</b><button class="ib" data-reload aria-label="Làm mới" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button><button class="sx" id="pclose">Đóng</button></div><div class="sbody" id="pres"></div></div>
 
-<script src="trao-doi.js?v=2026-12-23.11"></script>
+<script src="trao-doi.js?v=2026-12-24.01"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -1487,7 +1488,6 @@ function vCT(o, B, r, t) {
 }
 /* ---------- Quy trình 4 giai đoạn (chốt 26/11/2026): Bid → Run → Giao hàng → Done ---------- */
 const GD = ['Bid', 'Run', 'Giao hàng', 'Done'];
-const QT = {};
 const gdBuoc = (s) => { const t = nd(s.ten); return /giao hang/.test(t) ? 'Giao hàng' : /thu tien|nghiem thu|du ho so|done|hoan tat/.test(t) ? 'Done' : 'Run'; };
 function qtD(o, Lngoai) {
   const h = o.hoSo || {};
@@ -1628,26 +1628,32 @@ function vQT(o) {
   const R6 = b6(o), dkh = R6.D;
   const ngT = fail ? [] : tlNgay(o, R6), pill = B6.map((g, i) => { const z = R6.steps[i], c = fail ? 'f' : z.xong ? 'x' : R6.cur === z.so ? 'c' : '', dn = ngT[i] ? dm(ngT[i]) : (z.so === 5 && !z.xong && o.han ? 'hạn ' + dm(o.han) : ''); return `<div class="gd ${c}" data-b6="${z.so}" role="button" tabindex="0"><small class="gdt">${!fail && R6.cur === z.so ? `Hôm nay ${dm(S.data.today)}` : ''}</small><small class="gdn${z.so === 5 && !z.xong && o.han && !ngT[i] ? ' h' : ''}">${dn}</small><i>${I(STEP_IC[z.so], 17)}</i><span>${g.ten}</span></div>`; }).join('');
   const s8 = (o.steps || []).find((y) => y.so === 8);
+  /* 24/12/2026 anh Nix: bỏ các nhóm Bid / Chốt / Run / … thu gọn được. Hồ sơ của đơn là 1 danh sách phẳng, luôn mở,
+     từ Báo giá đến Hoàn tất đơn hàng. Mỗi bước vẫn có mốc #qs-N (bấm bước trên sơ đồ thì cuộn tới và nháy các dòng của bước đó);
+     nút "Xong bước …" và "Tick Done" nằm ngay dưới dòng của bước. Vị trí [nhóm, dòng] của từng mục giữ như danh sách "Còn thiếu" đang dùng (id qck-nhóm-dòng). */
+  const pos = {};
+  GD.forEach((g, gi) => (D[g] || []).forEach((d, j) => { pos[d[0]] = [gi, j]; }));
   const sec = B6.map((g, i) => {
-    const z = R6.steps[i], docs = g.k.map((k) => dkh[k]).filter(Boolean), need = docs.filter((d) => d[2] && d[1] !== 'cho'), ok = need.filter((d) => d[1] === true).length;
-    const key = o.ma + '|' + g.ten, open = QT[key] != null ? QT[key] : !fail && R6.cur === z.so;
-    const thieu = !fail && !z.xong && z.so <= R6.cur && need.some((d) => d[1] === false);
-    const nGhi = notesCua(o.ma).filter((n) => CU2MOI[n.so] === g.so).length;
-    const cap = z.xong ? '✓' : need.length ? ok + '/' + need.length : z.so === 5 ? 'chưa giao' : '';
-    const nutX = isNix() && !fail && !z.xong && z.so >= 2 && z.so <= 5 ? `<div style="margin:8px 0 2px"><button class="bpb2" data-x6="${z.so}">${I('check', 13)}Xong bước ${esc(g.ten)}${z.so === 2 && o.tt === 'Bid' ? ' → Run' : z.so === 4 ? ' → Giao hàng' : ''}</button></div>` : '';
-    const nutD6 = z.so === 6 && isNix() && !fail && o.tt !== 'Bid' ? (o.tt === 'Done' ? `<div class="mut" style="margin:8px 0 2px;font-weight:600">${I('flag', 12)} Đã Done</div>` : `<div style="margin:8px 0 2px"><button class="bpb2" data-tt="Done" data-ep="1">${I('flag', 13)}Tick Done</button></div>`) : '';
+    const z = R6.steps[i], docs = g.k.map((k) => dkh[k]).filter(Boolean);
+    const nutX = isNix() && !fail && !z.xong && z.so >= 2 && z.so <= 5 ? `<div style="margin:2px 0 9px"><button class="bpb2" data-x6="${z.so}">${I('check', 13)}Xong bước ${esc(g.ten)}${z.so === 2 && o.tt === 'Bid' ? ' → Run' : z.so === 4 ? ' → Giao hàng' : ''}</button></div>` : '';
     const giaoF = z.so === 5 && !z.xong && !fail ? hgForm(o, (String(s8 && s8.viec || '').match(/^Giao lúc (\d{1,2}:\d{2})/) || [])[1] || '') : '';
-    const chuaDTKP = z.so === 2 && o.tt === 'Bid' && !R6.dtkpOK ? '<small class="ckt" style="display:block;margin:4px 0">Thiếu DTKP có giá, chưa sang Run được.</small>' : '';
-    return `<details class="gdd" id="qs-${z.so}" data-k="${esc(key)}" ${open ? 'open' : ''}><summary><span class="si">${I(STEP_IC[z.so], 14)}</span><b>${g.ten}</b><span class="gds ${thieu ? 'w' : z.xong || (need.length && ok === need.length) ? 'g' : ''}">${cap}</span></summary>${docs.map((d, j) => row(d, i, j)).join('')}${chuaDTKP}${giaoF}${nutX}${nutD6}<div style="margin:6px 0 0"><button class="qmo qghi" data-sghi="${B6_GHI[g.so]}" aria-label="Ghi chú bước ${esc(g.ten)}">${I('pencil', 13)}Ghi chú${nGhi ? ' (' + nGhi + ')' : ''}</button></div></details>`;
+    const chuaDTKP = z.so === 2 && o.tt === 'Bid' && !R6.dtkpOK ? '<small class="ckt" style="display:block;margin:2px 0 6px">Thiếu DTKP có giá, chưa sang Run được.</small>' : '';
+    /* dòng cuối: Hoàn tất đơn hàng = chuyển đơn sang Done (chỉ anh Nix bấm "Tick Done"); đơn Failed không có dòng này */
+    let hoanTat = '';
+    if (z.so === 6 && !fail) {
+      const xongD = o.tt === 'Done', canNut = isNix() && o.tt !== 'Bid' && !xongD;
+      const ghi = xongD ? 'đã Done' : o.tt === 'Bid' ? 'sau khi đơn sang Run' : !isNix() ? 'anh Nix xác nhận' : '';
+      hoanTat = `<div class="ck" id="qck-hoantat"><em class="${xongD ? 'y' : 'o'}">${xongD ? '✓' : '○'}</em><span>Hoàn tất đơn hàng${ghi ? `<small class="ckt cki">${ghi}</small>` : ''}</span>${canNut ? `<button class="bpb2" style="margin:0" data-tt="Done" data-ep="1">${I('flag', 13)}Tick Done</button>` : ''}</div>`;
+    }
+    return `<div class="qg" id="qs-${z.so}">${docs.map((d, j) => { const p = pos[d[0]] || ['x', i + '-' + j]; return row(d, p[0], p[1]); }).join('')}${chuaDTKP}${giaoF}${nutX}${hoanTat}</div>`;
   }).join('');
   const nutFail = o.tt === 'Bid' && isNix() ? `<div style="margin:6px 0 10px"><button class="bpb2" data-tt="Failed" style="border-color:#B3261E;color:#B3261E">${I('x', 13)}Rớt thầu → Failed</button></div>` : '';
   const nutDone = '';
   /* 10/12 anh Nix: tick nhanh "đã trả đủ nhà cung cấp" ngay trên đơn = xác nhận cùng lúc các bước NVL, In, Thành phẩm còn thiếu */
   const dsTra = (o.steps || []).filter((x) => x.so >= 5 && x.so <= 7 && x.tt !== 'Xong');
   const nutTra = isNix() && !o.tronGoi && !fail && (o.tt === 'Run' || o.tt === 'Giao hàng') && dsTra.length ? `<div style="margin:6px 0 10px"><button class="bpb2" data-tra="${esc(o.ma)}" title="${dsTra.map((x) => esc(x.ten || STEP[x.so - 1] || x.so)).join(', ')}">${I('check', 13)}Đã trả đủ NCC</button></div>` : '';
-  return `<div class="hh2"><b>${I('flag', 14)}Quy trình</b>${fail ? `<span class="tag t-idle">${I('x', 11)}Failed</span>` : `<span class="mut">${R6.cur}/6</span>`}</div><div class="gdl">${pill}</div>${nutFail}${nutDone}${nutTra}${L ? vBanCu() : HS.ma === o.ma && HS.err ? `<div class="err" style="margin:2px 0 6px">Chưa đọc được thư mục OneDrive: ${esc(HS.err)}</div>` : '<div class="mut" style="margin:2px 0 6px">Đang đối chiếu chứng từ với thư mục OneDrive…</div>'}${sec}`;
+  return `<div class="hh2"><b>${I('flag', 14)}Quy trình</b>${fail ? `<span class="tag t-idle">${I('x', 11)}Failed</span>` : `<span class="mut">${R6.cur}/6</span>`}</div><div class="gdl">${pill}</div>${nutFail}${nutDone}${nutTra}${L ? vBanCu() : HS.ma === o.ma && HS.err ? `<div class="err" style="margin:2px 0 6px">Chưa đọc được thư mục OneDrive: ${esc(HS.err)}</div>` : '<div class="mut" style="margin:2px 0 6px">Đang đối chiếu chứng từ với thư mục OneDrive…</div>'}<div class="ql">${sec}</div>`;
 }
-document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.classList && d.classList.contains('gdd')) QT[d.dataset.k] = d.open; }, true);
 /* ---------- Timeline 10 bước: bấm vào bước để xem quy tắc và xác nhận ---------- */
 const BP = { ma: '', so: 0 };
 /* Nhập tay thời gian giao hàng: ghi cột Hạn giao của sổ + hạn bước Giao hàng */
@@ -1727,9 +1733,8 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-thieu],[data-thieub]'); if (!t || !S.open) return;
   const o = S.data.orders.find((x) => x.ma === S.open); if (!o) return;
   if (t.dataset.thieub) { BP.ma = o.ma; BP.so = +t.dataset.thieub; paintTL(); const el = document.querySelector('#tl .bp'); if (el) cuonDen(el); return; }
-  const [gi, j] = t.dataset.thieu.split('-').map(Number); QT[o.ma + '|' + GD[gi]] = true;
-  const q = document.getElementById('qt'); if (q) q.innerHTML = vQT(o);
-  requestAnimationFrame(() => { const el = document.getElementById('qck-' + gi + '-' + j); if (el) cuonDen(el); });
+  const [gi, j] = t.dataset.thieu.split('-').map(Number);
+  const el = document.getElementById('qck-' + gi + '-' + j); if (el) cuonDen(el);
 });
 /* Ô "Đã hoàn thành": phải đủ 3 người đồng ý (27/11 23:29 anh Nix). Đồng ý lưu ở máy chủ (data.duyet["mã|bước"] = {người: giờ}) */
 const BA_NGUOI = [['Nix', 'Nix'], ['anh Tâm', 'Tâm'], ['anh Trung', 'Trung']];
@@ -1785,9 +1790,8 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-b6]'); if (!b) return;
   const so = +b.dataset.b6, tlm = !S.open && b.closest('[data-tlma]');
-  const mo = (ma) => { const g = B6[so - 1]; QT[ma + '|' + g.ten] = true; };
-  if (tlm) { const ma = tlm.dataset.tlma; mo(ma); S.listY = window.scrollY; S.open = ma; TQ_GON.delete(ma); render(); setTimeout(() => { const el = document.getElementById('qs-' + so); if (el) cuonDen(el); }, 120); return; }
-  if (S.open) { mo(S.open); const el = document.getElementById('qs-' + so); if (el) { el.open = true; cuonDen(el); } }
+  if (tlm) { const ma = tlm.dataset.tlma; S.listY = window.scrollY; S.open = ma; TQ_GON.delete(ma); render(); setTimeout(() => { const el = document.getElementById('qs-' + so); if (el) cuonDen(el); }, 120); return; }
+  if (S.open) { const el = document.getElementById('qs-' + so); if (el) cuonDen(el); }
 });
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-x6]'); if (!b || !S.open || !isNix()) return;
@@ -2345,7 +2349,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-23.11'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-24.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
