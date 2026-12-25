@@ -483,9 +483,6 @@ div.gxi{cursor:default}
 .gxp .pv .ic{transform:rotate(180deg)}
 @media (min-width:1000px){.gxl{display:block;column-count:2;column-gap:36px;min-height:calc(var(--n) * 26px)}.gxi{break-inside:avoid;border-top:0;border-bottom:1px solid var(--ke)}.gxp{border-top:0;margin-top:0;padding-top:10px}}
 /* 25/12 anh Nix: tab Tiến độ = lịch tháng (mỗi ngày 1 ô, vuốt từ phải sang trái là sang tháng sau) và danh sách đơn */
-.cal-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.cal-hd .h2i{margin:0;min-width:0;white-space:nowrap}
-.cal-tre{display:inline-flex;align-items:center;gap:4px;flex:none;border:0;border-radius:999px;padding:4px 9px;background:var(--badb);color:var(--bad);font:inherit;font-size:10.5px;font-weight:700;cursor:pointer}
-.cal-tre.on{box-shadow:inset 0 0 0 2px var(--bad)}
 .cal-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;min-height:26px}
 .cal-tt{font:700 15px/1.2 Spectral,Georgia,serif;color:var(--son)}
 .cal-nv{display:inline-flex;gap:4px;flex:none}
@@ -513,15 +510,17 @@ html:has(.cal-s){overscroll-behavior-x:none}
 .cal-d.qk.co{--cb:var(--badb);background:var(--badb);border-color:transparent}.cal-d.qk.co .cal-h b{color:var(--bad)}
 .cal-d.on{box-shadow:inset 0 0 0 2px var(--son)}.cal-d.qk.co.on{box-shadow:inset 0 0 0 2px var(--bad)}
 .cal-h:focus-visible,.wo:focus-visible{outline:2px solid var(--vang);outline-offset:1px;border-radius:6px}
-.wt{display:flex;flex-direction:column;gap:3px;margin-top:1px;align-items:center}
-.wo{position:relative;border:0;background:none;padding:0;cursor:pointer;display:block}
-.wo .bg{position:absolute;right:-4px;bottom:-4px;width:13px;height:13px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;color:#fff;border:1.5px solid var(--cb);font-style:normal}
-.wo .bg.g{background:var(--muc)}.wo .bg.t{background:var(--ok)}
-.wo .bg .ic{width:7px;height:7px;stroke-width:2.6}
-.wmo{font-size:9px;font-weight:700;color:var(--nhat);line-height:1}.cal-d.qk.co .wmo{color:var(--bad)}
-@media (min-width:700px){.wt{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px;padding:0 4px}.cal-d{min-height:62px}.wmo{align-self:center}}
+/* 25/12 anh Nix: trong ô ngày ghi tên đơn bằng chữ, không dùng hình đại diện cho đỡ tốn chỗ. Mỗi việc một dòng: nền đen mực = giao hàng, nền xanh lá = thu tiền; tối đa 3 dòng, nhiều hơn thì 2 dòng và "+N" */
+.wt{display:flex;flex-direction:column;gap:2px;width:100%;min-width:0;box-sizing:border-box;padding:0 2px}
+.wo{display:flex;align-items:center;gap:2px;width:100%;min-width:0;height:14px;box-sizing:border-box;margin:0;padding:0 2px;border:0;border-radius:4px;background:var(--muc);color:#fff;font:inherit;font-size:8.5px;font-weight:700;letter-spacing:-.15px;line-height:1;text-align:left;cursor:pointer}
+.wo.t{background:var(--ok)}
+.wo>span{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 8px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 8px),transparent)}
+.wo .ic{display:none;flex:none;width:9px;height:9px;stroke-width:2.4}
+.wmo{display:block;text-align:center;font-size:9px;font-weight:700;color:var(--nhat);line-height:1}.cal-d.qk.co .wmo{color:var(--bad)}
+@media (min-width:700px){.wt{gap:3px;padding:0 4px}.wo{height:17px;gap:4px;padding:0 6px;font-size:10px;letter-spacing:0}.wo .ic{display:block;width:10px;height:10px}.cal-d{min-height:62px}}
 .th.s26{width:26px;height:26px;border-radius:7px}.th.s26 em{font-size:8px;letter-spacing:.02em}
 .wlg{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:7px;font-size:10px;color:var(--nhat)}.wlg span{display:inline-flex;align-items:center;gap:4px}
+.lgs{flex:none;width:16px;height:9px;border-radius:3px;background:var(--muc)}.lgs.t{background:var(--ok)}
 .wlg .wsw{display:none;margin-left:auto}
 @media (hover:none) and (pointer:coarse){.wlg .wsw{display:inline-flex}}
 .tdf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:5px 6px 5px 10px;border-radius:9px;background:var(--kem);font-size:11px;font-weight:700;color:var(--son)}
@@ -587,7 +586,7 @@ header .stats.st4 .st .ic{width:16px;height:16px}
 <div class="sov" id="sov" hidden role="dialog" aria-label="Tìm đơn hàng"><div class="stop"><div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E2A1E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Mã đơn, khách, sản phẩm…" aria-label="Từ khoá"><button id="sclr" aria-label="Xoá chữ" hidden>✕</button></div><button class="sx" id="sclose">Đóng</button></div><div class="sbody" id="sres"></div></div>
 <div class="sov" id="pov" hidden role="dialog" aria-labelledby="pov-t"><div class="stop"><button class="back" data-pback aria-label="Quay lại trang trước" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="pov-t" style="flex:1;color:var(--kem);font-size:14px;padding-left:4px">Lộc Ấn</b><button class="ib" data-reload aria-label="Làm mới" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button><button class="sx" id="pclose">Đóng</button></div><div class="sbody" id="pres"></div></div>
 
-<script src="trao-doi.js?v=2026-12-25.02"></script>
+<script src="trao-doi.js?v=2026-12-25.03"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -886,14 +885,17 @@ const tdChipT = (k, t) => {
   const d = days(k.ngay, t);
   return d < 0 ? ['t-bad', 'Thu trễ ' + -d + ' ngày' + so, 'wallet'] : d === 0 ? ['t-warn', 'Thu hôm nay' + so, 'wallet'] : [d <= 1 ? 't-warn' : 't-idle', 'Thu ' + dm(k.ngay) + so, 'wallet'];
 };
-/* 1 ô ngày: ds = các mốc còn mở rơi vào ngày đó (tối đa 2 hình đơn, còn lại gom thành "+N"); ngày đã qua mà còn mở là trễ nên ô hiện màu đỏ */
+/* 1 ô ngày: ds = các mốc còn mở rơi vào ngày đó. 25/12 anh Nix: ghi TÊN ĐƠN bằng chữ, không dùng hình đại diện (tốn chỗ):
+   mỗi mốc một dòng (nền đen mực = giao hàng, nền xanh lá = thu tiền), tối đa 3 dòng; nhiều hơn 3 mốc thì hiện 2 dòng rồi "+N".
+   Ngày đã qua mà còn mở là trễ nên ô hiện màu đỏ. */
 function tdO(iso, ds, t) {
   const co = ds.length > 0, w = new Date(iso + 'T00:00:00Z').getUTCDay(), ten = TH_DAI[w] + ' ' + dm(iso);
   const cls = 'cal-d' + (iso === t ? ' hn' : iso < t ? ' qk' : '') + (co ? ' co' : '') + (S.tdNgay === iso ? ' on' : '');
-  const o8 = (e) => `<button class="wo" data-open="${esc(e.o.ma)}" title="${esc(e.o.ma + ' · ' + e.tx)}" aria-label="${esc(e.o.ma + ' · ' + e.tx)}">${thumb(e.o, 's26')}<i class="bg ${e.loai}">${I(e.loai === 'g' ? 'truck' : 'wallet', 7)}</i></button>`;
+  const o8 = (e) => `<button class="wo ${e.loai}" type="button" data-open="${esc(e.o.ma)}" title="${esc(e.o.ma + ' · ' + e.tx)}" aria-label="${esc(e.o.ma + ' · ' + e.tx)}">${I(e.loai === 'g' ? 'truck' : 'wallet', 9)}<span>${esc(e.o.ma)}</span></button>`;
   const so = `<b>${+iso.slice(8)}</b>`;
   const dau = co ? `<button class="cal-h" type="button" aria-label="${esc(ten + ': ' + ds.length + ' việc, bấm để lọc danh sách')}">${so}</button>` : `<div class="cal-h">${so}</div>`;
-  return `<div class="${cls}" role="listitem" data-d="${iso}"${co ? ` data-tdn="${iso}"` : ` aria-label="${esc(ten)}"`}>${dau}<span class="wt">${ds.slice(0, 2).map(o8).join('')}${ds.length > 2 ? `<span class="wmo">+${ds.length - 2}</span>` : ''}</span></div>`;
+  const nhieu = ds.length > 3;
+  return `<div class="${cls}" role="listitem" data-d="${iso}"${co ? ` data-tdn="${iso}"` : ` aria-label="${esc(ten)}"`}>${dau}<span class="wt">${(nhieu ? ds.slice(0, 2) : ds).map(o8).join('')}${nhieu ? `<span class="wmo">+${ds.length - 2}</span>` : ''}</span></div>`;
 }
 /* 1 tháng = 1 lưới 7 cột: chỗ trống đầu tháng (cho ngày 1 rơi đúng thứ) rồi đúng 28 đến 31 ô ngày */
 function tdThang(k, byDay, t) {
@@ -924,8 +926,7 @@ function vLich() {
   const f = S.tdNgay || '';
   const mocs = (r) => [r.m.g, r.m.th].filter((k) => k.st === 'cho');
   R.forEach((r) => { r.kh = mocs(r).map((k) => k.tre ? '0' + (k.ngay || '') : (k.ngay || '9999')).sort()[0]; });
-  const nTre = R.filter((r) => mocs(r).some((k) => k.tre)).length;
-  const ds = R.filter((r) => !f || mocs(r).some((k) => f === 'tre' ? k.tre : k.ngay === f)).sort((a, b) => a.kh < b.kh ? -1 : a.kh > b.kh ? 1 : azMa(a.o, b.o));
+  const ds = R.filter((r) => !f || mocs(r).some((k) => k.ngay === f)).sort((a, b) => a.kh < b.kh ? -1 : a.kh > b.kh ? 1 : azMa(a.o, b.o));
   const hang = (r) => {
     const c = [];
     if (r.m.g.st !== 'khong') c.push(tdChipG(r.m.g, t));
@@ -933,21 +934,23 @@ function vLich() {
     const dai = c.length > 1 || c.some((x) => x[1].length > 16);
     return `<button class="wr2${dai ? ' w2' : ''}" data-open="${esc(r.o.ma)}">${thumb(r.o, 's26')}<b>${esc(r.o.ma)}</b><span class="wch">${c.map((x) => `<span class="tag ${x[0]}">${I(x[2], 11)}${esc(x[1])}</span>`).join('')}</span></button>`;
   };
-  const nhanLoc = f === 'tre' ? 'Trễ' : f ? TH_NGAY[new Date(f + 'T00:00:00Z').getUTCDay()] + ' ' + dm(f) : '';
+  const nhanLoc = f ? TH_NGAY[new Date(f + 'T00:00:00Z').getUTCDay()] + ' ' + dm(f) : '';
   const noHan = xepGapAZ(dangLam().filter((o) => !o.han));
-  const nutTre = nTre ? `<button class="cal-tre${f === 'tre' ? ' on' : ''}" type="button" data-tdn="tre" aria-pressed="${f === 'tre'}" aria-label="Trễ ${nTre} đơn, bấm để lọc danh sách">${I('alert', 12)}Trễ ${nTre} đơn</button>` : '';
-  return `<div class="card"><div class="cal-hd"><h2 class="h2i">${I('truck', 15)}Giao hàng và thu tiền</h2>${nutTre}</div>
-  <div class="cal-bar"><b class="cal-tt" aria-live="polite">${tdTenThang(S.tdTh)}</b><span class="cal-nv"><button class="pv" type="button" data-tdgo="-1" aria-label="Về tháng trước">${I('chev', 12)}</button><button type="button" data-tdgo="0"${S.tdTh === cur ? ' hidden' : ''}>Hôm nay</button><button class="nx" type="button" data-tdgo="1" aria-label="Sang tháng sau">${I('chev', 12)}</button></span></div>
+  /* 25/12 anh Nix: bỏ dòng tiêu đề "Giao hàng và thu tiền" và nút "Trễ n đơn" ở đầu thẻ; đơn trễ vẫn thấy ở ô ngày màu đỏ và ở nhãn "Giao trễ / Thu trễ" của danh sách */
+  return `<div class="card"><div class="cal-bar"><b class="cal-tt" aria-live="polite">${tdTenThang(S.tdTh)}</b><span class="cal-nv"><button class="pv" type="button" data-tdgo="-1" aria-label="Về tháng trước">${I('chev', 12)}</button><button type="button" data-tdgo="0"${S.tdTh === cur ? ' hidden' : ''}>Hôm nay</button><button class="nx" type="button" data-tdgo="1" aria-label="Sang tháng sau">${I('chev', 12)}</button></span></div>
   <div class="cal-wd" aria-hidden="true">${TD_TUAN.map((w) => `<span${w === 0 ? ' class="cn"' : ''}>${TH_NGAY[w]}</span>`).join('')}</div>
   <div class="cal-s" role="group" tabindex="0" data-cur="${cur}" aria-label="Lịch giao hàng và thu tiền, vuốt ngang để đổi tháng">${ths.map((k) => tdThang(k, byDay, t)).join('')}</div>
-  <div class="wlg"><span>${I('truck', 11)}Giao hàng</span><span>${I('wallet', 11)}Thu tiền khách</span><span class="wsw">Vuốt sang trái để sang tháng sau</span></div>
+  <div class="wlg"><span><i class="lgs g" aria-hidden="true"></i>Giao hàng</span><span><i class="lgs t" aria-hidden="true"></i>Thu tiền khách</span><span class="wsw">Vuốt sang trái để sang tháng sau</span></div>
   ${f ? `<div class="tdf"><span>${I('cal', 12)}${esc(nhanLoc)} · ${ds.length} đơn</span><button data-tdn="">Xem tất cả</button></div>` : ''}
   ${ds.length ? `<div class="wl">${ds.map(hang).join('')}</div>` : `<div class="wr">${I('checkc', 14)}${f ? 'Không có đơn nào trong ngày này' : 'Không có đơn nào tới hạn giao hoặc thu tiền'}</div>`}</div>
   ${noHan.length ? `<div class="card"><div class="mut h2i" style="font-weight:600">${I('cal', 14)}Chưa có hạn giao (${noHan.length})</div>${noHan.map((o) => `<div class="nhg"><button class="nhm" data-open="${esc(o.ma)}">${esc(o.ma)}${o.hanText ? `<small>${esc(o.hanText)}</small>` : ''}</button>${hgForm(o, '', true)}</div>`).join('')}</div>` : ''}`;
 }
 /* lịch tháng: nhớ tháng đang xem (S.tdTh) qua mỗi lần vẽ lại; tiêu đề, nút "Hôm nay" và chiều cao khung đi theo tháng đang hiện.
    S.tdTh chỉ ghi khi khung đã dừng đúng ở một tháng (khi đang vuốt, hoặc trình duyệt tạm xê dịch lúc đổi cỡ màn hình, thì chưa ghi). */
-let tdW = 0, tdVe = '', tdUs = 0; /* tdW: bề ngang khung lần gần nhất (chỉ chỉnh lại khi xoay màn hình hoặc kéo cửa sổ, thanh địa chỉ co giãn thì không đụng tới); tdVe: tháng đang hiện trên tiêu đề; tdUs: lần cuối người dùng chạm / lăn / bấm phím vào lịch */
+let tdW = 0, tdVe = '', tdUs = 0, tdG = null, tdA = null, tdN = 0; /* tdW: bề ngang khung lần gần nhất (chỉ chỉnh lại khi xoay màn hình hoặc kéo cửa sổ, thanh địa chỉ co giãn thì không đụng tới); tdVe: tháng đang hiện trên tiêu đề; tdUs: lần cuối người dùng chạm / lăn / bấm phím vào lịch; tdG: ngón tay đang chạm lịch; tdA: hiệu ứng trượt đang chạy; tdN: hẹn giờ "cuộn dừng giữa chừng thì khớp lại" */
+const tdW1 = (w) => w.getBoundingClientRect().width || w.clientWidth; /* bề ngang thật (có số lẻ) của khung = bề ngang của mỗi tháng */
+const tdPos = (w, i) => i * tdW1(w); /* vị trí cuộn của đầu tháng thứ i */
+const tdChi = (w) => Math.round(w.scrollLeft / tdW1(w)); /* tháng gần vị trí cuộn hiện tại nhất */
 function tdHien(w, i) {
   const p = w.children[i]; if (!p) return;
   tdVe = p.dataset.m;
@@ -959,29 +962,108 @@ function tdSau() {
   const w = document.querySelector('.cal-s'); if (!w || !w.clientWidth) return;
   const ps = [...w.children]; let i = ps.findIndex((p) => p.dataset.m === S.tdTh); if (i < 0) i = Math.max(0, ps.findIndex((p) => p.dataset.m === w.dataset.cur));
   S.tdTh = ps[i] ? ps[i].dataset.m : S.tdTh;
-  tdW = w.clientWidth; w.scrollLeft = i * tdW; tdHien(w, i);
+  tdW = w.clientWidth; w.scrollLeft = tdPos(w, i); tdHien(w, i);
+}
+/* 25/12 anh Nix: "vuốt qua hẳn tháng sau luôn, đừng chuyển lỡ cỡ". Khung lịch luôn dừng KHÍT đầu một tháng, không bao giờ nằm giữa hai tháng:
+   - nhả tay: kéo đủ xa (từ 1/8 bề ngang) hoặc hất đủ nhanh thì trượt hẳn sang tháng bên cạnh; kéo ngắn hơn thì trượt về tháng cũ; mỗi lần vuốt đi đúng 1 tháng;
+   - bấm ‹ ›, phím mũi tên, "Hôm nay": trượt cùng kiểu; con lăn / bàn rê mà dừng giữa chừng: sau 0,17 giây tự khớp về tháng gần nhất.
+   Trước đây chỉ vuốt quá nửa khung (hoặc hất rất mạnh) mới sang tháng, kéo 35 đến 45% là trình duyệt bật ngược về tháng cũ.
+   Trong lúc trượt tắt tạm "bám tháng" của trình duyệt và chặn đà cuộn của ngón tay; trượt xong trả lại như cũ. */
+function tdTha(w) { w.style.scrollSnapType = ''; w.style.overflowX = ''; }
+function tdXong(a) {
+  if (!a || a.xong) return;
+  a.xong = true; cancelAnimationFrame(a.f); clearTimeout(a.k); if (tdA === a) tdA = null;
+  const w = a.w; if (!w.isConnected) return;
+  w.scrollLeft = a.dich; tdTha(w);
+  const p = w.children[a.j]; if (p) { tdHien(w, a.j); S.tdTh = p.dataset.m; }
+}
+function tdIr(w, j) {
+  const ps = w.children, W = tdW1(w); if (!ps.length || !W) return;
+  j = Math.max(0, Math.min(ps.length - 1, j));
+  if (tdA) tdXong(tdA);
+  const dich = tdPos(w, j), a = w.scrollLeft, d = dich - a;
+  tdUs = Date.now();
+  if (Math.abs(d) < 1 || Math.abs(j - tdChi(w)) > 1 || Math.abs(d) > W * 1.5 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    w.scrollLeft = dich; tdTha(w); tdHien(w, j); S.tdTh = ps[j].dataset.m; return; /* đã đứng đúng chỗ, đi rất xa (về "Hôm nay"), hoặc máy tắt hiệu ứng: nhảy thẳng, không trượt qua từng tháng */
+  }
+  const t0 = performance.now(), dur = Math.round(150 + 170 * Math.min(1, Math.abs(d) / W)), an = { w, j, dich, f: 0, k: 0, xong: false };
+  tdA = an;
+  w.style.scrollSnapType = 'none'; w.style.overflowX = 'hidden';
+  const buoc = (now) => {
+    if (an.xong) return;
+    if (!w.isConnected) { tdXong(an); return; }
+    const k = Math.min(1, Math.max(0, (now - t0) / dur));
+    w.scrollLeft = a + d * (1 - Math.pow(1 - k, 3));
+    if (k >= 1) tdXong(an); else an.f = requestAnimationFrame(buoc);
+  };
+  an.f = requestAnimationFrame(buoc);
+  an.k = setTimeout(() => tdXong(an), dur + 250); /* phòng khi trình duyệt tạm dừng hoạt hình (tab ẩn): vẫn về đúng đích */
 }
 function tdDi(k) {
-  const w = document.querySelector('.cal-s'); if (!w || !w.clientWidth) return;
-  const ps = [...w.children], i = ps.findIndex((p) => p.dataset.m === tdVe);
+  const w = document.querySelector('.cal-s'); if (!w || !tdW1(w)) return;
+  const ps = [...w.children], i = tdA ? tdA.j : ps.findIndex((p) => p.dataset.m === tdVe);
   const j = k === 0 ? ps.findIndex((p) => p.dataset.m === w.dataset.cur) : Math.max(0, Math.min(ps.length - 1, i + k));
   if (j < 0) return;
-  tdUs = Date.now();
-  w.scrollTo({ left: j * w.clientWidth, behavior: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  tdIr(w, j);
+}
+/* nhả tay: keo = ngón tay đã kéo bao nhiêu phần bề ngang (dương = sang trái = tháng sau), v = tốc độ cuối (px/ms, dương = hất sang trái) */
+function tdNha(g, e) {
+  const w = g.w; if (!w.isConnected) return;
+  const W = tdW1(w), t = e.changedTouches && e.changedTouches[0];
+  const keo = t ? (g.x0 - t.clientX) / W : 0, cuon = (w.scrollLeft - g.s0) / W;
+  let v = 0;
+  if (t) {
+    g.m.push([e.timeStamp, t.clientX]);
+    const b = g.m[g.m.length - 1]; let a = g.m[0];
+    for (const q of g.m) { if (b[0] - q[0] <= 110) { a = q; break; } }
+    if (b[0] > a[0]) v = (a[1] - b[1]) / (b[0] - a[0]);
+  }
+  let j = g.i;
+  if (Math.abs(cuon) > 0.005) { /* khung có cuộn ngang thật (kéo dọc trang hoặc chỉ chạm thì không tính) */
+    if (keo >= 0.125 || (v >= 0.3 && keo >= 0.04)) j = g.i + 1;
+    else if (keo <= -0.125 || (v <= -0.3 && keo <= -0.04)) j = g.i - 1;
+  }
+  if (j === g.i && Math.abs(w.scrollLeft - tdPos(w, j)) <= 1.5) { tdTha(w); return; }
+  tdIr(w, j);
+}
+/* cuộn dừng giữa chừng mà không có tay chạm (con lăn, bàn rê, trình duyệt tự dừng): khớp về tháng gần nhất */
+function tdKhop(w) {
+  if (!w.isConnected || tdA) return;
+  if (tdG) { if (Date.now() - tdG.c < 1500) return; tdG = null; tdTha(w); } /* ngón tay "mất dấu" (không có sự kiện nhả): coi như đã nhả */
+  const i = tdChi(w);
+  if (Math.abs(w.scrollLeft - tdPos(w, i)) > 1.5) tdIr(w, i); else tdTha(w);
 }
 ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'wheel'].forEach((n) => document.addEventListener(n, (e) => { if (e.target.closest && e.target.closest('.cal-s')) tdUs = Date.now(); }, { capture: true, passive: true }));
+document.addEventListener('touchstart', (e) => {
+  const w = e.target.closest && e.target.closest('.cal-s'); if (!w || !tdW1(w)) return;
+  if (e.touches.length > 1) { tdG = null; tdTha(w); return; } /* hai ngón (phóng to): để trình duyệt tự xử lý */
+  if (tdA) tdXong(tdA);
+  clearTimeout(tdN);
+  const t = e.touches[0];
+  w.style.scrollSnapType = 'none';
+  tdG = { w, i: tdChi(w), x0: t.clientX, s0: w.scrollLeft, m: [[e.timeStamp, t.clientX]], c: Date.now() };
+}, { capture: true, passive: true });
+document.addEventListener('touchmove', (e) => {
+  if (!tdG || !e.touches.length) return;
+  tdG.m.push([e.timeStamp, e.touches[0].clientX]); if (tdG.m.length > 16) tdG.m.shift();
+  tdG.c = Date.now();
+}, { capture: true, passive: true });
+const tdKet = (e) => { if (!tdG || e.touches.length) return; const g = tdG; tdG = null; tdNha(g, e); };
+document.addEventListener('touchend', tdKet, { capture: true, passive: true });
+document.addEventListener('touchcancel', tdKet, { capture: true, passive: true });
 /* người dùng vuốt (hoặc bấm ‹ ›): tiêu đề và chiều cao đi theo; S.tdTh chỉ ghi khi khung đã dừng đúng ở một tháng.
    Trình duyệt tự xê dịch khung (đổi cỡ màn hình, dựng lại trang) mà không có thao tác nào của người dùng thì kéo về đúng tháng đã nhớ. */
 document.addEventListener('scroll', (e) => {
   const w = e.target; if (!w || !w.classList || !w.classList.contains('cal-s') || !w.clientWidth) return;
-  const i = Math.round(w.scrollLeft / w.clientWidth), p = w.children[i]; if (!p) return;
+  if (!tdG && !tdA) { clearTimeout(tdN); tdN = setTimeout(() => tdKhop(w), 170); }
+  const i = tdChi(w), p = w.children[i]; if (!p) return;
   if (Date.now() - tdUs > 2500) {
     const ex = [...w.children].findIndex((q) => q.dataset.m === S.tdTh);
-    if (ex >= 0 && Math.abs(w.scrollLeft - ex * w.clientWidth) > 2) tdSau();
+    if (ex >= 0 && Math.abs(w.scrollLeft - tdPos(w, ex)) > 2) tdSau();
     return;
   }
   if (p.dataset.m !== tdVe) tdHien(w, i);
-  if (Math.abs(w.scrollLeft - i * w.clientWidth) <= 2) S.tdTh = p.dataset.m;
+  if (Math.abs(w.scrollLeft - tdPos(w, i)) <= 2) S.tdTh = p.dataset.m;
 }, { capture: true, passive: true });
 window.addEventListener('resize', () => { const w = document.querySelector('.cal-s'); if (w && w.clientWidth && w.clientWidth !== tdW) tdSau(); }, { passive: true });
 document.addEventListener('keydown', (e) => {
@@ -2498,7 +2580,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-25.02'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-25.03'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
