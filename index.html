@@ -482,34 +482,44 @@ div.gxi{cursor:default}
 .gxp button:disabled{opacity:.4;cursor:default}
 .gxp .pv .ic{transform:rotate(180deg)}
 @media (min-width:1000px){.gxl{display:block;column-count:2;column-gap:36px;min-height:calc(var(--n) * 26px)}.gxi{break-inside:avoid;border-top:0;border-bottom:1px solid var(--ke)}.gxp{border-top:0;margin-top:0;padding-top:10px}}
-/* 25/12 anh Nix: tab Tiến độ = dải ngày kéo ngang (giao hàng + thu tiền khách) và danh sách đơn */
-.wkH{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.wkH .h2i{margin:0;min-width:0;white-space:nowrap}
-.wnv{display:inline-flex;gap:4px;flex:none}
-.wnv button{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:26px;padding:0 9px;border:0;border-radius:999px;background:var(--nga);color:var(--son);font:inherit;font-size:10.5px;font-weight:700;cursor:pointer}
-.wnv .pv .ic{transform:rotate(180deg)}
-@media (hover:none) and (pointer:coarse){.wnv{display:none}}
-@media (max-width:379px){.wnv{display:none}}
-.wkS{--cw:clamp(34px,calc((100% - 24px) / 9),56px);display:flex;gap:3px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scroll-padding-left:calc(var(--cw) + 3px);scrollbar-width:none}
-.wkS::-webkit-scrollbar{display:none}
-.wkS:focus-visible{outline:2px solid var(--vang);outline-offset:2px;border-radius:9px}
-.wc{--cb:var(--kem);flex:0 0 var(--cw);scroll-snap-align:start;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 6px;border-radius:9px;background:var(--kem);min-height:74px;border:1px solid transparent}
-.wc .wh{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:default}
-.wc.co,.wc.co .wh{cursor:pointer}
-.wc .wn{font-size:9px;font-weight:600;color:var(--nhat);text-transform:uppercase;letter-spacing:.02em}
-.wc .wd{font:700 13px/1 Spectral,Georgia,serif;color:var(--muc);display:grid;place-items:center;height:18px;white-space:nowrap}
-.wc.m1 .wd{font-size:11px;color:var(--son)}
-.wc.cn .wn{color:var(--bad)}
-.wc.hn{--cb:var(--son);background:var(--son)}.wc.hn .wn,.wc.hn .wd,.wc.hn.m1 .wd{color:var(--kem)}
-.wc.bad{--cb:var(--badb);background:var(--badb);position:sticky;left:0;z-index:2;scroll-snap-align:none;box-shadow:4px 0 0 #fff}.wc.bad .wn,.wc.bad .wd{color:var(--bad)}
-.wc.co:not(.hn){border-color:var(--vang)}
-.wc.on{box-shadow:inset 0 0 0 2px var(--son)}.wc.hn.on{box-shadow:inset 0 0 0 2px var(--vang)}.wc.bad.on{box-shadow:4px 0 0 #fff,inset 0 0 0 2px var(--bad)}
-.wc .wh:focus-visible,.wo:focus-visible{outline:2px solid var(--vang);outline-offset:1px;border-radius:6px}
-.wt{display:flex;flex-direction:column;gap:3px;margin-top:4px;align-items:center}
+/* 25/12 anh Nix: tab Tiến độ = lịch tháng (mỗi ngày 1 ô, vuốt từ phải sang trái là sang tháng sau) và danh sách đơn */
+.cal-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.cal-hd .h2i{margin:0;min-width:0;white-space:nowrap}
+.cal-tre{display:inline-flex;align-items:center;gap:4px;flex:none;border:0;border-radius:999px;padding:4px 9px;background:var(--badb);color:var(--bad);font:inherit;font-size:10.5px;font-weight:700;cursor:pointer}
+.cal-tre.on{box-shadow:inset 0 0 0 2px var(--bad)}
+.cal-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;min-height:26px}
+.cal-tt{font:700 15px/1.2 Spectral,Georgia,serif;color:var(--son)}
+.cal-nv{display:inline-flex;gap:4px;flex:none}
+.cal-nv button{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:26px;padding:0 9px;border:0;border-radius:999px;background:var(--nga);color:var(--son);font:inherit;font-size:10.5px;font-weight:700;cursor:pointer}
+.cal-nv button[hidden]{display:none}
+.cal-nv .pv .ic{transform:rotate(180deg)}
+@media (hover:none) and (pointer:coarse){.cal-nv .pv,.cal-nv .nx{display:none}}
+@media (max-width:379px){.cal-nv .pv,.cal-nv .nx{display:none}}
+.cal-wd,.cal-p{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal-wd{margin-bottom:3px}.cal-wd span{text-align:center;font-size:9px;font-weight:600;color:var(--nhat);text-transform:uppercase;letter-spacing:.02em}.cal-wd .cn{color:var(--bad)}
+.cal-s{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scrollbar-width:none;transition:height .18s ease}
+/* vuốt tiếp ở tháng đầu / tháng cuối thì đứng yên, không để trình duyệt hiểu là lệnh lùi / tiến trang và thoát khỏi app (đặt ở gốc trang, chỉ khi có lịch; đặt ở chính khung lịch thì trình duyệt bỏ qua) */
+html:has(.cal-s){overscroll-behavior-x:none}
+@media (prefers-reduced-motion:reduce){.cal-s{transition:none}}
+.cal-s::-webkit-scrollbar{display:none}
+.cal-s:focus-visible{outline:2px solid var(--vang);outline-offset:2px;border-radius:9px}
+.cal-p{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+.cal-b{display:block;min-height:1px}
+.cal-d{--cb:var(--kem);box-sizing:border-box;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 5px;border-radius:9px;background:var(--kem);min-height:52px;border:1px solid transparent}
+.cal-h{display:grid;place-items:center;width:100%;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:default}
+.cal-d.co,.cal-d.co .cal-h{cursor:pointer}
+.cal-h b{display:grid;place-items:center;min-width:22px;height:22px;padding:0 3px;box-sizing:border-box;border-radius:999px;font:700 12.5px/1 Spectral,Georgia,serif;color:var(--muc)}
+.cal-d.co:not(.qk){border-color:var(--vang)}
+.cal-d.hn .cal-h b{background:var(--son);color:var(--kem)}
+.cal-d.qk.co{--cb:var(--badb);background:var(--badb);border-color:transparent}.cal-d.qk.co .cal-h b{color:var(--bad)}
+.cal-d.on{box-shadow:inset 0 0 0 2px var(--son)}.cal-d.qk.co.on{box-shadow:inset 0 0 0 2px var(--bad)}
+.cal-h:focus-visible,.wo:focus-visible{outline:2px solid var(--vang);outline-offset:1px;border-radius:6px}
+.wt{display:flex;flex-direction:column;gap:3px;margin-top:1px;align-items:center}
 .wo{position:relative;border:0;background:none;padding:0;cursor:pointer;display:block}
 .wo .bg{position:absolute;right:-4px;bottom:-4px;width:13px;height:13px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;color:#fff;border:1.5px solid var(--cb);font-style:normal}
 .wo .bg.g{background:var(--muc)}.wo .bg.t{background:var(--ok)}
 .wo .bg .ic{width:7px;height:7px;stroke-width:2.6}
-.wmo{font-size:9px;font-weight:700;color:var(--nhat);line-height:1}.wc.hn .wmo{color:var(--kem)}.wc.bad .wmo{color:var(--bad)}
+.wmo{font-size:9px;font-weight:700;color:var(--nhat);line-height:1}.cal-d.qk.co .wmo{color:var(--bad)}
+@media (min-width:700px){.wt{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px;padding:0 4px}.cal-d{min-height:62px}.wmo{align-self:center}}
 .th.s26{width:26px;height:26px;border-radius:7px}.th.s26 em{font-size:8px;letter-spacing:.02em}
 .wlg{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:7px;font-size:10px;color:var(--nhat)}.wlg span{display:inline-flex;align-items:center;gap:4px}
 .wlg .wsw{display:none;margin-left:auto}
@@ -577,7 +587,7 @@ header .stats.st4 .st .ic{width:16px;height:16px}
 <div class="sov" id="sov" hidden role="dialog" aria-label="Tìm đơn hàng"><div class="stop"><div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E2A1E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Mã đơn, khách, sản phẩm…" aria-label="Từ khoá"><button id="sclr" aria-label="Xoá chữ" hidden>✕</button></div><button class="sx" id="sclose">Đóng</button></div><div class="sbody" id="sres"></div></div>
 <div class="sov" id="pov" hidden role="dialog" aria-labelledby="pov-t"><div class="stop"><button class="back" data-pback aria-label="Quay lại trang trước" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="pov-t" style="flex:1;color:var(--kem);font-size:14px;padding-left:4px">Lộc Ấn</b><button class="ib" data-reload aria-label="Làm mới" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button><button class="sx" id="pclose">Đóng</button></div><div class="sbody" id="pres"></div></div>
 
-<script src="trao-doi.js?v=2026-12-25.01"></script>
+<script src="trao-doi.js?v=2026-12-25.02"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -843,10 +853,16 @@ function vTongQuan() {
 }
 
 /* 25/12 anh Nix: tab Tiến độ chỉ còn giao hàng và thu tiền khách, mọi thông tin khác bỏ hết.
-   Dải ngày kéo ngang (kéo từ phải sang trái là sang các ngày tới), cột Trễ đứng yên bên trái; dưới dải là danh sách đơn;
-   dưới cùng vẫn là "Chưa có hạn giao". Mỗi đơn có tối đa 2 mốc còn mở: giao hàng (đơn chưa giao, có hạn giao) và thu tiền
-   (còn phải thu, có hạn thu hoặc đã trễ). "Đã giao" theo đúng luật của thẻ đơn (mocDon2): giaoXong, bước 8 xong, hoặc đơn đã sang Giao hàng / Done. */
-const TD_MIN = 22, TD_MAX = 400, TH_NGAY = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']; /* số ngày dải vẽ sẵn tối thiểu (3 tuần) và tối đa; kéo gần cuối thì vẽ thêm 14 ngày */
+   Bản 15:33: làm theo lịch tháng như Calendar trên iPhone. Mỗi tháng có đúng số ô bằng số ngày của tháng (28 đến 31), tuần bắt đầu từ T2;
+   vuốt từ phải sang trái là sang tháng sau (vuốt ngược lại là tháng trước). Chạm 1 ngày có việc thì danh sách bên dưới chỉ còn đơn của ngày đó;
+   nút "Trễ" ở đầu thẻ gom các việc đã quá hạn (ngày đã qua mà còn mở thì ô đó hiện màu đỏ); dưới lịch là danh sách đơn; dưới cùng vẫn là "Chưa có hạn giao".
+   Mỗi đơn có tối đa 2 mốc còn mở: giao hàng (đơn chưa giao, có hạn giao) và thu tiền (còn phải thu, có hạn thu hoặc đã trễ).
+   "Đã giao" theo đúng luật của thẻ đơn (mocDon2): giaoXong, bước 8 xong, hoặc đơn đã sang Giao hàng / Done. */
+const TH_NGAY = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'], TH_DAI = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
+const TD_TUAN = [1, 2, 3, 4, 5, 6, 0]; /* thứ tự cột: T2 … T7, CN (theo số của getUTCDay) */
+const TD_ISO = /^\d{4}-\d{2}-\d{2}$/;
+const tdCongThang = (k, n) => { const x = (+k.slice(0, 4)) * 12 + (+k.slice(5, 7)) - 1 + n; return Math.floor(x / 12) + '-' + String(x % 12 + 1).padStart(2, '0'); };
+const tdTenThang = (k) => 'Tháng ' + (+k.slice(5, 7)) + '/' + k.slice(0, 4);
 function tdMoc(o, t) {
   const s8 = (o.steps || []).find((x) => x.so === 8);
   const daGiao = !!(o.giaoXong || (s8 && s8.tt === 'Xong') || /^(Giao hàng|Done)$/.test(o.tt));
@@ -870,19 +886,22 @@ const tdChipT = (k, t) => {
   const d = days(k.ngay, t);
   return d < 0 ? ['t-bad', 'Thu trễ ' + -d + ' ngày' + so, 'wallet'] : d === 0 ? ['t-warn', 'Thu hôm nay' + so, 'wallet'] : [d <= 1 ? 't-warn' : 't-idle', 'Thu ' + dm(k.ngay) + so, 'wallet'];
 };
-/* 1 ô của dải: c = { tre: true } cho cột Trễ, hoặc { iso } cho 1 ngày; c.ds = các mốc rơi vào ô */
-function tdCell(c, t) {
-  const ds = c.ds || [], co = ds.length > 0, key = c.tre ? 'tre' : c.iso;
-  let wn, wd, cls = 'wc', ten;
-  if (c.tre) { wn = 'Trễ'; wd = I('alert', 13); cls += ' bad'; ten = 'Trễ'; }
-  else {
-    const w = new Date(c.iso + 'T00:00:00Z').getUTCDay(), d1 = +c.iso.slice(8);
-    wn = TH_NGAY[w]; wd = d1 === 1 ? '1/' + (+c.iso.slice(5, 7)) : String(d1); ten = TH_NGAY[w] + ' ' + dm(c.iso);
-    if (c.iso === t) cls += ' hn'; if (w === 0) cls += ' cn'; if (d1 === 1) cls += ' m1';
-  }
+/* 1 ô ngày: ds = các mốc còn mở rơi vào ngày đó (tối đa 2 hình đơn, còn lại gom thành "+N"); ngày đã qua mà còn mở là trễ nên ô hiện màu đỏ */
+function tdO(iso, ds, t) {
+  const co = ds.length > 0, w = new Date(iso + 'T00:00:00Z').getUTCDay(), ten = TH_DAI[w] + ' ' + dm(iso);
+  const cls = 'cal-d' + (iso === t ? ' hn' : iso < t ? ' qk' : '') + (co ? ' co' : '') + (S.tdNgay === iso ? ' on' : '');
   const o8 = (e) => `<button class="wo" data-open="${esc(e.o.ma)}" title="${esc(e.o.ma + ' · ' + e.tx)}" aria-label="${esc(e.o.ma + ' · ' + e.tx)}">${thumb(e.o, 's26')}<i class="bg ${e.loai}">${I(e.loai === 'g' ? 'truck' : 'wallet', 7)}</i></button>`;
-  const dau = co ? `<button class="wh" type="button" aria-label="${esc(ten + ': ' + ds.length + ' việc, bấm để lọc danh sách')}">` : '<div class="wh">';
-  return `<div class="${cls}${co ? ' co' : ''}${S.tdNgay === key ? ' on' : ''}" role="listitem"${c.iso ? ` data-d="${c.iso}"` : ''}${co ? ` data-tdn="${key}"` : ''}>${dau}<span class="wn">${wn}</span><b class="wd">${wd}</b>${co ? '</button>' : '</div>'}<span class="wt">${ds.slice(0, 3).map(o8).join('')}${ds.length > 3 ? `<span class="wmo">+${ds.length - 3}</span>` : ''}</span></div>`;
+  const so = `<b>${+iso.slice(8)}</b>`;
+  const dau = co ? `<button class="cal-h" type="button" aria-label="${esc(ten + ': ' + ds.length + ' việc, bấm để lọc danh sách')}">${so}</button>` : `<div class="cal-h">${so}</div>`;
+  return `<div class="${cls}" role="listitem" data-d="${iso}"${co ? ` data-tdn="${iso}"` : ` aria-label="${esc(ten)}"`}>${dau}<span class="wt">${ds.slice(0, 2).map(o8).join('')}${ds.length > 2 ? `<span class="wmo">+${ds.length - 2}</span>` : ''}</span></div>`;
+}
+/* 1 tháng = 1 lưới 7 cột: chỗ trống đầu tháng (cho ngày 1 rơi đúng thứ) rồi đúng 28 đến 31 ô ngày */
+function tdThang(k, byDay, t) {
+  const y = +k.slice(0, 4), m = +k.slice(5, 7), n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const off = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+  let h = '<i class="cal-b" aria-hidden="true"></i>'.repeat(off);
+  for (let d = 1; d <= n; d++) { const iso = k + '-' + String(d).padStart(2, '0'); h += tdO(iso, byDay[iso] || [], t); }
+  return `<div class="cal-p" role="list" aria-label="${tdTenThang(k)}" data-m="${k}">${h}</div>`;
 }
 function vLich() {
   const t = S.data.today, L = dangLam();
@@ -892,14 +911,21 @@ function vLich() {
     if (m.g.st === 'cho') ev.push({ o, loai: 'g', k: m.g, tx: tdChipG(m.g, t)[1] });
     if (m.th.st === 'cho' && (m.th.ngay || m.th.tre)) ev.push({ o, loai: 't', k: m.th, tx: tdChipT(m.th, t)[1] });
   });
-  const xa = ev.reduce((a, e) => e.k.tre ? a : Math.max(a, days(e.k.ngay, t)), 0);
-  S.tdN = Math.min(TD_MAX, Math.max(S.tdN || 0, TD_MIN, xa + 8));
-  const cot = [{ tre: true, ds: ev.filter((e) => e.k.tre) }];
-  for (let i = 0; i < S.tdN; i++) { const iso = addD(t, i); cot.push({ iso, ds: ev.filter((e) => !e.k.tre && e.k.ngay === iso) }); }
+  /* các tháng vẽ sẵn: 6 tháng trước đến 12 tháng sau tháng này, mở rộng tới tháng của việc xa nhất (không quá 24 tháng trước, 36 tháng sau) */
+  const byDay = {};
+  ev.forEach((e) => { if (TD_ISO.test(e.k.ngay || '')) (byDay[e.k.ngay] = byDay[e.k.ngay] || []).push(e); });
+  const cur = t.slice(0, 7), thEv = Object.keys(byDay).map((d) => d.slice(0, 7)).sort();
+  let lo = tdCongThang(cur, -6), hi = tdCongThang(cur, 12);
+  if (thEv.length) { if (thEv[0] < lo) lo = thEv[0]; if (thEv[thEv.length - 1] > hi) hi = thEv[thEv.length - 1]; }
+  if (lo < tdCongThang(cur, -24)) lo = tdCongThang(cur, -24);
+  if (hi > tdCongThang(cur, 36)) hi = tdCongThang(cur, 36);
+  const ths = []; for (let k = lo; k <= hi; k = tdCongThang(k, 1)) ths.push(k);
+  if (!S.tdTh || S.tdTh < lo || S.tdTh > hi) S.tdTh = cur;
   const f = S.tdNgay || '';
   const mocs = (r) => [r.m.g, r.m.th].filter((k) => k.st === 'cho');
   R.forEach((r) => { r.kh = mocs(r).map((k) => k.tre ? '0' + (k.ngay || '') : (k.ngay || '9999')).sort()[0]; });
-  const ds = R.filter((r) => !f || mocs(r).some((k) => f === 'tre' ? k.tre : !k.tre && k.ngay === f)).sort((a, b) => a.kh < b.kh ? -1 : a.kh > b.kh ? 1 : azMa(a.o, b.o));
+  const nTre = R.filter((r) => mocs(r).some((k) => k.tre)).length;
+  const ds = R.filter((r) => !f || mocs(r).some((k) => f === 'tre' ? k.tre : k.ngay === f)).sort((a, b) => a.kh < b.kh ? -1 : a.kh > b.kh ? 1 : azMa(a.o, b.o));
   const hang = (r) => {
     const c = [];
     if (r.m.g.st !== 'khong') c.push(tdChipG(r.m.g, t));
@@ -909,41 +935,67 @@ function vLich() {
   };
   const nhanLoc = f === 'tre' ? 'Trễ' : f ? TH_NGAY[new Date(f + 'T00:00:00Z').getUTCDay()] + ' ' + dm(f) : '';
   const noHan = xepGapAZ(dangLam().filter((o) => !o.han));
-  return `<div class="card"><div class="wkH"><h2 class="h2i">${I('truck', 15)}Giao hàng và thu tiền</h2><span class="wnv"><button class="pv" data-tdgo="-1" aria-label="Về các ngày trước">${I('chev', 12)}</button><button data-tdgo="0">Hôm nay</button><button data-tdgo="1" aria-label="Sang các ngày tới">${I('chev', 12)}</button></span></div>
-  <div class="wkW"><div class="wkS" role="list" tabindex="0" aria-label="Dải ngày giao hàng và thu tiền, kéo ngang để xem các ngày tới">${cot.map((c) => tdCell(c, t)).join('')}</div></div>
-  <div class="wlg"><span>${I('truck', 11)}Giao hàng</span><span>${I('wallet', 11)}Thu tiền khách</span><span class="wsw">Vuốt sang trái để xem ngày tới</span></div>
+  const nutTre = nTre ? `<button class="cal-tre${f === 'tre' ? ' on' : ''}" type="button" data-tdn="tre" aria-pressed="${f === 'tre'}" aria-label="Trễ ${nTre} đơn, bấm để lọc danh sách">${I('alert', 12)}Trễ ${nTre} đơn</button>` : '';
+  return `<div class="card"><div class="cal-hd"><h2 class="h2i">${I('truck', 15)}Giao hàng và thu tiền</h2>${nutTre}</div>
+  <div class="cal-bar"><b class="cal-tt" aria-live="polite">${tdTenThang(S.tdTh)}</b><span class="cal-nv"><button class="pv" type="button" data-tdgo="-1" aria-label="Về tháng trước">${I('chev', 12)}</button><button type="button" data-tdgo="0"${S.tdTh === cur ? ' hidden' : ''}>Hôm nay</button><button class="nx" type="button" data-tdgo="1" aria-label="Sang tháng sau">${I('chev', 12)}</button></span></div>
+  <div class="cal-wd" aria-hidden="true">${TD_TUAN.map((w) => `<span${w === 0 ? ' class="cn"' : ''}>${TH_NGAY[w]}</span>`).join('')}</div>
+  <div class="cal-s" role="group" tabindex="0" data-cur="${cur}" aria-label="Lịch giao hàng và thu tiền, vuốt ngang để đổi tháng">${ths.map((k) => tdThang(k, byDay, t)).join('')}</div>
+  <div class="wlg"><span>${I('truck', 11)}Giao hàng</span><span>${I('wallet', 11)}Thu tiền khách</span><span class="wsw">Vuốt sang trái để sang tháng sau</span></div>
   ${f ? `<div class="tdf"><span>${I('cal', 12)}${esc(nhanLoc)} · ${ds.length} đơn</span><button data-tdn="">Xem tất cả</button></div>` : ''}
   ${ds.length ? `<div class="wl">${ds.map(hang).join('')}</div>` : `<div class="wr">${I('checkc', 14)}${f ? 'Không có đơn nào trong ngày này' : 'Không có đơn nào tới hạn giao hoặc thu tiền'}</div>`}</div>
   ${noHan.length ? `<div class="card"><div class="mut h2i" style="font-weight:600">${I('cal', 14)}Chưa có hạn giao (${noHan.length})</div>${noHan.map((o) => `<div class="nhg"><button class="nhm" data-open="${esc(o.ma)}">${esc(o.ma)}${o.hanText ? `<small>${esc(o.hanText)}</small>` : ''}</button>${hgForm(o, '', true)}</div>`).join('')}</div>` : ''}`;
 }
-/* dải ngày: nhớ chỗ đang kéo (giữ qua mỗi lần vẽ lại), kéo gần cuối thì vẽ thêm 14 ngày */
-function tdThem(w) {
-  const t = S.data && S.data.today, a = S.tdN || 0;
-  if (!t || a >= TD_MAX) return;
-  const b = Math.min(TD_MAX, a + 14); let h = '';
-  for (let i = a; i < b; i++) h += tdCell({ iso: addD(t, i), ds: [] }, t);
-  S.tdN = b; w.insertAdjacentHTML('beforeend', h);
+/* lịch tháng: nhớ tháng đang xem (S.tdTh) qua mỗi lần vẽ lại; tiêu đề, nút "Hôm nay" và chiều cao khung đi theo tháng đang hiện.
+   S.tdTh chỉ ghi khi khung đã dừng đúng ở một tháng (khi đang vuốt, hoặc trình duyệt tạm xê dịch lúc đổi cỡ màn hình, thì chưa ghi). */
+let tdW = 0, tdVe = '', tdUs = 0; /* tdW: bề ngang khung lần gần nhất (chỉ chỉnh lại khi xoay màn hình hoặc kéo cửa sổ, thanh địa chỉ co giãn thì không đụng tới); tdVe: tháng đang hiện trên tiêu đề; tdUs: lần cuối người dùng chạm / lăn / bấm phím vào lịch */
+function tdHien(w, i) {
+  const p = w.children[i]; if (!p) return;
+  tdVe = p.dataset.m;
+  const tt = document.querySelector('.cal-tt'); if (tt) tt.textContent = tdTenThang(tdVe);
+  const hn = document.querySelector('.cal-nv [data-tdgo="0"]'); if (hn) hn.hidden = tdVe === w.dataset.cur;
+  w.style.height = p.offsetHeight + 'px';
 }
-function tdCuon(w) {
-  if (!w.clientWidth) return;
-  S.tdX = w.scrollLeft;
-  if (w.scrollWidth - w.clientWidth - w.scrollLeft < w.clientWidth * 1.5) tdThem(w);
+function tdSau() {
+  const w = document.querySelector('.cal-s'); if (!w || !w.clientWidth) return;
+  const ps = [...w.children]; let i = ps.findIndex((p) => p.dataset.m === S.tdTh); if (i < 0) i = Math.max(0, ps.findIndex((p) => p.dataset.m === w.dataset.cur));
+  S.tdTh = ps[i] ? ps[i].dataset.m : S.tdTh;
+  tdW = w.clientWidth; w.scrollLeft = i * tdW; tdHien(w, i);
 }
-function tdSau() { const w = document.querySelector('.wkS'); if (!w || !w.clientWidth) return; if (S.tdX) w.scrollLeft = S.tdX; tdCuon(w); }
-document.addEventListener('scroll', (e) => { const w = e.target; if (w && w.classList && w.classList.contains('wkS')) tdCuon(w); }, { capture: true, passive: true });
+function tdDi(k) {
+  const w = document.querySelector('.cal-s'); if (!w || !w.clientWidth) return;
+  const ps = [...w.children], i = ps.findIndex((p) => p.dataset.m === tdVe);
+  const j = k === 0 ? ps.findIndex((p) => p.dataset.m === w.dataset.cur) : Math.max(0, Math.min(ps.length - 1, i + k));
+  if (j < 0) return;
+  tdUs = Date.now();
+  w.scrollTo({ left: j * w.clientWidth, behavior: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+['touchstart', 'touchmove', 'touchend', 'pointerdown', 'wheel'].forEach((n) => document.addEventListener(n, (e) => { if (e.target.closest && e.target.closest('.cal-s')) tdUs = Date.now(); }, { capture: true, passive: true }));
+/* người dùng vuốt (hoặc bấm ‹ ›): tiêu đề và chiều cao đi theo; S.tdTh chỉ ghi khi khung đã dừng đúng ở một tháng.
+   Trình duyệt tự xê dịch khung (đổi cỡ màn hình, dựng lại trang) mà không có thao tác nào của người dùng thì kéo về đúng tháng đã nhớ. */
+document.addEventListener('scroll', (e) => {
+  const w = e.target; if (!w || !w.classList || !w.classList.contains('cal-s') || !w.clientWidth) return;
+  const i = Math.round(w.scrollLeft / w.clientWidth), p = w.children[i]; if (!p) return;
+  if (Date.now() - tdUs > 2500) {
+    const ex = [...w.children].findIndex((q) => q.dataset.m === S.tdTh);
+    if (ex >= 0 && Math.abs(w.scrollLeft - ex * w.clientWidth) > 2) tdSau();
+    return;
+  }
+  if (p.dataset.m !== tdVe) tdHien(w, i);
+  if (Math.abs(w.scrollLeft - i * w.clientWidth) <= 2) S.tdTh = p.dataset.m;
+}, { capture: true, passive: true });
+window.addEventListener('resize', () => { const w = document.querySelector('.cal-s'); if (w && w.clientWidth && w.clientWidth !== tdW) tdSau(); }, { passive: true });
+document.addEventListener('keydown', (e) => {
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (!e.target.classList || !e.target.classList.contains('cal-s')) return;
+  e.preventDefault(); tdDi(e.key === 'ArrowRight' ? 1 : -1);
+});
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-open]')) return;
   const n = e.target.closest('[data-tdgo]');
-  if (n) {
-    const w = document.querySelector('.wkS'); if (!w) return;
-    const c = w.querySelector('.wc:not(.bad)'), cw = c ? c.offsetWidth + 3 : 40, k = +n.dataset.tdgo;
-    w.scrollTo({ left: k === 0 ? 0 : w.scrollLeft + k * cw * 7, behavior: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    return;
-  }
+  if (n) { tdDi(+n.dataset.tdgo); return; }
   const d = e.target.closest('[data-tdn]'); if (!d) return;
   S.tdNgay = S.tdNgay === d.dataset.tdn ? '' : d.dataset.tdn; render();
 });
-
 /* 20/12 anh Nix: sơ đồ cột: Số dư → + phải thu (đặt trên số dư) → − phải chi → (− chi cố định) → = còn lại.
    22/12 anh Nix: cột Phải chi (và cột Cố định/Khác nếu có) nằm sát đáy như Số dư và Còn lại, để so chiều cao cùng một mức.
    Nét đứt chỉ nối khi cột sau bắt đầu đúng ở mức cột trước kết thúc (Số dư → Phải thu). */
@@ -2446,7 +2498,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-25.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-25.02'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -4075,7 +4127,7 @@ document.addEventListener('click', (e) => {
   if (!t) return;
   if (t.dataset.open) { S.open = t.dataset.open; TQ_GON.delete(S.open); }
   else if (t.hasAttribute('data-close')) { TQ_GON.clear(); S.open = null; }
-  else if (t.dataset.view) { if (t.dataset.view !== S.view) { S.tdX = 0; S.tdNgay = ''; } S.view = t.dataset.view; S.open = null; store.set('la-view', S.view); window.scrollTo(0, 0); }
+  else if (t.dataset.view) { if (t.dataset.view !== S.view) { S.tdTh = ''; S.tdNgay = ''; } S.view = t.dataset.view; S.open = null; store.set('la-view', S.view); window.scrollTo(0, 0); }
   else if (t.dataset.fil) { S.fil = t.dataset.fil === 'Giao hàng' ? 'Run' : t.dataset.fil; S.view = 'tq'; }
   else if (t.hasAttribute('data-reload')) { lamMoiTatCa(); return; }
   render();
