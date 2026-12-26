@@ -493,7 +493,10 @@ div.gxi{cursor:default}
 @media (max-width:379px){.cal-nv .pv,.cal-nv .nx{display:none}}
 /* 26/12 anh Nix: "lịch tháng xếp theo chiều dọc, thứ 2 đến thứ 7 từ trên xuống dưới": mỗi tháng là 7 HÀNG (T2 … T7, CN) và mỗi CỘT là một tuần; cột đầu là nhãn thứ.
    Số cột tuần (--w) là 4 đến 6 tùy tháng nên ô ngày rộng hơn bản cũ (7 cột) khoảng 1,3 lần và tên đơn hiện được nhiều chữ hơn */
-.cal-p{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);grid-template-columns:18px repeat(var(--w,5),minmax(0,1fr));gap:3px}
+/* 26/12 (lần 2) anh Nix: "chiều dọc kéo dài xuống nữa được; chữ mã đơn nhỏ lại; ô ngày kéo bằng nhau hết, cho chiều dọc dài ra thành hình vuông":
+   mọi ô ngày là hình VUÔNG (aspect-ratio:1) nên 7 hàng cao bằng nhau; chiều cao tháng = 7 ô + khoảng cách và đổi theo bề ngang (ô rộng khoảng 50 đến 78 px trên điện thoại).
+   Ô không còn giãn theo nội dung: chip tên đơn tự thấp xuống cho vừa trong ô (tối đa 3 chip, chữ 7px; từ 700px chữ 9px). Ô không bao giờ quá 96px ở mọi bề ngang: màn hình rộng thì lưới nằm giữa thẻ (khung .cal-p vẫn rộng 100% để vuốt đúng tháng) */
+.cal-p{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);grid-template-columns:18px repeat(var(--w,5),minmax(0,96px));justify-content:center;gap:3px}
 .cal-w{display:flex;align-items:flex-start;justify-content:center;padding-top:5px;font-size:9px;font-weight:600;line-height:1;color:var(--nhat);text-transform:uppercase;letter-spacing:.02em}.cal-w.cn{color:var(--bad)}
 .cal-s{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scrollbar-width:none;transition:height .18s ease}
 /* vuốt tiếp ở tháng đầu / tháng cuối thì đứng yên, không để trình duyệt hiểu là lệnh lùi / tiến trang và thoát khỏi app (đặt ở gốc trang, chỉ khi có lịch; đặt ở chính khung lịch thì trình duyệt bỏ qua) */
@@ -503,23 +506,24 @@ html:has(.cal-s){overscroll-behavior-x:none}
 .cal-s:focus-visible{outline:2px solid var(--vang);outline-offset:2px;border-radius:9px}
 .cal-p{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
 .cal-b{display:block;min-height:1px}
-.cal-d{--cb:var(--kem);box-sizing:border-box;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0 0 3px;border-radius:8px;background:var(--kem);min-height:24px;border:1px solid transparent}
-.cal-h{display:flex;align-items:center;justify-content:flex-start;width:100%;margin:0;padding:2px 0 1px 2px;border:0;background:none;font:inherit;color:inherit;cursor:default}
+.cal-d{--cb:var(--kem);box-sizing:border-box;min-width:0;min-height:0;aspect-ratio:1/1;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0 0 2px;border-radius:8px;background:var(--kem);border:1px solid transparent}
+.cal-h{display:flex;flex:none;align-items:center;justify-content:flex-start;width:100%;margin:0;padding:2px 0 1px 2px;border:0;background:none;font:inherit;color:inherit;cursor:default}
 .cal-d.co,.cal-d.co .cal-h{cursor:pointer}
 .cal-h b{display:grid;place-items:center;min-width:16px;height:15px;padding:0 4px;box-sizing:border-box;border-radius:999px;font:700 11px/1 Spectral,Georgia,serif;color:var(--muc)}
 .cal-d.co:not(.qk){border-color:var(--vang)}
 .cal-d.hn .cal-h b{background:var(--son);color:var(--kem)}
 .cal-d.qk.co{--cb:var(--badb);background:var(--badb);border-color:transparent}.cal-d.qk.co .cal-h b{color:var(--bad)}
 .cal-d.on{box-shadow:inset 0 0 0 2px var(--son)}.cal-d.qk.co.on{box-shadow:inset 0 0 0 2px var(--bad)}
-.cal-h:focus-visible,.wo:focus-visible{outline:2px solid var(--vang);outline-offset:1px;border-radius:6px}
+.cal-h:focus-visible{outline:2px solid var(--vang);outline-offset:-2px;border-radius:6px}.wo:focus-visible{outline:1.5px solid var(--vang);outline-offset:-1.5px}
 /* 25/12 anh Nix: trong ô ngày ghi tên đơn bằng chữ, không dùng hình đại diện cho đỡ tốn chỗ. Mỗi việc một dòng: nền đen mực = giao hàng, nền xanh lá = thu tiền; tối đa 3 dòng, nhiều hơn thì 2 dòng và "+N" */
-.wt{display:flex;flex-direction:column;gap:2px;width:100%;min-width:0;box-sizing:border-box;padding:0 2px}
-.wo{display:flex;align-items:center;gap:2px;width:100%;min-width:0;height:14px;box-sizing:border-box;margin:0;padding:0 2px;border:0;border-radius:4px;background:var(--muc);color:#fff;font:inherit;font-size:8.5px;font-weight:700;letter-spacing:-.15px;line-height:1;text-align:left;cursor:pointer}
+.wt{display:flex;flex-direction:column;flex:1 1 0;min-height:0;gap:1.5px;width:100%;min-width:0;box-sizing:border-box;padding:0 1.5px;overflow:hidden}
+.wo{display:flex;align-items:center;gap:2px;flex:0 1 12px;width:100%;min-width:0;min-height:7px;box-sizing:border-box;margin:0;padding:0 2px;border:0;border-radius:3px;background:var(--muc);color:#fff;font:inherit;font-size:7px;font-weight:700;letter-spacing:-.1px;line-height:1;text-align:left;cursor:pointer}
 .wo.t{background:var(--ok)}
-.wo>span{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 8px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 8px),transparent)}
+.wo>span{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 6px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 6px),transparent)}
 .wo .ic{display:none;flex:none;width:9px;height:9px;stroke-width:2.4}
-.wmo{display:block;text-align:center;font-size:9px;font-weight:700;color:var(--nhat);line-height:1}.cal-d.qk.co .wmo{color:var(--bad)}
-@media (min-width:700px){.wt{gap:3px;padding:0 4px}.wo{height:17px;gap:4px;padding:0 6px;font-size:10px;letter-spacing:0}.wo .ic{display:block;width:10px;height:10px}.cal-d{min-height:36px}.cal-h b{min-width:20px;height:18px;font-size:12.5px}.cal-w{font-size:10px;padding-top:8px}.cal-p{grid-template-columns:26px repeat(var(--w,5),minmax(0,1fr))}}
+.wmo{display:block;flex:none;text-align:center;font-size:8px;font-weight:700;color:var(--nhat);line-height:1}.cal-d.qk.co .wmo{color:var(--bad)}
+@media (max-width:339px){.wo{font-size:6.5px}}
+@media (min-width:700px){.wt{gap:3px;padding:0 3px}.wo{flex-basis:15px;min-height:9px;gap:3px;padding:0 5px;font-size:9px;letter-spacing:0}.wo .ic{display:block;width:10px;height:10px}.wmo{font-size:10px}.cal-h b{min-width:20px;height:18px;font-size:12.5px}.cal-w{font-size:10px;padding-top:8px}.cal-p{grid-template-columns:26px repeat(var(--w,5),minmax(0,96px))}}
 .th.s26{width:26px;height:26px;border-radius:7px}.th.s26 em{font-size:8px;letter-spacing:.02em}
 .wlg{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:7px;font-size:10px;color:var(--nhat)}.wlg span{display:inline-flex;align-items:center;gap:4px}
 .lgs{flex:none;width:16px;height:9px;border-radius:3px;background:var(--muc)}.lgs.t{background:var(--ok)}
@@ -588,7 +592,7 @@ header .stats.st4 .st .ic{width:16px;height:16px}
 <div class="sov" id="sov" hidden role="dialog" aria-label="Tìm đơn hàng"><div class="stop"><div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E2A1E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Mã đơn, khách, sản phẩm…" aria-label="Từ khoá"><button id="sclr" aria-label="Xoá chữ" hidden>✕</button></div><button class="sx" id="sclose">Đóng</button></div><div class="sbody" id="sres"></div></div>
 <div class="sov" id="pov" hidden role="dialog" aria-labelledby="pov-t"><div class="stop"><button class="back" data-pback aria-label="Quay lại trang trước" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="pov-t" style="flex:1;color:var(--kem);font-size:14px;padding-left:4px">Lộc Ấn</b><button class="ib" data-reload aria-label="Làm mới" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button><button class="sx" id="pclose">Đóng</button></div><div class="sbody" id="pres"></div></div>
 
-<script src="trao-doi.js?v=2026-12-26.01"></script>
+<script src="trao-doi.js?v=2026-12-26.02"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -960,7 +964,7 @@ function tdHien(w, i) {
   tdVe = p.dataset.m;
   const tt = document.querySelector('.cal-tt'); if (tt) tt.textContent = tdTenThang(tdVe);
   const hn = document.querySelector('.cal-nv [data-tdgo="0"]'); if (hn) hn.hidden = tdVe === w.dataset.cur;
-  w.style.height = p.offsetHeight + 'px';
+  w.style.height = Math.ceil(p.getBoundingClientRect().height) + 'px'; /* ô vuông nên chiều cao tháng có số lẻ: làm tròn LÊN để hàng cuối không bị cắt mất nửa điểm ảnh */
 }
 function tdSau() {
   const w = document.querySelector('.cal-s'); if (!w || !w.clientWidth) return;
@@ -2584,7 +2588,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-26.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-26.02'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
