@@ -491,8 +491,10 @@ div.gxi{cursor:default}
 .cal-nv .pv .ic{transform:rotate(180deg)}
 @media (hover:none) and (pointer:coarse){.cal-nv .pv,.cal-nv .nx{display:none}}
 @media (max-width:379px){.cal-nv .pv,.cal-nv .nx{display:none}}
-.cal-wd,.cal-p{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-.cal-wd{margin-bottom:3px}.cal-wd span{text-align:center;font-size:9px;font-weight:600;color:var(--nhat);text-transform:uppercase;letter-spacing:.02em}.cal-wd .cn{color:var(--bad)}
+/* 26/12 anh Nix: "lịch tháng xếp theo chiều dọc, thứ 2 đến thứ 7 từ trên xuống dưới": mỗi tháng là 7 HÀNG (T2 … T7, CN) và mỗi CỘT là một tuần; cột đầu là nhãn thứ.
+   Số cột tuần (--w) là 4 đến 6 tùy tháng nên ô ngày rộng hơn bản cũ (7 cột) khoảng 1,3 lần và tên đơn hiện được nhiều chữ hơn */
+.cal-p{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);grid-template-columns:18px repeat(var(--w,5),minmax(0,1fr));gap:3px}
+.cal-w{display:flex;align-items:flex-start;justify-content:center;padding-top:5px;font-size:9px;font-weight:600;line-height:1;color:var(--nhat);text-transform:uppercase;letter-spacing:.02em}.cal-w.cn{color:var(--bad)}
 .cal-s{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scrollbar-width:none;transition:height .18s ease}
 /* vuốt tiếp ở tháng đầu / tháng cuối thì đứng yên, không để trình duyệt hiểu là lệnh lùi / tiến trang và thoát khỏi app (đặt ở gốc trang, chỉ khi có lịch; đặt ở chính khung lịch thì trình duyệt bỏ qua) */
 html:has(.cal-s){overscroll-behavior-x:none}
@@ -501,10 +503,10 @@ html:has(.cal-s){overscroll-behavior-x:none}
 .cal-s:focus-visible{outline:2px solid var(--vang);outline-offset:2px;border-radius:9px}
 .cal-p{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
 .cal-b{display:block;min-height:1px}
-.cal-d{--cb:var(--kem);box-sizing:border-box;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 5px;border-radius:9px;background:var(--kem);min-height:52px;border:1px solid transparent}
-.cal-h{display:grid;place-items:center;width:100%;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:default}
+.cal-d{--cb:var(--kem);box-sizing:border-box;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0 0 3px;border-radius:8px;background:var(--kem);min-height:24px;border:1px solid transparent}
+.cal-h{display:flex;align-items:center;justify-content:flex-start;width:100%;margin:0;padding:2px 0 1px 2px;border:0;background:none;font:inherit;color:inherit;cursor:default}
 .cal-d.co,.cal-d.co .cal-h{cursor:pointer}
-.cal-h b{display:grid;place-items:center;min-width:22px;height:22px;padding:0 3px;box-sizing:border-box;border-radius:999px;font:700 12.5px/1 Spectral,Georgia,serif;color:var(--muc)}
+.cal-h b{display:grid;place-items:center;min-width:16px;height:15px;padding:0 4px;box-sizing:border-box;border-radius:999px;font:700 11px/1 Spectral,Georgia,serif;color:var(--muc)}
 .cal-d.co:not(.qk){border-color:var(--vang)}
 .cal-d.hn .cal-h b{background:var(--son);color:var(--kem)}
 .cal-d.qk.co{--cb:var(--badb);background:var(--badb);border-color:transparent}.cal-d.qk.co .cal-h b{color:var(--bad)}
@@ -517,7 +519,7 @@ html:has(.cal-s){overscroll-behavior-x:none}
 .wo>span{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 8px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 8px),transparent)}
 .wo .ic{display:none;flex:none;width:9px;height:9px;stroke-width:2.4}
 .wmo{display:block;text-align:center;font-size:9px;font-weight:700;color:var(--nhat);line-height:1}.cal-d.qk.co .wmo{color:var(--bad)}
-@media (min-width:700px){.wt{gap:3px;padding:0 4px}.wo{height:17px;gap:4px;padding:0 6px;font-size:10px;letter-spacing:0}.wo .ic{display:block;width:10px;height:10px}.cal-d{min-height:62px}}
+@media (min-width:700px){.wt{gap:3px;padding:0 4px}.wo{height:17px;gap:4px;padding:0 6px;font-size:10px;letter-spacing:0}.wo .ic{display:block;width:10px;height:10px}.cal-d{min-height:36px}.cal-h b{min-width:20px;height:18px;font-size:12.5px}.cal-w{font-size:10px;padding-top:8px}.cal-p{grid-template-columns:26px repeat(var(--w,5),minmax(0,1fr))}}
 .th.s26{width:26px;height:26px;border-radius:7px}.th.s26 em{font-size:8px;letter-spacing:.02em}
 .wlg{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:7px;font-size:10px;color:var(--nhat)}.wlg span{display:inline-flex;align-items:center;gap:4px}
 .lgs{flex:none;width:16px;height:9px;border-radius:3px;background:var(--muc)}.lgs.t{background:var(--ok)}
@@ -586,7 +588,7 @@ header .stats.st4 .st .ic{width:16px;height:16px}
 <div class="sov" id="sov" hidden role="dialog" aria-label="Tìm đơn hàng"><div class="stop"><div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E2A1E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Mã đơn, khách, sản phẩm…" aria-label="Từ khoá"><button id="sclr" aria-label="Xoá chữ" hidden>✕</button></div><button class="sx" id="sclose">Đóng</button></div><div class="sbody" id="sres"></div></div>
 <div class="sov" id="pov" hidden role="dialog" aria-labelledby="pov-t"><div class="stop"><button class="back" data-pback aria-label="Quay lại trang trước" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="pov-t" style="flex:1;color:var(--kem);font-size:14px;padding-left:4px">Lộc Ấn</b><button class="ib" data-reload aria-label="Làm mới" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button><button class="sx" id="pclose">Đóng</button></div><div class="sbody" id="pres"></div></div>
 
-<script src="trao-doi.js?v=2026-12-25.03"></script>
+<script src="trao-doi.js?v=2026-12-26.01"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -855,6 +857,7 @@ function vTongQuan() {
    Bản 15:33: làm theo lịch tháng như Calendar trên iPhone. Mỗi tháng có đúng số ô bằng số ngày của tháng (28 đến 31), tuần bắt đầu từ T2;
    vuốt từ phải sang trái là sang tháng sau (vuốt ngược lại là tháng trước). Chạm 1 ngày có việc thì danh sách bên dưới chỉ còn đơn của ngày đó;
    nút "Trễ" ở đầu thẻ gom các việc đã quá hạn (ngày đã qua mà còn mở thì ô đó hiện màu đỏ); dưới lịch là danh sách đơn; dưới cùng vẫn là "Chưa có hạn giao".
+   Bản 26/12 8:45: lịch xếp theo chiều DỌC: thứ hai đến chủ nhật chạy từ trên xuống dưới (7 hàng), mỗi cột là một tuần; vuốt đổi tháng vẫn theo chiều ngang.
    Mỗi đơn có tối đa 2 mốc còn mở: giao hàng (đơn chưa giao, có hạn giao) và thu tiền (còn phải thu, có hạn thu hoặc đã trễ).
    "Đã giao" theo đúng luật của thẻ đơn (mocDon2): giaoXong, bước 8 xong, hoặc đơn đã sang Giao hàng / Done. */
 const TH_NGAY = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'], TH_DAI = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
@@ -897,13 +900,15 @@ function tdO(iso, ds, t) {
   const nhieu = ds.length > 3;
   return `<div class="${cls}" role="listitem" data-d="${iso}"${co ? ` data-tdn="${iso}"` : ` aria-label="${esc(ten)}"`}>${dau}<span class="wt">${(nhieu ? ds.slice(0, 2) : ds).map(o8).join('')}${nhieu ? `<span class="wmo">+${ds.length - 2}</span>` : ''}</span></div>`;
 }
-/* 1 tháng = 1 lưới 7 cột: chỗ trống đầu tháng (cho ngày 1 rơi đúng thứ) rồi đúng 28 đến 31 ô ngày */
+/* 1 tháng = 1 lưới XẾP DỌC (26/12 anh Nix: "thứ 2 đến thứ 7 là từ trên xuống dưới"): 7 hàng T2 … T7, CN và mỗi cột là một tuần.
+   Cột đầu là 7 nhãn thứ, rồi chỗ trống đầu tháng (cho ngày 1 rơi đúng hàng của thứ) rồi đúng 28 đến 31 ô ngày; lưới tự xếp theo cột (grid-auto-flow: column),
+   nên thứ tự trong mã vẫn là ngày 1, 2, 3 … Số tuần (cột) = 4 đến 6, đặt ở biến --w. */
 function tdThang(k, byDay, t) {
   const y = +k.slice(0, 4), m = +k.slice(5, 7), n = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const off = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
-  let h = '<i class="cal-b" aria-hidden="true"></i>'.repeat(off);
+  const off = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, tuan = Math.ceil((off + n) / 7);
+  let h = TD_TUAN.map((w) => `<span class="cal-w${w === 0 ? ' cn' : ''}" aria-hidden="true">${TH_NGAY[w]}</span>`).join('') + '<i class="cal-b" aria-hidden="true"></i>'.repeat(off);
   for (let d = 1; d <= n; d++) { const iso = k + '-' + String(d).padStart(2, '0'); h += tdO(iso, byDay[iso] || [], t); }
-  return `<div class="cal-p" role="list" aria-label="${tdTenThang(k)}" data-m="${k}">${h}</div>`;
+  return `<div class="cal-p" role="list" aria-label="${tdTenThang(k)}" data-m="${k}" style="--w:${tuan}">${h}</div>`;
 }
 function vLich() {
   const t = S.data.today, L = dangLam();
@@ -938,7 +943,6 @@ function vLich() {
   const noHan = xepGapAZ(dangLam().filter((o) => !o.han));
   /* 25/12 anh Nix: bỏ dòng tiêu đề "Giao hàng và thu tiền" và nút "Trễ n đơn" ở đầu thẻ; đơn trễ vẫn thấy ở ô ngày màu đỏ và ở nhãn "Giao trễ / Thu trễ" của danh sách */
   return `<div class="card"><div class="cal-bar"><b class="cal-tt" aria-live="polite">${tdTenThang(S.tdTh)}</b><span class="cal-nv"><button class="pv" type="button" data-tdgo="-1" aria-label="Về tháng trước">${I('chev', 12)}</button><button type="button" data-tdgo="0"${S.tdTh === cur ? ' hidden' : ''}>Hôm nay</button><button class="nx" type="button" data-tdgo="1" aria-label="Sang tháng sau">${I('chev', 12)}</button></span></div>
-  <div class="cal-wd" aria-hidden="true">${TD_TUAN.map((w) => `<span${w === 0 ? ' class="cn"' : ''}>${TH_NGAY[w]}</span>`).join('')}</div>
   <div class="cal-s" role="group" tabindex="0" data-cur="${cur}" aria-label="Lịch giao hàng và thu tiền, vuốt ngang để đổi tháng">${ths.map((k) => tdThang(k, byDay, t)).join('')}</div>
   <div class="wlg"><span><i class="lgs g" aria-hidden="true"></i>Giao hàng</span><span><i class="lgs t" aria-hidden="true"></i>Thu tiền khách</span><span class="wsw">Vuốt sang trái để sang tháng sau</span></div>
   ${f ? `<div class="tdf"><span>${I('cal', 12)}${esc(nhanLoc)} · ${ds.length} đơn</span><button data-tdn="">Xem tất cả</button></div>` : ''}
@@ -2580,7 +2584,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-25.03'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-26.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
