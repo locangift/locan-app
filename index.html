@@ -495,7 +495,7 @@ div.gxi{cursor:default}
    Số cột tuần (--w) là 4 đến 6 tùy tháng nên ô ngày rộng hơn bản cũ (7 cột) khoảng 1,3 lần và tên đơn hiện được nhiều chữ hơn */
 /* 26/12 (lần 2) anh Nix: "chiều dọc kéo dài xuống nữa được; chữ mã đơn nhỏ lại; ô ngày kéo bằng nhau hết, cho chiều dọc dài ra thành hình vuông":
    mọi ô ngày là hình VUÔNG (aspect-ratio:1) nên 7 hàng cao bằng nhau; chiều cao tháng = 7 ô + khoảng cách và đổi theo bề ngang (ô rộng khoảng 50 đến 78 px trên điện thoại).
-   Ô không còn giãn theo nội dung: chip tên đơn tự thấp xuống cho vừa trong ô (tối đa 3 chip, chữ 7px; từ 700px chữ 9px). Ô không bao giờ quá 96px ở mọi bề ngang: màn hình rộng thì lưới nằm giữa thẻ (khung .cal-p vẫn rộng 100% để vuốt đúng tháng) */
+   Ô không còn giãn theo nội dung: chip tên đơn tự thấp xuống cho vừa trong ô (tối đa 3 chip, chữ 7px; từ 700px chữ 9px). Từ 700px đến 999px ô không quá 96px, lưới nằm giữa thẻ (khung .cal-p vẫn rộng 100% để vuốt đúng tháng); từ 1000px (máy tính) ô to theo bề ngang, xem khối 27/12 bên dưới */
 .cal-p{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);grid-template-columns:18px repeat(var(--w,5),minmax(0,96px));justify-content:center;gap:3px}
 .cal-w{display:flex;align-items:flex-start;justify-content:center;padding-top:5px;font-size:9px;font-weight:600;line-height:1;color:var(--nhat);text-transform:uppercase;letter-spacing:.02em}.cal-w.cn{color:var(--bad)}
 .cal-s{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scrollbar-width:none;transition:height .18s ease}
@@ -524,6 +524,26 @@ html:has(.cal-s){overscroll-behavior-x:none}
 .wmo{display:block;flex:none;text-align:center;font-size:8px;font-weight:700;color:var(--nhat);line-height:1}.cal-d.qk.co .wmo{color:var(--bad)}
 @media (max-width:339px){.wo{font-size:6.5px}}
 @media (min-width:700px){.wt{gap:3px;padding:0 3px}.wo{flex-basis:15px;min-height:9px;gap:3px;padding:0 5px;font-size:9px;letter-spacing:0}.wo .ic{display:block;width:10px;height:10px}.wmo{font-size:10px}.cal-h b{min-width:20px;height:18px;font-size:12.5px}.cal-w{font-size:10px;padding-top:8px}.cal-p{grid-template-columns:26px repeat(var(--w,5),minmax(0,96px))}}
+/* 27/12 anh Nix: "đối với màn hình máy tính, hiển thị calendar full chiều ngang của màn hình luôn, các ô ngày làm bự ra". Từ 1000px (cỡ máy tính của app):
+   - trang Tiến độ dùng hết bề ngang cửa sổ (lề 12px mỗi bên như cũ); riêng thẻ "Chưa có hạn giao" giữ đúng khổ cũ (tối đa 1296px, nằm giữa) để ô nhập ngày không bị kéo dài ra;
+   - lưới lịch trải hết bề ngang thẻ: cột đầu là nhãn thứ (44px), mỗi tuần một cột rộng bằng nhau (1fr); ô vẫn VUÔNG nên cạnh ô --cs = (bề ngang − nhãn − khoảng cách) / số tuần;
+   - --cs đo bằng đơn vị khung (cqw) của chính tháng đó, nên số ngày, mã đơn, icon, khoảng cách và nhãn thứ đều to theo ô, không cần JS; mỗi ô hiện tối đa 6 mốc (tdO) */
+@media (min-width:1000px){
+  main:has(.cal-s){max-width:none}
+  main:has(.cal-s)>.card:not(:first-child){max-width:1296px;margin-left:auto;margin-right:auto}
+  .cal-p{container-type:inline-size;--gp:clamp(4px,.4vw,9px);--lb:44px;grid-template-columns:var(--lb) repeat(var(--w,5),minmax(0,1fr));gap:var(--gp);
+    --cs:calc((100cqw - var(--lb) - var(--w,5) * var(--gp)) / var(--w,5));
+    --pd:clamp(3px,calc(var(--cs) * .03),11px);--ds:clamp(13px,calc(var(--cs) * .062),24px);--fz:clamp(9.5px,calc(var(--cs) * .044),17px);--ch:clamp(17px,calc(var(--cs) * .095),38px);--lf:clamp(11px,calc(var(--cs) * .04),15px);--tp:clamp(3px,calc(var(--cs) * .02),8px)}
+  .cal-d{border-radius:clamp(8px,calc(var(--cs) * .035),16px)}
+  .cal-h{padding:var(--tp) 0 0 var(--pd)}
+  .cal-h b{min-width:calc(var(--ds) * 1.7);height:calc(var(--ds) * 1.45);padding:0 calc(var(--ds) * .4);font-size:var(--ds)}
+  .cal-w{font-size:var(--lf);padding-top:calc(1px + var(--tp) + var(--ds) * .725 - var(--lf) * .5)}
+  .wt{gap:clamp(2px,calc(var(--cs) * .012),5px);padding:0 var(--pd)}
+  .wo{flex:0 1 var(--ch);min-height:14px;gap:clamp(3px,calc(var(--fz) * .4),7px);padding:0 calc(var(--pd) * 1.4);border-radius:clamp(3px,calc(var(--cs) * .015),7px);font-size:var(--fz)}
+  .wo .ic{width:calc(var(--fz) * 1.15);height:calc(var(--fz) * 1.15)}
+  .wo>span{line-height:1.3}
+  .wmo{font-size:clamp(10px,calc(var(--cs) * .04),16px)}
+}
 .th.s26{width:26px;height:26px;border-radius:7px}.th.s26 em{font-size:8px;letter-spacing:.02em}
 .wlg{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:7px;font-size:10px;color:var(--nhat)}.wlg span{display:inline-flex;align-items:center;gap:4px}
 .lgs{flex:none;width:16px;height:9px;border-radius:3px;background:var(--muc)}.lgs.t{background:var(--ok)}
@@ -592,7 +612,7 @@ header .stats.st4 .st .ic{width:16px;height:16px}
 <div class="sov" id="sov" hidden role="dialog" aria-label="Tìm đơn hàng"><div class="stop"><div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E2A1E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Mã đơn, khách, sản phẩm…" aria-label="Từ khoá"><button id="sclr" aria-label="Xoá chữ" hidden>✕</button></div><button class="sx" id="sclose">Đóng</button></div><div class="sbody" id="sres"></div></div>
 <div class="sov" id="pov" hidden role="dialog" aria-labelledby="pov-t"><div class="stop"><button class="back" data-pback aria-label="Quay lại trang trước" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="pov-t" style="flex:1;color:var(--kem);font-size:14px;padding-left:4px">Lộc Ấn</b><button class="ib" data-reload aria-label="Làm mới" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button><button class="sx" id="pclose">Đóng</button></div><div class="sbody" id="pres"></div></div>
 
-<script src="trao-doi.js?v=2026-12-26.02"></script>
+<script src="trao-doi.js?v=2026-12-27.01"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -894,15 +914,17 @@ const tdChipT = (k, t) => {
 };
 /* 1 ô ngày: ds = các mốc còn mở rơi vào ngày đó. 25/12 anh Nix: ghi TÊN ĐƠN bằng chữ, không dùng hình đại diện (tốn chỗ):
    mỗi mốc một dòng (nền đen mực = giao hàng, nền xanh lá = thu tiền), tối đa 3 dòng; nhiều hơn 3 mốc thì hiện 2 dòng rồi "+N".
+   27/12 (máy tính, từ 1000px, ô to): tối đa 6 dòng; nhiều hơn 6 mốc thì hiện 5 dòng rồi "+N". Số dòng theo cỡ màn hình lúc vẽ (TD_RONG); qua mốc 1000px thì vẽ lại.
    Ngày đã qua mà còn mở là trễ nên ô hiện màu đỏ. */
+const TD_RONG = window.matchMedia ? matchMedia('(min-width:1000px)') : { matches: false };
 function tdO(iso, ds, t) {
   const co = ds.length > 0, w = new Date(iso + 'T00:00:00Z').getUTCDay(), ten = TH_DAI[w] + ' ' + dm(iso);
   const cls = 'cal-d' + (iso === t ? ' hn' : iso < t ? ' qk' : '') + (co ? ' co' : '') + (S.tdNgay === iso ? ' on' : '');
   const o8 = (e) => `<button class="wo ${e.loai}" type="button" data-open="${esc(e.o.ma)}" title="${esc(e.o.ma + ' · ' + e.tx)}" aria-label="${esc(e.o.ma + ' · ' + e.tx)}">${I(e.loai === 'g' ? 'truck' : 'wallet', 9)}<span>${esc(e.o.ma)}</span></button>`;
   const so = `<b>${+iso.slice(8)}</b>`;
   const dau = co ? `<button class="cal-h" type="button" aria-label="${esc(ten + ': ' + ds.length + ' việc, bấm để lọc danh sách')}">${so}</button>` : `<div class="cal-h">${so}</div>`;
-  const nhieu = ds.length > 3;
-  return `<div class="${cls}" role="listitem" data-d="${iso}"${co ? ` data-tdn="${iso}"` : ` aria-label="${esc(ten)}"`}>${dau}<span class="wt">${(nhieu ? ds.slice(0, 2) : ds).map(o8).join('')}${nhieu ? `<span class="wmo">+${ds.length - 2}</span>` : ''}</span></div>`;
+  const cap = TD_RONG.matches ? 6 : 3, nhieu = ds.length > cap;
+  return `<div class="${cls}" role="listitem" data-d="${iso}"${co ? ` data-tdn="${iso}"` : ` aria-label="${esc(ten)}"`}>${dau}<span class="wt">${(nhieu ? ds.slice(0, cap - 1) : ds).map(o8).join('')}${nhieu ? `<span class="wmo">+${ds.length - (cap - 1)}</span>` : ''}</span></div>`;
 }
 /* 1 tháng = 1 lưới XẾP DỌC (26/12 anh Nix: "thứ 2 đến thứ 7 là từ trên xuống dưới"): 7 hàng T2 … T7, CN và mỗi cột là một tuần.
    Cột đầu là 7 nhãn thứ, rồi chỗ trống đầu tháng (cho ngày 1 rơi đúng hàng của thứ) rồi đúng 28 đến 31 ô ngày; lưới tự xếp theo cột (grid-auto-flow: column),
@@ -1074,6 +1096,9 @@ document.addEventListener('scroll', (e) => {
   if (Math.abs(w.scrollLeft - tdPos(w, i)) <= 2) S.tdTh = p.dataset.m;
 }, { capture: true, passive: true });
 window.addEventListener('resize', () => { const w = document.querySelector('.cal-s'); if (w && w.clientWidth && w.clientWidth !== tdW) tdSau(); }, { passive: true });
+/* 27/12: qua mốc 1000px (kéo cửa sổ, xoay máy tính bảng) thì số dòng tối đa mỗi ô đổi (3 ↔ 6) nên vẽ lại lịch một lần */
+const tdQua = () => { if (S.data && document.querySelector('.cal-s')) render(); };
+if (TD_RONG.addEventListener) TD_RONG.addEventListener('change', tdQua); else if (TD_RONG.addListener) TD_RONG.addListener(tdQua);
 document.addEventListener('keydown', (e) => {
   if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
   if (!e.target.classList || !e.target.classList.contains('cal-s')) return;
@@ -2588,7 +2613,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-26.02'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-27.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
