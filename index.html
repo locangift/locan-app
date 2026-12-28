@@ -526,23 +526,33 @@ html:has(.cal-s){overscroll-behavior-x:none}
 @media (min-width:700px){.wt{gap:3px;padding:0 3px}.wo{flex-basis:15px;min-height:9px;gap:3px;padding:0 5px;font-size:9px;letter-spacing:0}.wo .ic{display:block;width:10px;height:10px}.wmo{font-size:10px}.cal-h b{min-width:20px;height:18px;font-size:12.5px}.cal-w{font-size:10px;padding-top:8px}.cal-p{grid-template-columns:26px repeat(var(--w,5),minmax(0,96px))}}
 /* 27/12 anh Nix: "đối với màn hình máy tính, hiển thị calendar full chiều ngang của màn hình luôn, các ô ngày làm bự ra". Từ 1000px (cỡ máy tính của app):
    - trang Tiến độ dùng hết bề ngang cửa sổ (lề 12px mỗi bên như cũ); riêng thẻ "Chưa có hạn giao" giữ đúng khổ cũ (tối đa 1296px, nằm giữa) để ô nhập ngày không bị kéo dài ra;
-   - lưới lịch trải hết bề ngang thẻ: cột đầu là nhãn thứ (44px), mỗi tuần một cột rộng bằng nhau (1fr); ô vẫn VUÔNG nên cạnh ô --cs = (bề ngang − nhãn − khoảng cách) / số tuần;
-   - --cs đo bằng đơn vị khung (cqw) của chính tháng đó, nên số ngày, mã đơn, icon, khoảng cách và nhãn thứ đều to theo ô, không cần JS; mỗi ô hiện tối đa 6 mốc (tdO) */
+   - lưới lịch trải hết bề ngang thẻ: cột đầu là nhãn thứ, mỗi tuần một cột rộng bằng nhau (1fr).
+   28/12 anh Nix: "calendar trên desktop bự quá, làm sao cho hài hoà lại đi" (bản .27.01 làm ô VUÔNG nên tháng cao 2.552px ở màn 1920x1080 và chữ 15,7px trong khi cả app dùng 12,5px).
+   Nay: ô vẫn trải hết bề ngang nhưng CHIỀU CAO Ô THEO CHIỀU CAO CỬA SỔ (--rh) để cả tháng nằm gọn trong một màn hình, kiểu lịch tháng của Google Calendar:
+     --rh = (chiều cao cửa sổ − phần trên lưới 120px − thanh tab dưới 84px − 12px chừa − 6 khoảng cách) / 7, kẹp trong 60px đến 150px, và không bao giờ cao hơn bề rộng ô (--cs: cửa sổ cao mà hẹp thì ô vẫn vuông);
+   - số ngày nằm bên trái ô, các dòng đơn nằm bên phải số ngày (tận dụng bề ngang rộng, ô thấp vẫn chứa được nhiều dòng);
+   - chữ, chip, số ngày, nhãn thứ đều theo --rh (chặn trên 13,5px / 17px, chặn dưới 10,8px / 12px) nên cùng cỡ với phần còn lại của app (chữ 12,5px), không phình theo bề ngang;
+   - --cs / --rh dùng đơn vị khung (cqw) của chính tháng đó nên chỉ dùng trong các thuộc tính của phần tử con của .cal-p; số dòng thấy được trong mỗi ô do tdFit (JS) đo thật;
+   - chiều cao cửa sổ tính bằng dvh khi trình duyệt có (thanh địa chỉ co giãn của máy tính bảng), không có thì dùng vh. */
 @media (min-width:1000px){
   main:has(.cal-s){max-width:none}
   main:has(.cal-s)>.card:not(:first-child){max-width:1296px;margin-left:auto;margin-right:auto}
-  .cal-p{container-type:inline-size;--gp:clamp(4px,.4vw,9px);--lb:44px;grid-template-columns:var(--lb) repeat(var(--w,5),minmax(0,1fr));gap:var(--gp);
+  .cal-p{container-type:inline-size;--vh:1vh;--gp:clamp(4px,.3vw,8px);--lb:36px;grid-template-columns:var(--lb) repeat(var(--w,5),minmax(0,1fr));gap:var(--gp);
     --cs:calc((100cqw - var(--lb) - var(--w,5) * var(--gp)) / var(--w,5));
-    --pd:clamp(3px,calc(var(--cs) * .03),11px);--ds:clamp(13px,calc(var(--cs) * .062),24px);--fz:clamp(9.5px,calc(var(--cs) * .044),17px);--ch:clamp(17px,calc(var(--cs) * .095),38px);--lf:clamp(11px,calc(var(--cs) * .04),15px);--tp:clamp(3px,calc(var(--cs) * .02),8px)}
-  .cal-d{border-radius:clamp(8px,calc(var(--cs) * .035),16px)}
-  .cal-h{padding:var(--tp) 0 0 var(--pd)}
+    --rh:min(var(--cs),clamp(60px,calc((100 * var(--vh) - 216px - 6 * var(--gp)) / 7),150px));
+    --ds:clamp(12px,calc(var(--rh) * .125),17px);--ch:clamp(18px,calc(var(--rh) * .17),24px);--fz:clamp(10.8px,calc(var(--ch) * .6),13.5px);
+    --lf:clamp(11px,calc(var(--rh) * .1),13px);--pd:clamp(3px,calc(var(--rh) * .04),7px);--tp:clamp(3px,calc(var(--rh) * .03),6px)}
+  @supports (height:1dvh){.cal-p{--vh:1dvh}}
+  .cal-d{height:var(--rh);aspect-ratio:auto;flex-direction:row;align-items:stretch;border-radius:clamp(8px,calc(var(--rh) * .08),12px)}
+  .cal-h{flex:none;width:auto;align-self:flex-start;padding:var(--tp) 0 0 var(--pd)}
   .cal-h b{min-width:calc(var(--ds) * 1.7);height:calc(var(--ds) * 1.45);padding:0 calc(var(--ds) * .4);font-size:var(--ds)}
   .cal-w{font-size:var(--lf);padding-top:calc(1px + var(--tp) + var(--ds) * .725 - var(--lf) * .5)}
-  .wt{gap:clamp(2px,calc(var(--cs) * .012),5px);padding:0 var(--pd)}
-  .wo{flex:0 1 var(--ch);min-height:14px;gap:clamp(3px,calc(var(--fz) * .4),7px);padding:0 calc(var(--pd) * 1.4);border-radius:clamp(3px,calc(var(--cs) * .015),7px);font-size:var(--fz)}
+  .wt{gap:clamp(2px,calc(var(--rh) * .02),3px);padding:var(--tp) var(--pd) var(--tp) calc(var(--pd) * .6)}
+  .wo{flex:0 0 var(--ch);min-height:0;gap:clamp(3px,calc(var(--fz) * .4),6px);padding:0 calc(var(--pd) * 1.6);border-radius:clamp(3px,calc(var(--ch) * .2),6px);font-size:var(--fz)}
   .wo .ic{width:calc(var(--fz) * 1.15);height:calc(var(--fz) * 1.15)}
   .wo>span{line-height:1.3}
-  .wmo{font-size:clamp(10px,calc(var(--cs) * .04),16px)}
+  .wo[hidden],.wmo[hidden]{display:none}
+  .wmo{font-size:clamp(10px,calc(var(--ch) * .55),12px);text-align:left;padding-left:calc(var(--pd) * 1.6)}
 }
 .th.s26{width:26px;height:26px;border-radius:7px}.th.s26 em{font-size:8px;letter-spacing:.02em}
 .wlg{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:7px;font-size:10px;color:var(--nhat)}.wlg span{display:inline-flex;align-items:center;gap:4px}
@@ -612,7 +622,7 @@ header .stats.st4 .st .ic{width:16px;height:16px}
 <div class="sov" id="sov" hidden role="dialog" aria-label="Tìm đơn hàng"><div class="stop"><div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E2A1E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Mã đơn, khách, sản phẩm…" aria-label="Từ khoá"><button id="sclr" aria-label="Xoá chữ" hidden>✕</button></div><button class="sx" id="sclose">Đóng</button></div><div class="sbody" id="sres"></div></div>
 <div class="sov" id="pov" hidden role="dialog" aria-labelledby="pov-t"><div class="stop"><button class="back" data-pback aria-label="Quay lại trang trước" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="pov-t" style="flex:1;color:var(--kem);font-size:14px;padding-left:4px">Lộc Ấn</b><button class="ib" data-reload aria-label="Làm mới" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button><button class="sx" id="pclose">Đóng</button></div><div class="sbody" id="pres"></div></div>
 
-<script src="trao-doi.js?v=2026-12-27.01"></script>
+<script src="trao-doi.js?v=2026-12-28.01"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -914,17 +924,41 @@ const tdChipT = (k, t) => {
 };
 /* 1 ô ngày: ds = các mốc còn mở rơi vào ngày đó. 25/12 anh Nix: ghi TÊN ĐƠN bằng chữ, không dùng hình đại diện (tốn chỗ):
    mỗi mốc một dòng (nền đen mực = giao hàng, nền xanh lá = thu tiền), tối đa 3 dòng; nhiều hơn 3 mốc thì hiện 2 dòng rồi "+N".
-   27/12 (máy tính, từ 1000px, ô to): tối đa 6 dòng; nhiều hơn 6 mốc thì hiện 5 dòng rồi "+N". Số dòng theo cỡ màn hình lúc vẽ (TD_RONG); qua mốc 1000px thì vẽ lại.
+   28/12 (máy tính, từ 1000px): chiều cao ô theo chiều cao cửa sổ nên số dòng nhìn thấy do tdFit đo ô thật (xem bên dưới); tdO chỉ vẽ sẵn tối đa TD_TOIDA dòng, kèm số mốc thật (data-n) và một "+N" đang ẩn.
+   Số dòng theo cỡ màn hình lúc vẽ (TD_RONG); qua mốc 1000px thì vẽ lại.
    Ngày đã qua mà còn mở là trễ nên ô hiện màu đỏ. */
 const TD_RONG = window.matchMedia ? matchMedia('(min-width:1000px)') : { matches: false };
+const TD_TOIDA = 8; /* máy tính: số dòng vẽ sẵn tối đa trong một ô (tdFit chỉ giữ những dòng vừa ô) */
 function tdO(iso, ds, t) {
   const co = ds.length > 0, w = new Date(iso + 'T00:00:00Z').getUTCDay(), ten = TH_DAI[w] + ' ' + dm(iso);
   const cls = 'cal-d' + (iso === t ? ' hn' : iso < t ? ' qk' : '') + (co ? ' co' : '') + (S.tdNgay === iso ? ' on' : '');
   const o8 = (e) => `<button class="wo ${e.loai}" type="button" data-open="${esc(e.o.ma)}" title="${esc(e.o.ma + ' · ' + e.tx)}" aria-label="${esc(e.o.ma + ' · ' + e.tx)}">${I(e.loai === 'g' ? 'truck' : 'wallet', 9)}<span>${esc(e.o.ma)}</span></button>`;
   const so = `<b>${+iso.slice(8)}</b>`;
   const dau = co ? `<button class="cal-h" type="button" aria-label="${esc(ten + ': ' + ds.length + ' việc, bấm để lọc danh sách')}">${so}</button>` : `<div class="cal-h">${so}</div>`;
-  const cap = TD_RONG.matches ? 6 : 3, nhieu = ds.length > cap;
-  return `<div class="${cls}" role="listitem" data-d="${iso}"${co ? ` data-tdn="${iso}"` : ` aria-label="${esc(ten)}"`}>${dau}<span class="wt">${(nhieu ? ds.slice(0, cap - 1) : ds).map(o8).join('')}${nhieu ? `<span class="wmo">+${ds.length - (cap - 1)}</span>` : ''}</span></div>`;
+  const pc = TD_RONG.matches, cap = 3, nhieu = !pc && ds.length > cap;
+  const chips = pc ? ds.slice(0, TD_TOIDA) : (nhieu ? ds.slice(0, cap - 1) : ds);
+  const more = pc ? (co ? '<span class="wmo" hidden></span>' : '') : (nhieu ? `<span class="wmo">+${ds.length - (cap - 1)}</span>` : '');
+  return `<div class="${cls}" role="listitem" data-d="${iso}"${co ? ` data-tdn="${iso}"` : ` aria-label="${esc(ten)}"`}>${dau}<span class="wt"${pc && co ? ` data-n="${ds.length}"` : ''}>${chips.map(o8).join('')}${more}</span></div>`;
+}
+/* 28/12 anh Nix: "calendar trên desktop bự quá, làm sao cho hài hoà lại đi". Máy tính (từ 1000px): chiều cao ô theo chiều cao cửa sổ (CSS: --rh) nên số dòng nhìn thấy
+   trong ô không cố định. tdFit đo ô thật rồi chỉ giữ những dòng vừa: mốc vừa hết thì ghi đủ; không vừa thì bớt dòng cuối để nhường chỗ cho "+N" (N = số mốc thật còn lại).
+   Mọi ô cùng cao, cùng cỡ chip nên chỉ đo MỘT lần (ô đầu có mốc) rồi áp cho mọi ô; chạy sau mỗi lần vẽ và khi đổi cỡ cửa sổ. Điện thoại không dùng (số dòng cố định ở tdO). */
+function tdFit() {
+  if (!TD_RONG.matches) return;
+  const cs = [...document.querySelectorAll('.cal-s .cal-d[data-tdn]')]; if (!cs.length) return;
+  cs.forEach((c) => { c.querySelectorAll('.wo[hidden]').forEach((x) => { x.hidden = false; }); const m = c.querySelector('.wmo'); if (m) m.hidden = true; });
+  const c0 = cs[0], wt = c0.querySelector('.wt'), o0 = c0.querySelector('.wo'), m0 = c0.querySelector('.wmo'); if (!wt || !o0 || !m0) return;
+  const sw = getComputedStyle(wt), hav = wt.clientHeight - (parseFloat(sw.paddingTop) || 0) - (parseFloat(sw.paddingBottom) || 0), hch = o0.getBoundingClientRect().height, gap = parseFloat(sw.rowGap) || 0;
+  m0.textContent = '+9'; m0.hidden = false; const hmo = m0.getBoundingClientRect().height; m0.hidden = true;
+  if (!hav || !hch) return;
+  const dua = Math.max(1, Math.floor((hav + gap + .5) / (hch + gap))), nhuong = Math.max(1, Math.floor((hav - hmo + .5) / (hch + gap)));
+  cs.forEach((c) => {
+    const w = c.querySelector('.wt'), n = +w.dataset.n || 0, os = w.querySelectorAll('.wo'), m = w.querySelector('.wmo');
+    if (n <= dua) return;
+    const v = Math.min(nhuong, os.length);
+    os.forEach((x, k) => { if (k >= v) x.hidden = true; });
+    m.textContent = '+' + (n - v); m.hidden = false;
+  });
 }
 /* 1 tháng = 1 lưới XẾP DỌC (26/12 anh Nix: "thứ 2 đến thứ 7 là từ trên xuống dưới"): 7 hàng T2 … T7, CN và mỗi cột là một tuần.
    Cột đầu là 7 nhãn thứ, rồi chỗ trống đầu tháng (cho ngày 1 rơi đúng hàng của thứ) rồi đúng 28 đến 31 ô ngày; lưới tự xếp theo cột (grid-auto-flow: column),
@@ -1095,7 +1129,12 @@ document.addEventListener('scroll', (e) => {
   if (p.dataset.m !== tdVe) tdHien(w, i);
   if (Math.abs(w.scrollLeft - tdPos(w, i)) <= 2) S.tdTh = p.dataset.m;
 }, { capture: true, passive: true });
-window.addEventListener('resize', () => { const w = document.querySelector('.cal-s'); if (w && w.clientWidth && w.clientWidth !== tdW) tdSau(); }, { passive: true });
+/* 28/12: trên máy tính chiều cao ô theo chiều cao cửa sổ, nên đổi chiều cao (không chỉ bề ngang) cũng phải đo lại số dòng trong ô và chiều cao khung tháng */
+let tdFR = 0;
+window.addEventListener('resize', () => {
+  const w = document.querySelector('.cal-s'); if (!w || !w.clientWidth) return;
+  if (TD_RONG.matches) { cancelAnimationFrame(tdFR); tdFR = requestAnimationFrame(() => { tdFit(); tdSau(); }); } else if (w.clientWidth !== tdW) tdSau();
+}, { passive: true });
 /* 27/12: qua mốc 1000px (kéo cửa sổ, xoay máy tính bảng) thì số dòng tối đa mỗi ô đổi (3 ↔ 6) nên vẽ lại lịch một lần */
 const tdQua = () => { if (S.data && document.querySelector('.cal-s')) render(); };
 if (TD_RONG.addEventListener) TD_RONG.addEventListener('change', tdQua); else if (TD_RONG.addListener) TD_RONG.addListener(tdQua);
@@ -2173,6 +2212,7 @@ function render() {
   paintNoteBtn();
   document.querySelectorAll('[data-reload]').forEach((b) => b.classList.toggle('spin', !!S.busy));
   navGhi(cuY);
+  tdFit();
   tdSau();
 }
 
@@ -2613,7 +2653,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-27.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-28.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
