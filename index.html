@@ -318,6 +318,7 @@ html.noel header{box-shadow:inset 0 -2px 0 #fff}
 .ksdl{margin:0;display:grid;grid-template-columns:minmax(96px,auto) minmax(0,1fr);gap:6px 14px;font-size:12px}.ksdl dt{color:var(--nhat)}.ksdl dd{margin:0;overflow-wrap:anywhere}.ksdl a{color:var(--son);font-weight:600}.ksdl .kszl{margin-left:8px;font-size:11px;border:1px solid var(--nga);border-radius:999px;padding:1px 9px;text-decoration:none;color:#0068FF}
 .ksdon{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:var(--kem);border-radius:10px;padding:9px 12px;font:inherit;font-size:12px;color:inherit;cursor:pointer}.ksdon span{flex:1;min-width:0}.ksdon small{display:block;color:var(--nhat);font-size:11px}.ksdon em{font-style:normal;color:var(--son);font-weight:600;font-size:11.5px;white-space:nowrap}
 .ksdot{width:8px;height:8px;border-radius:50%;flex:none;background:#2B5F9E}.ksdot.t-bid{background:#2F7A4B}.ksdot.t-done{background:#B9AE9F}.ksdot.t-fail{background:#D9CFC0}
+.nccmore{margin-top:6px}.nccmore summary{cursor:pointer;font-size:12px;color:var(--son);padding:6px 2px}.nccmore .ksgd{margin-top:6px}.nccxl{margin-top:8px}.nccxl-all{margin:0 0 10px}
 .ksgd{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;background:var(--kem);border-radius:10px;padding:9px 12px;font-size:12px}.ksgd small{display:block;color:var(--nhat);font-size:11px}.ksgd b{white-space:nowrap;color:#2F7A4B;font-variant-numeric:tabular-nums}.ksgd b.am{color:#B3261E}
 nav.tabs .tab{white-space:nowrap}.stats.st4{grid-template-columns:repeat(5,minmax(0,1fr))}.st.hot.sap{color:var(--warn)}.st.stcho{cursor:default;flex-direction:row;align-items:center;gap:4px;flex-wrap:wrap}.stcho>span{font-size:11px;opacity:.85;margin-right:2px}.stcho button{border:0;background:rgba(247,242,233,.16);color:var(--kem);border-radius:999px;padding:2px 9px;font:inherit;font-size:11px;cursor:pointer;white-space:nowrap}.stcho button b{font-family:Spectral,serif;font-size:14px;margin-right:4px}.stcho button[aria-pressed=true]{background:var(--kem);color:var(--son)}.st[aria-pressed=true]{outline:2px solid var(--kem);outline-offset:1px}
 @media (max-width:999px){.stats.st4{grid-template-columns:repeat(4,minmax(0,1fr))}.stats.st4 .stcho{grid-column:1/-1;justify-content:flex-start}.stats.st4 .st:not(.stcho){flex-direction:column;align-items:flex-start;gap:0}.stats.st4 .st:not(.stcho) span{white-space:normal}}
@@ -626,7 +627,7 @@ header .stats.st4 .st .ic{width:16px;height:16px}
 <div class="sov" id="sov" hidden role="dialog" aria-label="Tìm đơn hàng"><div class="stop"><div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E2A1E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Mã đơn, khách, sản phẩm…" aria-label="Từ khoá"><button id="sclr" aria-label="Xoá chữ" hidden>✕</button></div><button class="sx" id="sclose">Đóng</button></div><div class="sbody" id="sres"></div></div>
 <div class="sov" id="pov" hidden role="dialog" aria-labelledby="pov-t"><div class="stop"><button class="back" data-pback aria-label="Quay lại trang trước" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="pov-t" style="flex:1;color:var(--kem);font-size:14px;padding-left:4px">Lộc Ấn</b><button class="ib" data-reload aria-label="Làm mới" style="width:40px;height:40px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button><button class="sx" id="pclose">Đóng</button></div><div class="sbody" id="pres"></div></div>
 
-<script src="trao-doi.js?v=2026-12-30.01"></script>
+<script src="trao-doi.js?v=2026-12-31.01"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -2367,11 +2368,22 @@ function nhomNcc(n) {
   return 'khac';
 }
 const TEN_NHOM = { in: 'In ấn', giay: 'Giấy · vật tư', gc: 'Gia công · thành phẩm', khuon: 'Khuôn · kẽm', vc: 'Vận chuyển', khac: 'Khác' };
-function nccChi(n) {
-  const kh = [nd(n.ten), nd(n.ma)].filter((x) => x.length >= 3), out = [], gd = (S.data && S.data.gd) || {};
-  Object.keys(gd).forEach((ma) => gd[ma].forEach((g) => { if (g[1] !== 'C') return; const d = nd(g[3]); if (kh.some((x) => d.includes(x) || d.replace(/\s/g, '').includes(x.replace(/\s/g, '')))) out.push({ g, ma }); }));
-  return out.sort((a, b) => ngayGd(b.g[0]) - ngayGd(a.g[0]));
+/* 31/12 anh Nix: mỗi NCC có đủ các khoản giao dịch với bên đó. Mỗi khoản Chi chỉ thuộc MỘT NCC: NCC có tên / mã dài nhất nằm trong cột Đối tác
+   (trước đây "Khánh Thủy" cũng bị tính cho "Anh Thư" vì chuỗi "anh thu" nằm trong "khanh thuy"). */
+let NCC_GD = null;
+const nccKey = (n) => String(n.ma || n.ten);
+function nccGdMap() {
+  const nc = (S.data && S.data.ncc) || [], gd = (S.data && S.data.gd) || {}, m = new Map(), ks = nc.map((n) => [nd(n.ten), nd(n.ma)].filter((x) => x.length >= 3).map((x) => [x, x.replace(/\s/g, '')]));
+  nc.forEach((n) => m.set(nccKey(n), []));
+  Object.keys(gd).forEach((ma) => gd[ma].forEach((g) => {
+    if (g[1] !== 'C') return; const d = nd(g[3]), d2 = d.replace(/\s/g, ''); let best = 0, bi = -1;
+    ks.forEach((kk, i) => kk.forEach(([x, x2]) => { if (x.length > best && (d.includes(x) || d2.includes(x2))) { best = x.length; bi = i; } }));
+    if (bi >= 0) m.get(nccKey(nc[bi])).push({ g, ma });
+  }));
+  m.forEach((a) => a.sort((p, q) => ngayGd(q.g[0]) - ngayGd(p.g[0])));
+  return m;
 }
+function nccChi(n) { if (!NCC_GD) NCC_GD = nccGdMap(); return NCC_GD.get(nccKey(n)) || []; }
 /* 02/12 anh Nix: bảng giá NCC bấm mở ngay trong thẻ. File nằm trong OneDrive › Hung Hung Thinh › Nha cung cap › Bang gia,
    tên bắt đầu bằng mã NCC ("INSAIGON - Bang gia in nhanh 14-03-2026.pdf") hoặc trong thư mục con đặt tên theo mã NCC. */
 const BGN = { files: null, dang: false, loi: '' };
@@ -2437,12 +2449,15 @@ function vNcc(n) {
   let than = '';
   if (mo) {
     /* 04/12: khoản chưa trả đã nằm ở mục Phải trả, nên Đã chi chỉ tính khoản đã trả */
-    const chi = nccChi(n).filter((x) => x.g[6]), tong = chi.reduce((a, x) => a + x.g[5], 0), soDon = new Set(chi.map((x) => x.ma)).size;
+    /* 31/12: đủ các khoản giao dịch với NCC (đã trả và chưa trả), mới nhất ở trên; 6 khoản đầu hiện sẵn, còn lại bấm "Xem tất cả"; nút Xuất Excel */
+    const gdA = nccChi(n), tongTr = gdA.filter((x) => x.g[6]).reduce((a, x) => a + x.g[5], 0), tongChua = gdA.filter((x) => !x.g[6]).reduce((a, x) => a + x.g[5], 0), soDon = new Set(gdA.map((x) => x.ma)).size;
+    const ngd = ({ g, ma }) => { const t = String(g[4] || g[2] || 'Chi').replace(/\s+/g, ' ').trim(); return `<div class="ksgd"><span>${esc(t.length > 110 ? t.slice(0, 108) + '…' : t)}<small>${esc(g[0])} · ${esc(ma)}${g[6] ? '' : ' · chưa trả'}</small></span><b class="am">−${soVN(Math.abs(g[5]))}</b></div>`; };
+    const gdNcc = gdA.length ? `<div class="hlab">Giao dịch với NCC · ${gdA.length} khoản · ${soDon} đơn · đã trả ${tr(tongTr)}${tongChua ? ` · chưa trả ${tr(tongChua)}` : ''}</div>${gdA.slice(0, 6).map(ngd).join('')}${gdA.length > 6 ? `<details class="nccmore"><summary>Xem tất cả ${gdA.length} khoản</summary>${gdA.slice(6).map(ngd).join('')}</details>` : ''}<button class="lacp nccxl" data-nccxl="${esc(nccKey(n))}">⬇ Xuất Excel NCC này</button>` : '<div class="hlab">Giao dịch với NCC</div><p class="mut">Chưa có khoản nào ghi trong sổ.</p>';
     than = `<div class="ksb">${n.thieu ? `<div class="ksthieu">Còn thiếu: ${esc(n.thieu)}</div>` : ''}${vBgNcc(n)}
       <div class="hlab">Sản phẩm, dịch vụ</div>${ksDong([['Mã NCC', n.ma], ['Loại', n.loai], ['Cung cấp', n.cc], ['Giá / ghi chú', n.gia]])}
       <div class="hlab">Liên hệ</div>${ksDong([['Người liên hệ', n.lh], ['SĐT', n.sdt ? telLink(n.sdt) : '', 1], ['Email / Zalo', n.mail], ['Địa chỉ', dcMap(n.dc), 1], ['Thanh toán', n.tt], ['Xuất hóa đơn', n.hd]]) || '<p class="mut">Chưa có thông tin liên hệ.</p>'}
       ${vNccPt(pt, true)}
-      ${chi.length ? `<div class="hlab">Đã chi theo đơn · ${soDon} đơn · ${tr(tong)}</div>${chi.slice(0, 6).map(({ g, ma }) => `<div class="ksgd"><span>${esc(g[4] || g[2] || 'Chi')}<small>${esc(g[0])} · ${esc(ma)}</small></span><b class="am">−${soVN(Math.abs(g[5]))}</b></div>`).join('')}` : ''}</div>`;
+      ${gdNcc}</div>`;
   }
   return `<div class="ks${mo ? ' mo' : ''}" data-tim="${esc(tim)}" data-nhom="${nh}" data-thieudc="${n.dc ? 0 : 1}" data-pt="${pt.length ? 1 : 0}"><button class="ksh" data-ksmo="${esc(id)}" aria-expanded="${mo}"><span class="ksl"><b>${esc(n.ten || n.ma)}</b>${n.cc ? `<small class="kscc">${esc(n.cc)}</small>` : ''}</span><span class="kstag">${esc(n.loai || TEN_NHOM[nh])}</span><span class="ksv" aria-hidden="true">${mo ? '▴' : '▾'}</span></button><div class="kslc">${ksLienHe(n.lh, n.sdt, n.dc)}${vNccPt(pt, false)}${soBg && !mo ? `<button class="bgnmo" data-ksmo="${esc(id)}">📄 ${soBg} bảng giá</button>` : ''}</div>${than}</div>`;
 }
@@ -2498,12 +2513,12 @@ function vKhSup() {
     return `${seg}${khTyTrong(ds)}<div class="ksds">${ds.length ? ds.map((x) => vKhach(x.k)).join('') : '<p class="mut">Chưa đọc được tab Khách hàng. Bấm làm mới để tải lại.</p>'}</div><p class="ksrong mut" hidden>Không có khách nào khớp.</p>`;
   }
   if (BGN.files === null && !BGN.dang && !BGN.loi) bgnTai();
-  NCC_PT = null; const ptTong = nc.reduce((a, n) => a + nccPhaiTra(n).reduce((b, x) => b + x.tong, 0), 0);
+  NCC_PT = null; NCC_GD = null; const ptTong = nc.reduce((a, n) => a + nccPhaiTra(n).reduce((b, x) => b + x.tong, 0), 0);
   const dem = { all: nc.length, pt: nc.filter((n) => nccPhaiTra(n).length).length }; nc.forEach((n) => { const g = nhomNcc(n); dem[g] = (dem[g] || 0) + 1; if (!n.dc) dem.thieudc = (dem.thieudc || 0) + 1; });
   const chips = [['all', 'Tất cả']].concat(Object.keys(TEN_NHOM).filter((g) => dem[g]).map((g) => [g, TEN_NHOM[g]])).concat(dem.pt ? [['pt', 'Còn phải trả']] : []).concat(dem.thieudc ? [['thieudc', I('alert', 11) + 'Thiếu địa chỉ']] : []);
   const ds = nc.slice().sort((a, b) => Object.keys(TEN_NHOM).indexOf(nhomNcc(a)) - Object.keys(TEN_NHOM).indexOf(nhomNcc(b)) || String(a.ma || a.ten).localeCompare(String(b.ma || b.ten)));
   return `${seg}<div class="chips ksch">${chips.map((c) => `<button class="chip${c[0] === 'thieudc' ? ' kswarn' : ''}" data-ksloc="${c[0]}" aria-pressed="${KS.loc === c[0]}">${c[1]} <span>${dem[c[0]] || 0}</span></button>`).join('')}</div>
-    <p class="kstk"><span>${I('building', 12)}${nc.length} NCC</span>${ptTong > 0 ? `<span>${I('wallet', 12)}phải trả <b>${tr(ptTong)}</b> · ${dem.pt} NCC</span>` : ''}${dem.thieudc ? `<span class="bad" title="Gửi Lisa địa chỉ để bổ sung vào sổ">${I('pin', 12)}${dem.thieudc} thiếu địa chỉ</span>` : ''}</p><div class="ksds">${ds.length ? ds.map(vNcc).join('') : '<p class="mut">Chưa đọc được tab Nhà cung cấp. Bấm làm mới để tải lại.</p>'}</div><p class="ksrong mut" hidden>Không có nhà cung cấp nào khớp.</p>`;
+    <p class="kstk"><span>${I('building', 12)}${nc.length} NCC</span>${ptTong > 0 ? `<span>${I('wallet', 12)}phải trả <b>${tr(ptTong)}</b> · ${dem.pt} NCC</span>` : ''}${dem.thieudc ? `<span class="bad" title="Gửi Lisa địa chỉ để bổ sung vào sổ">${I('pin', 12)}${dem.thieudc} thiếu địa chỉ</span>` : ''}</p><button class="lacp nccxl nccxl-all" data-nccxl="*">⬇ Xuất Excel giao dịch tất cả NCC</button><div class="ksds">${ds.length ? ds.map(vNcc).join('') : '<p class="mut">Chưa đọc được tab Nhà cung cấp. Bấm làm mới để tải lại.</p>'}</div><p class="ksrong mut" hidden>Không có nhà cung cấp nào khớp.</p>`;
 }
 function ksLoc() {
   const q = nd(KS.tim.trim()); let hien = 0;
@@ -2665,7 +2680,7 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 document.addEventListener('touchcancel', () => { VUOT.on = false; vuotAn(); }, { passive: true });
 noelBat();
-const APP_VER = '2026-12-30.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
+const APP_VER = '2026-12-31.01'; /* đổi mỗi lần sửa giao diện: nút làm mới so bản này với bản trên mạng */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwblndyDtsDnhwyxAc_siFa65IMXNNeua9JWkj9e0XxtTyv8Odyqh2ZXRb3VnCzrSlG/exec';
 /* ---------- Tìm kiếm: gõ không dấu cũng được, tìm trên mọi trạng thái ---------- */
 const SQ = { recent: (() => { try { return JSON.parse(store.get('la-tim') || '[]'); } catch (e) { return []; } })() };
@@ -3959,6 +3974,68 @@ async function xuatXlsx(ma) {
   const b2 = document.querySelector('[data-xlsx]'); if (b2) { b2.disabled = false; b2.textContent = '⬇ Xuất Excel chi tiết đơn'; }
 }
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-xlsx]'); if (!b) return; e.stopPropagation(); xuatXlsx(b.dataset.xlsx); });
+/* 31/12 anh Nix: tab Nhà cung cấp, dưới mỗi NCC có các khoản giao dịch với bên đó, tổng hợp thành file Excel (nút ở đầu danh sách = tất cả NCC; nút trong thẻ = riêng NCC đó). Dữ liệu cùng nguồn với danh sách trong thẻ. */
+async function dungXlsxNcc(key) {
+  const EX = await napJS('./lib/exceljs.min.js', 'ExcelJS'); if (!EX) throw new Error('Không tải được bộ tạo Excel, anh thử lại khi có mạng.');
+  const nc = ((S.data && S.data.ncc) || []).filter((n) => key === '*' || nccKey(n) === key); if (!nc.length) throw new Error('Không thấy nhà cung cấp này.');
+  const M = nccGdMap(), dt = (x) => { const m = String(x || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? new Date(Date.UTC(+m[3], +m[2] - 1, +m[1])) : null; };
+  const tx = []; nc.forEach((n) => (M.get(nccKey(n)) || []).slice().reverse().forEach((x) => tx.push({ n, g: x.g, ma: x.ma })));
+  const SON = 'FF8E2A1E', NGA = 'FFEDE4D6', KE = 'FFDDD2C0', XAM = 'FF655D54', FT = 'Arial', NF = '#,##0;(#,##0);-';
+  const wb = new EX.Workbook(); wb.creator = 'Lộc Ấn'; wb.title = 'Giao dịch nhà cung cấp';
+  const ft = (o) => Object.assign({ name: FT, size: 10 }, o), fl = (c) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: c } }), ke = { bottom: { style: 'thin', color: { argb: KE } } };
+  const dau = (ws, r, vals) => { const row = ws.getRow(r); vals.forEach((v, i) => { const c = row.getCell(i + 1); c.value = v; c.font = ft({ bold: true, color: { argb: 'FFFFFFFF' } }); c.fill = fl(SON); c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; }); row.height = 24; };
+  const w1 = wb.addWorksheet('Tổng hợp'), w3 = wb.addWorksheet('Theo từng NCC'), w2 = wb.addWorksheet('Giao dịch NCC');
+  /* Giao dịch NCC (phẳng) */
+  dau(w2, 1, ['Mã NCC', 'Tên NCC', 'Ngày', 'Mã đơn', 'Hạng mục', 'Đối tác ghi trong sổ', 'Diễn giải', 'Số tiền (đ)', 'Trạng thái']);
+  tx.forEach((x, i) => { const r = i + 2, g = x.g, row = w2.getRow(r), v = [x.n.ma || '', x.n.ten || '', dt(g[0]), x.ma, g[2] || '', g[3] || '', g[4] || '', +g[5] || 0, g[6] ? 'Đã trả' : 'Chưa trả'];
+    v.forEach((val, j) => { const c = row.getCell(j + 1); c.value = val; c.font = ft(); c.border = ke; if (j === 2) { c.numFmt = 'dd/mm/yyyy'; c.alignment = { horizontal: 'center', vertical: 'top' }; } if (j === 7) c.numFmt = '#,##0'; if (j === 1 || j === 6) c.alignment = { wrapText: true, vertical: 'top' }; }); });
+  [14, 30, 12, 30, 24, 24, 60, 15, 11].forEach((w, i) => { w2.getColumn(i + 1).width = w; });
+  const LAST = tx.length + 1; w2.views = [{ state: 'frozen', ySplit: 1 }]; if (tx.length) w2.autoFilter = 'A1:I' + LAST;
+  const rg = (col) => "'Giao dịch NCC'!$" + col + '$2:$' + col + '$' + Math.max(LAST, 2);
+  /* Tổng hợp (công thức đọc từ sheet Giao dịch NCC) */
+  const A1 = (a, r, c, o) => { const x = w1.getCell(r, c); x.value = a; x.font = ft(o); return x; };
+  A1('Giao dịch với nhà cung cấp: tổng hợp', 1, 1, { size: 14, bold: true, color: { argb: SON } });
+  A1('Nguồn: sổ thu chi, tab Giao dịch (các khoản Chi) khớp với tab Nhà cung cấp. Xuất từ app Lộc Ấn Điều Hành lúc ' + new Date().toLocaleString('vi-VN') + '.', 2, 1, { size: 9, italic: true, color: { argb: XAM } });
+  A1('Cách khớp: tên hoặc mã NCC nằm trong cột Đối tác (không phân biệt hoa thường, dấu); trùng nhiều NCC thì lấy tên dài nhất. "Chưa trả" = khoản chưa có ngày thanh toán.', 3, 1, { size: 9, italic: true, color: { argb: XAM } });
+  dau(w1, 5, ['Mã NCC', 'Tên NCC', 'Loại', 'Số khoản', 'Đã trả (đ)', 'Chưa trả (đ)', 'Tổng (đ)', 'Giao dịch gần nhất']);
+  let tK = 0, tD = 0, tC = 0;
+  nc.forEach((n, k) => { const r = 6 + k, mine = tx.filter((x) => x.n === n), dT = mine.filter((x) => x.g[6]).reduce((a, x) => a + (+x.g[5] || 0), 0), cT = mine.filter((x) => !x.g[6]).reduce((a, x) => a + (+x.g[5] || 0), 0), last = mine.reduce((a, x) => Math.max(a, (dt(x.g[0]) || 0) * 1), 0);
+    tK += mine.length; tD += dT; tC += cT;
+    const fx = (f, res) => ({ formula: f, result: res }), v = [n.ma || '', n.ten || '', n.loai || '', fx('COUNTIFS(' + rg('A') + ',A' + r + ')', mine.length), fx('SUMIFS(' + rg('H') + ',' + rg('A') + ',A' + r + ',' + rg('I') + ',"Đã trả")', dT), fx('SUMIFS(' + rg('H') + ',' + rg('A') + ',A' + r + ',' + rg('I') + ',"Chưa trả")', cT), fx('E' + r + '+F' + r, dT + cT), mine.length ? fx('_xlfn.MAXIFS(' + rg('C') + ',' + rg('A') + ',A' + r + ')', last ? 25569 + last / 864e5 : 0) : ''];
+    v.forEach((val, j) => { const c = w1.getCell(r, j + 1); c.value = val; c.font = ft(); c.border = ke; if (j >= 4 && j <= 6) c.numFmt = NF; if (j === 3) { c.numFmt = '0;-0;-'; c.alignment = { horizontal: 'center' }; } if (j === 7) { c.numFmt = 'dd/mm/yyyy'; c.alignment = { horizontal: 'center' }; } }); });
+  const rt = 6 + nc.length; w1.getCell(rt, 1).value = 'TỔNG';
+  [['D', 4, tK], ['E', 5, tD], ['F', 6, tC], ['G', 7, tD + tC]].forEach(([col, j, res]) => { w1.getCell(rt, j).value = { formula: 'SUM(' + col + '6:' + col + (rt - 1) + ')', result: res }; });
+  for (let j = 1; j <= 8; j++) { const c = w1.getCell(rt, j); c.font = ft({ bold: true }); c.fill = fl(NGA); if (j >= 5 && j <= 7) c.numFmt = NF; if (j === 4) c.alignment = { horizontal: 'center' }; }
+  [16, 48, 22, 10, 16, 16, 16, 16].forEach((w, i) => { w1.getColumn(i + 1).width = w; }); w1.views = [{ state: 'frozen', xSplit: 2, ySplit: 5 }];
+  /* Theo từng NCC: dưới mỗi NCC là các khoản giao dịch với bên đó (mới nhất ở trên) */
+  w3.getCell(1, 1).value = 'Từng nhà cung cấp và các khoản giao dịch với bên đó (mới nhất ở trên)'; w3.getCell(1, 1).font = ft({ size: 13, bold: true, color: { argb: SON } });
+  let r3 = 3; const tot = (n) => tx.filter((x) => x.n === n).reduce((a, x) => a + (+x.g[5] || 0), 0);
+  nc.filter((n) => tx.some((x) => x.n === n)).sort((a, b) => tot(b) - tot(a)).forEach((n) => {
+    const rows = tx.filter((x) => x.n === n).sort((a, b) => ngayGd(b.g[0]) - ngayGd(a.g[0])), h = r3;
+    for (let j = 1; j <= 6; j++) { const c = w3.getCell(h, j); c.fill = fl(NGA); c.font = ft({ bold: true, color: { argb: SON } }); }
+    w3.getCell(h, 1).value = (n.ten || n.ma) + (n.ma ? '  (' + n.ma + ')' : ''); w3.getCell(h, 4).value = rows.length + ' khoản · đã trả / chưa trả:'; w3.getCell(h, 4).alignment = { horizontal: 'right' };
+    r3++; ['Ngày', 'Mã đơn', 'Hạng mục', 'Diễn giải', 'Số tiền (đ)', 'Trạng thái'].forEach((t, j) => { const c = w3.getCell(r3, j + 1); c.value = t; c.font = ft({ size: 9, bold: true, color: { argb: XAM } }); c.border = { bottom: { style: 'thin', color: { argb: SON } } }; });
+    r3++; const a = r3;
+    rows.forEach((x) => { const g = x.g; [dt(g[0]), x.ma, g[2] || '', g[4] || '', +g[5] || 0, g[6] ? 'Đã trả' : 'Chưa trả'].forEach((val, j) => { const c = w3.getCell(r3, j + 1); c.value = val; c.font = ft({ size: 9.5 }); c.border = ke; if (j === 0) { c.numFmt = 'dd/mm/yyyy'; c.alignment = { horizontal: 'center', vertical: 'top' }; } if (j === 4) c.numFmt = '#,##0'; if (j === 3) c.alignment = { wrapText: true, vertical: 'top' }; }); r3++; });
+    const b = r3 - 1, dT = rows.filter((x) => x.g[6]).reduce((q, x) => q + (+x.g[5] || 0), 0), cT = rows.filter((x) => !x.g[6]).reduce((q, x) => q + (+x.g[5] || 0), 0);
+    w3.getCell(h, 5).value = { formula: 'SUMIFS(E' + a + ':E' + b + ',F' + a + ':F' + b + ',"Đã trả")', result: dT }; w3.getCell(h, 6).value = { formula: 'SUMIFS(E' + a + ':E' + b + ',F' + a + ':F' + b + ',"Chưa trả")', result: cT };
+    [5, 6].forEach((j) => { w3.getCell(h, j).numFmt = NF; w3.getCell(h, j).font = ft({ bold: true, color: { argb: SON } }); });
+    r3++; });
+  [12, 30, 24, 62, 15, 11].forEach((w, i) => { w3.getColumn(i + 1).width = w; });
+  const hom = new Date(), ngay = String(hom.getDate()).padStart(2, '0') + '-' + String(hom.getMonth() + 1).padStart(2, '0') + '-' + hom.getFullYear();
+  const buf = await wb.xlsx.writeBuffer(), ten = (key === '*' ? 'NCC - Giao dich tong hop ' : 'NCC ' + String(nc[0].ma || nc[0].ten).replace(/[^\p{L}\p{N} ._-]/gu, ' ').replace(/\s+/g, ' ').trim() + ' - Giao dich ') + ngay + '.xlsx';
+  return { buf, ten };
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest && e.target.closest('[data-nccxl]'); if (!b) return; e.stopPropagation();
+  const t0 = b.textContent; b.disabled = true; b.textContent = 'Đang tạo file…';
+  try {
+    const { buf, ten } = await dungXlsxNcc(b.dataset.nccxl), blob = new Blob([buf], { type: XLSX_MIME });
+    if (!matchMedia('(pointer:coarse)').matches) { TGF.tai(blob, ten); toast('Đã tải file về máy: ' + ten); }
+    theFile(blob, ten);
+  } catch (x) { toast('Không tạo được file: ' + (x.message || x)); }
+  b.disabled = false; b.textContent = t0;
+});
 /* 16/12 anh Nix: dấu + ở đầu app để tạo đơn mới ngay (dùng form Đơn mới / khách mới có sẵn; ghi chú không bắt buộc) */
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-taodon]'); if (!b) return; e.stopPropagation(); moNote(''); NOTE.ma = 'MOI'; NOTE.nd = ''; moP('note'); });
 /* Khung chờ gửi file (anh Nix 27/11 17:07): vòng xoay + "Đợi xíu nha bác …", kéo đi đâu cũng được nhưng luôn trong màn hình (dùng chung cách kéo của nút Ghi chú, nhớ chỗ ở la-upl). */
